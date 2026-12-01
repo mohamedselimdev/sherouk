@@ -187,6 +187,10 @@ export default function Product({ loaderData }: Route.ComponentProps) {
               </span>
             ) : null}
           </div>
+          <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${product.inStock ? "text-fg" : "text-muted"}`}>
+            <span aria-hidden className={`size-2 rounded-full ${product.inStock ? "bg-green-600" : "bg-muted"}`} />
+            {product.inStock ? p.product.inStock : p.product.outOfStock}
+          </p>
 
           <fieldset className="mt-6">
             <legend className="mb-2 font-semibold">
