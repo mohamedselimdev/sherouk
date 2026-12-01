@@ -143,25 +143,35 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   }
 }
 
-function Stepper() {
-  const { p } = useT();
+function Section({
+  n,
+  title,
+  hint,
+  children,
+}: {
+  n: number;
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <ol className="flex items-start justify-between gap-2" aria-label={p.checkout.title}>
-      {p.checkout.steps.map((label, i) => (
-        <li
-          key={label}
-          aria-current={i === 0 ? "step" : undefined}
-          className="flex flex-1 flex-col items-center gap-1 text-center text-xs sm:text-sm"
+    <section className="space-y-4 rounded-card bg-panel p-4 sm:p-5" aria-labelledby={`step-${n}`}>
+      <div className="flex items-start gap-3">
+        <span
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-cta text-sm font-bold text-cta-fg"
+          aria-hidden
         >
-          <span
-            className={`grid size-9 place-items-center rounded-full border-2 font-bold ${i === 0 ? "border-cta bg-cta text-cta-fg" : "border-sand text-muted"}`}
-          >
-            {i + 1}
-          </span>
-          <span className={i === 0 ? "font-semibold text-cta" : "text-muted"}>{label}</span>
-        </li>
-      ))}
-    </ol>
+          {n}
+        </span>
+        <div>
+          <h2 id={`step-${n}`} className="text-lg font-bold">
+            {title}
+          </h2>
+          {hint ? <p className="text-sm text-muted">{hint}</p> : null}
+        </div>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -202,9 +212,8 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className={`${container} py-8`}>
-      <h1 className="sr-only">{p.checkout.title}</h1>
-      <Stepper />
-      <p className="mt-3 text-sm text-muted">{p.checkout.guestNote}</p>
+      <h1 className="text-2xl font-bold sm:text-3xl">{p.checkout.title}</h1>
+      <p className="mt-1 text-sm text-muted">{p.checkout.intro}</p>
       {result?.error ? (
         <p
           role="alert"
@@ -214,10 +223,7 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
         </p>
       ) : null}
 
-      <Form
-        method="post"
-        className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22rem]"
-      >
+      <Form method="post" className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
         <input type="hidden" name="idempotencyKey" value={key} />
         <input
           type="hidden"
@@ -227,195 +233,12 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
         <input type="hidden" name="coupon" value={prefs.coupon} />
         <input type="hidden" name="deliveryMethod" value={delivery} />
 
-        <section className="space-y-5 rounded-card bg-panel p-5" aria-labelledby="cust-h">
-          <div>
-            <h2 id="cust-h" className="text-lg font-bold">
-              {p.checkout.customer}
-            </h2>
-            <p className="text-sm text-muted">{p.checkout.customerHint}</p>
-          </div>
-          <label className="block text-sm">
-            {p.checkout.firstName} *
-            <input name="name" autoComplete="name" required minLength={2} maxLength={100} className={field} />
-          </label>
-          <label className="block text-sm">
-            {p.checkout.phone} *
-            <div className="mt-1 flex gap-2" dir="ltr">
-              <span className="grid place-items-center rounded-input border border-sand bg-surface px-3 text-sm">
-                +20
-              </span>
-              <input
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel-national"
-                placeholder="10 1234 5678"
-                required
-                className={`${field} !mt-0 flex-1`}
-              />
-            </div>
-          </label>
-          <label className="block text-sm">
-            {p.checkout.email}
-            <input name="email" type="email" autoComplete="email" className={field} dir="ltr" />
-          </label>
-
-          <fieldset>
-            <legend className="mb-2 text-lg font-bold">{p.checkout.delivery}</legend>
-            <div className="grid grid-cols-2 gap-3">
-              {(
-                [
-                  ["pickup", Store, p.checkout.pickup, p.checkout.pickupBody],
-                  ["delivery", Truck, p.checkout.home, p.checkout.homeBody],
-                ] as const
-              ).map(([k, Icon, title, body]) => (
-                <label key={k} className="cursor-pointer">
-                  <input
-                    type="radio"
-                    name="delivery"
-                    value={k}
-                    checked={delivery === k}
-                    onChange={() => setDelivery(k)}
-                    className="peer sr-only"
-                  />
-                  <span className="flex h-full flex-col items-center gap-1 rounded-card border-2 border-sand bg-surface p-3 text-center peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
-                    <Icon className="size-7 text-brown" aria-hidden />
-                    <span className="text-sm font-semibold">{title}</span>
-                    <span className="text-xs text-muted">{body}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {delivery === "delivery" ? (
-            <fieldset className="space-y-3">
-              <legend className="mb-1 text-lg font-bold">{p.checkout.address}</legend>
-              <label className="block text-sm">
-                {p.checkout.governorate} *
-                <select
-                  name="governorate"
-                  required
-                  value={prefs.governorate}
-                  onChange={(e) => setPrefs({ governorate: e.target.value })}
-                  className={inputCls}
-                >
-                  <option value="">{p.cart.chooseGovernorate}</option>
-                  {GOVERNORATES.map((g) => (
-                    <option key={g.key} value={g.key}>
-                      {g[lang]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block text-sm">
-                {p.checkout.city} *
-                <input name="city" autoComplete="address-level2" required maxLength={80} className={field} />
-              </label>
-              <label className="block text-sm">
-                {p.checkout.addressLine} *
-                <input
-                  name="address"
-                  autoComplete="street-address"
-                  required
-                  minLength={5}
-                  maxLength={300}
-                  className={field}
-                />
-              </label>
-            </fieldset>
-          ) : (
-            <label className="block text-sm">
-              {p.checkout.pickupBranch} *
-              {loaderData.pickup.length === 0 ? (
-                <span className="mt-1 block text-muted">{p.checkout.noPickup}</span>
-              ) : (
-                <select name="branchId" required className={inputCls}>
-                  {loaderData.pickup.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </label>
-          )}
-          <label className="block text-sm">
-            {p.checkout.notes}
-            <textarea name="notes" rows={3} maxLength={500} className={field} />
-          </label>
-        </section>
-
-        <section className="space-y-4 rounded-card bg-panel p-5" aria-labelledby="pay-h">
-          <h2 id="pay-h" className="text-lg font-bold">
-            {p.checkout.payment}
-          </h2>
-          {loaderData.onlineEnabled ? (
-            <label className="cursor-pointer">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="online"
-                checked={payment === "online"}
-                onChange={() => setPayment("online")}
-                className="peer sr-only"
-              />
-              <span className="flex items-center gap-3 rounded-card border-2 border-sand bg-surface p-3 peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
-                <CreditCard className="size-7 text-brown" aria-hidden />
-                <span>
-                  <span className="block text-sm font-semibold">{p.checkout.cardLabel}</span>
-                  <span className="block text-xs text-muted">{p.checkout.cardBody}</span>
-                </span>
-              </span>
-            </label>
-          ) : null}
-          {loaderData.codEnabled ? (
-            <label className="cursor-pointer">
-              <input
-                type="radio"
-                name="paymentMethod"
-                value="cod"
-                checked={payment === "cod"}
-                onChange={() => setPayment("cod")}
-                className="peer sr-only"
-              />
-              <span className="flex items-center gap-3 rounded-card border-2 border-sand bg-surface p-3 peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
-                <Banknote className="size-7 text-brown" aria-hidden />
-                <span>
-                  <span className="block text-sm font-semibold">{p.checkout.codLabel}</span>
-                  <span className="block text-xs text-muted">{p.checkout.codBody}</span>
-                </span>
-              </span>
-            </label>
-          ) : null}
-          {!loaderData.codEnabled && !loaderData.onlineEnabled ? (
-            <>
-              <p className="text-sm text-muted">{p.checkout.paymentHint}</p>
-              <div
-                className="rounded-card border border-dashed border-sand bg-surface p-4 text-sm"
-                role="status"
-              >
-                {p.checkout.paymentPending}
-              </div>
-            </>
-          ) : null}
-          <p className="flex items-start gap-2 rounded-card bg-surface p-3 text-xs text-muted">
-            <Check className="mt-0.5 size-4 shrink-0 text-cta" aria-hidden />
-            {lang === "ar"
-              ? "بيانات البطاقة لا تُدخل في موقعنا؛ تتم على صفحة الدفع المؤمّنة لدى مزوّد الدفع."
-              : "Card details are never entered on our site; they are taken on the payment provider's secure page."}
-          </p>
-        </section>
-
         <div className="space-y-4">
-          <section className="rounded-card bg-panel p-5" aria-labelledby="items-h">
-            <h2 id="items-h" className="text-lg font-bold">
-              {p.checkout.summary}
-            </h2>
-            <ul className="mt-3 grid gap-3">
+          <Section n={1} title={p.checkout.reviewItems}>
+            <ul className="grid gap-2">
               {lines.map((l) => (
-                <li key={l.variantId} className="flex gap-3">
-                  <ProductImage src={l.image} className="w-20 shrink-0" />
+                <li key={l.variantId} className="flex gap-3 rounded-card border border-sand bg-surface p-2">
+                  <ProductImage src={l.image} className="!aspect-square w-20 shrink-0 self-center" />
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="font-semibold">{l.name[lang]}</p>
                     <p className="text-xs text-muted">
@@ -428,30 +251,213 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 </li>
               ))}
             </ul>
-          </section>
-          <OrderSummary
-            quote={quote}
-            showCoupon={false}
-            cta={
+            <Link to={`/${lang}/cart`} className="inline-flex min-h-11 items-center text-sm font-semibold text-cta underline">
+              {p.checkout.editCart}
+            </Link>
+          </Section>
+
+          <Section n={2} title={p.checkout.customer} hint={p.checkout.customerHint}>
+            <label className="block text-sm">
+              {p.checkout.firstName} *
+              <input name="name" autoComplete="name" required minLength={2} maxLength={100} className={field} />
+            </label>
+            <label className="block text-sm">
+              {p.checkout.phone} *
+              <div className="mt-1 flex gap-2" dir="ltr">
+                <span className="grid place-items-center rounded-input border border-sand bg-surface px-3 text-sm">
+                  +20
+                </span>
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  placeholder="10 1234 5678"
+                  required
+                  className={`${field} !mt-0 flex-1`}
+                />
+              </div>
+            </label>
+            <label className="block text-sm">
+              {p.checkout.email}
+              <input name="email" type="email" autoComplete="email" className={field} dir="ltr" />
+            </label>
+          </Section>
+
+          <Section n={3} title={p.checkout.delivery}>
+            <fieldset>
+              <legend className="sr-only">{p.checkout.delivery}</legend>
+              <div className="grid grid-cols-2 gap-3">
+                {(
+                  [
+                    ["pickup", Store, p.checkout.pickup, p.checkout.pickupBody],
+                    ["delivery", Truck, p.checkout.home, p.checkout.homeBody],
+                  ] as const
+                ).map(([k, Icon, title, body]) => (
+                  <label key={k} className="cursor-pointer">
+                    <input
+                      type="radio"
+                      name="delivery"
+                      value={k}
+                      checked={delivery === k}
+                      onChange={() => setDelivery(k)}
+                      className="peer sr-only"
+                    />
+                    <span className="flex h-full flex-col items-center gap-1 rounded-card border-2 border-sand bg-surface p-3 text-center peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
+                      <Icon className="size-7 text-brown" aria-hidden />
+                      <span className="text-sm font-semibold">{title}</span>
+                      <span className="text-xs text-muted">{body}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {delivery === "delivery" ? (
+              <fieldset className="space-y-3">
+                <legend className="sr-only">{p.checkout.address}</legend>
+                <p className="text-sm text-muted">{p.checkout.governorateHint}</p>
+                <label className="block text-sm">
+                  {p.checkout.governorate} *
+                  <select
+                    name="governorate"
+                    required
+                    value={prefs.governorate}
+                    onChange={(e) => setPrefs({ governorate: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="">{p.cart.chooseGovernorate}</option>
+                    {GOVERNORATES.map((g) => (
+                      <option key={g.key} value={g.key}>
+                        {g[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-sm">
+                  {p.checkout.city} *
+                  <input name="city" autoComplete="address-level2" required maxLength={80} className={field} />
+                </label>
+                <label className="block text-sm">
+                  {p.checkout.addressLine} *
+                  <input
+                    name="address"
+                    autoComplete="street-address"
+                    required
+                    minLength={5}
+                    maxLength={300}
+                    className={field}
+                  />
+                </label>
+              </fieldset>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-muted">{p.checkout.pickupHint}</p>
+                <label className="block text-sm">
+                  {p.checkout.pickupBranch} *
+                  {loaderData.pickup.length === 0 ? (
+                    <span className="mt-1 block text-muted">{p.checkout.noPickup}</span>
+                  ) : (
+                    <select name="branchId" required className={inputCls}>
+                      {loaderData.pickup.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </label>
+              </div>
+            )}
+            <label className="block text-sm">
+              {p.checkout.notes}
+              <textarea name="notes" rows={3} maxLength={500} className={field} />
+            </label>
+          </Section>
+
+          <Section n={4} title={p.checkout.payment}>
+            {loaderData.onlineEnabled ? (
+              <label className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="online"
+                  checked={payment === "online"}
+                  onChange={() => setPayment("online")}
+                  className="peer sr-only"
+                />
+                <span className="flex items-center gap-3 rounded-card border-2 border-sand bg-surface p-3 peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
+                  <CreditCard className="size-7 text-brown" aria-hidden />
+                  <span>
+                    <span className="block text-sm font-semibold">{p.checkout.cardLabel}</span>
+                    <span className="block text-xs text-muted">{p.checkout.cardBody}</span>
+                  </span>
+                </span>
+              </label>
+            ) : null}
+            {loaderData.codEnabled ? (
+              <label className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="cod"
+                  checked={payment === "cod"}
+                  onChange={() => setPayment("cod")}
+                  className="peer sr-only"
+                />
+                <span className="flex items-center gap-3 rounded-card border-2 border-sand bg-surface p-3 peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
+                  <Banknote className="size-7 text-brown" aria-hidden />
+                  <span>
+                    <span className="block text-sm font-semibold">{p.checkout.codLabel}</span>
+                    <span className="block text-xs text-muted">{p.checkout.codBody}</span>
+                  </span>
+                </span>
+              </label>
+            ) : null}
+            {!loaderData.codEnabled && !loaderData.onlineEnabled ? (
               <>
-                <button
-                  type="submit"
-                  disabled={!canPlace}
-                  className={btnPrimary}
-                  aria-describedby={canPlace ? undefined : "order-off"}
+                <p className="text-sm text-muted">{p.checkout.paymentHint}</p>
+                <div
+                  className="rounded-card border border-dashed border-sand bg-surface p-4 text-sm"
+                  role="status"
                 >
-                  <Lock className="size-4" aria-hidden />
-                  {busy ? p.checkout.placing : p.checkout.placeOrder}
-                </button>
-                {!loaderData.codEnabled && !loaderData.onlineEnabled ? (
-                  <p id="order-off" className="text-xs text-muted">
-                    {p.checkout.placeOrderOff}
-                  </p>
-                ) : null}
+                  {p.checkout.paymentPending}
+                </div>
               </>
-            }
-          />
+            ) : null}
+            <p className="flex items-start gap-2 rounded-card bg-surface p-3 text-xs text-muted">
+              <Check className="mt-0.5 size-4 shrink-0 text-cta" aria-hidden />
+              {lang === "ar"
+                ? "بيانات البطاقة لا تُدخل في موقعنا؛ تتم على صفحة الدفع المؤمّنة لدى مزوّد الدفع."
+                : "Card details are never entered on our site; they are taken on the payment provider's secure page."}
+            </p>
+          </Section>
         </div>
+
+        <OrderSummary
+          quote={quote}
+          showCoupon={false}
+          cta={
+            <>
+              <button
+                type="submit"
+                disabled={!canPlace}
+                className={btnPrimary}
+                aria-describedby={canPlace ? undefined : "order-off"}
+              >
+                <Lock className="size-4" aria-hidden />
+                {busy ? p.checkout.placing : p.checkout.placeOrder}
+              </button>
+              {!loaderData.codEnabled && !loaderData.onlineEnabled ? (
+                <p id="order-off" className="text-xs text-muted">
+                  {p.checkout.placeOrderOff}
+                </p>
+              ) : (
+                <p className="text-center text-xs text-muted">{p.checkout.afterNote}</p>
+              )}
+            </>
+          }
+        />
       </Form>
     </div>
   );

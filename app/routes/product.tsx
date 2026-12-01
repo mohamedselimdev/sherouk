@@ -132,12 +132,12 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                   aria-current={shot === i}
                   className={`block w-full overflow-hidden rounded-input border-2 ${shot === i ? "border-cta" : "border-transparent"}`}
                 >
-                  <span className="block aspect-[800/490] overflow-hidden bg-panel">
+                  <span className="block aspect-square overflow-hidden bg-white">
                     <img
                       src={s.src}
                       alt=""
                       loading="lazy"
-                      className="size-full object-cover"
+                      className="size-full object-contain"
                       style={{ objectPosition: s.pos, transform: `scale(${s.scale})` }}
                     />
                   </span>
@@ -145,15 +145,15 @@ export default function Product({ loaderData }: Route.ComponentProps) {
               </li>
             ))}
           </ul>
-          <div className="relative order-1 overflow-hidden rounded-card bg-panel sm:order-2">
-            <div className="aspect-[800/490] overflow-hidden">
+          <div className="relative order-1 self-start overflow-hidden rounded-card bg-white sm:order-2">
+            <div className="aspect-[4/3] overflow-hidden">
               <img
                 src={shots[shot]!.src}
                 alt={product.name[lang]}
                 fetchPriority="high"
                 width={800}
-                height={490}
-                className="size-full object-cover transition-transform duration-300"
+                height={600}
+                className="size-full object-contain p-3 transition-transform duration-300"
                 style={{ objectPosition: shots[shot]!.pos, transform: `scale(${shots[shot]!.scale})` }}
               />
             </div>
@@ -295,7 +295,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
 
         <section>
           <SectionHeading title={p.product.related} href={`/${lang}/shop`} linkLabel={p.common.viewAll} />
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
             {related.map((r) => (
               <li key={r.id}>
                 <ProductCard product={r} />

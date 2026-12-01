@@ -3,6 +3,7 @@ import type { Route } from "./+types/storefront";
 import { isLocale } from "~/i18n/config";
 import { LocaleProvider, useT } from "~/i18n/context";
 import { CartProvider } from "~/lib/cart";
+import { AnnouncementBar } from "~/components/announcement";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
 
@@ -31,6 +32,7 @@ function Shell() {
       >
         {t.skipToContent}
       </a>
+      <AnnouncementBar />
       <Header />
       <main id="main" className="flex-1">
         <Outlet />

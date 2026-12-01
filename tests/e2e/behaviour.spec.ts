@@ -86,7 +86,7 @@ test("checkout shows the cash-on-delivery option only when the server flag is on
   page,
 }) => {
   await page.goto("/en/checkout");
-  await expect(page.getByRole("heading", { name: "Your cart has no items." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your cart is empty" })).toBeVisible();
   const cart = await demoCart(["classic-sunglasses"]);
   await page.addInitScript((c) => localStorage.setItem("shrouk-demo-cart-v2", JSON.stringify(c)), cart);
   await page.goto("/en/checkout");

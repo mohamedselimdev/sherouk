@@ -102,6 +102,103 @@ body {
   }
 }
 
+.announcement {
+  height: 34px;
+  overflow: hidden;
+  background: var(--brand);
+  color: #191715;
+  font-size: 12px;
+  font-weight: 700;
+}
+.announcement-marquee {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  height: 100%;
+  direction: ltr;
+  animation: marquee 30s linear infinite;
+}
+[dir="rtl"] .announcement-marquee {
+  animation-direction: reverse;
+}
+.announcement:hover .announcement-marquee,
+.announcement:focus-within .announcement-marquee {
+  animation-play-state: paused;
+}
+.announcement-message {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 50vw;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 28px;
+  white-space: nowrap;
+}
+[dir="rtl"] .announcement-message {
+  direction: rtl;
+}
+.announcement-message a {
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.announcement :focus-visible {
+  outline-color: #191715;
+  outline-offset: 0;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.wa-float {
+  position: fixed;
+  z-index: 30;
+  inset-inline-end: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom) + var(--wa-lift, 0px));
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.28);
+  transition: bottom 0.2s ease-out;
+}
+.wa-float::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #25d366;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: wa-ping 2.6s ease-out 3s infinite;
+}
+@keyframes wa-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  60%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.mobile-buy-bar) .wa-float {
+    bottom: calc(6.25rem + env(safe-area-inset-bottom) + var(--wa-lift, 0px));
+  }
+}
+@media print {
+  .wa-float {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -109,5 +206,22 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* A near-zero duration on a looping animation flickers; stop the loops instead. */
+  .announcement-marquee,
+  .wa-float::after {
+    animation: none !important;
+  }
+  /* The still strip shows one centred message. */
+  .announcement-marquee {
+    width: 100%;
+    min-width: 0;
+  }
+  .announcement-message {
+    min-width: 100%;
+    padding-inline: 8px;
+  }
+  .announcement-message[aria-hidden] {
+    display: none;
   }
 }

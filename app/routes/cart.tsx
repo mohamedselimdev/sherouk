@@ -159,7 +159,7 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
       <TrustStrip className="mt-8" />
       <section className="mt-10">
         <SectionHeading title={p.cart.alsoLike} />
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           {loaderData.suggestions.map((x) => (
             <li key={x.id}>
               <ProductCard product={x} />

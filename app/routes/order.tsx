@@ -1,8 +1,9 @@
 import { useEffect } from "react";
-import { data, Form, redirect, useActionData, useLocation, useRevalidator } from "react-router";
+import { data, Form, Link, redirect, useActionData, useLocation, useRevalidator } from "react-router";
 import { z } from "zod";
+import { CircleCheck } from "lucide-react";
 import type { Route } from "./+types/order";
-import { colorName } from "~/demo/data";
+import { colorName, SOCIAL } from "~/demo/data";
 import { useT } from "~/i18n/context";
 import { formatEGP } from "~/lib/format";
 import { useCart } from "~/lib/cart";
@@ -229,9 +230,39 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
   return (
     <div className={`${container} max-w-3xl py-10`}>
       {placed ? (
-        <div role="status" className="mb-6 rounded-card border border-emerald-500/40 bg-emerald-500/10 p-4">
-          <h2 className="text-lg font-bold">{p.order.placedTitle}</h2>
-          <p className="text-sm">{p.order.placedBody}</p>
+        <div className="mb-8 rounded-card border border-emerald-500/40 bg-emerald-500/10 p-5 text-center">
+          <CircleCheck className="mx-auto size-12 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <div role="status">
+            <h2 className="mt-2 text-xl font-bold">{p.order.placedTitle}</h2>
+            {/* An unpaid online order is not under review yet, so it only asks the customer to keep the number. */}
+            <p className="mt-1 text-sm">
+              {order.status === "pending_payment" ? p.order.placedBody : p.order.placedReview}
+            </p>
+          </div>
+          <dl className="mx-auto mt-4 grid max-w-xs gap-1 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">{p.order.ref}</dt>
+              <dd dir="ltr" className="font-mono font-bold">
+                {order.ref}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">{p.cart.grandTotal}</dt>
+              <dd className="font-bold">{formatEGP(order.totalPiasters, lang)}</dd>
+            </div>
+          </dl>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
+            {/* The message carries only the order number: no name, phone or address leaves in the URL. */}
+            <a
+              href={`${SOCIAL.whatsapp}?text=${encodeURIComponent(p.order.whatsappMessage(order.ref))}`}
+              className={btnPrimary}
+            >
+              {p.order.openWhatsapp}
+            </a>
+            <Link to={`/${lang}/shop`} className={btnOutline}>
+              {p.order.keepShopping}
+            </Link>
+          </div>
         </div>
       ) : null}
       <h1 className="text-2xl font-bold">

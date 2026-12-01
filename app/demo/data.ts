@@ -62,6 +62,7 @@ export const SOCIAL = {
   instagram: "https://www.instagram.com/shorouk.optics/",
   facebook: "https://www.facebook.com/share/18sLG2ZXtM/",
   tiktok: "https://www.tiktok.com/@shorouk.optics",
+  whatsapp: "https://wa.me/201002137159",
 } as const;
 
 export type DemoPost = {

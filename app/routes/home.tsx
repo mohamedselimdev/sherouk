@@ -8,6 +8,7 @@ import { useT } from "~/i18n/context";
 import { listStoreCategories, listStoreProducts } from "../../server/catalog/store";
 import { getScope } from "../../server/http/session";
 import { pageMeta, siteOrigin } from "~/lib/seo";
+import { PromoSlider } from "~/components/promo-slider";
 import {
   btnPrimary,
   container,
@@ -58,11 +59,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const reduce = useReducedMotion();
   return (
     <>
+      <PromoSlider />
+
       <section className="relative isolate overflow-hidden bg-[#fff8f0] text-[#191715]">
         <img
           src="/assets/hero/hero-desktop-sunrise.webp"
           alt=""
-          fetchPriority="high"
           width={1672}
           height={941}
           className="absolute inset-0 -z-10 size-full object-cover object-right"
@@ -117,7 +119,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
         <section>
           <SectionHeading title={p.home.bestSellers} href={`/${lang}/shop`} linkLabel={p.common.viewAll} />
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
             {loaderData.bestSellers.map((product) => (
               <li key={product.id}>
                 <ProductCard product={product} />

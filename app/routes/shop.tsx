@@ -354,7 +354,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
           ) : (
             <ul
               className={
-                view === "list" ? "grid gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                view === "list" ? "grid gap-3" : "grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-3"
               }
             >
               {items.map((product) => (

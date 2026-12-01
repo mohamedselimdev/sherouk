@@ -171,11 +171,13 @@ export function AddToCartButton({
   colorKey,
   className = btnPrimary,
   compact = false,
+  disabled = false,
 }: {
   product: StoreProduct;
   colorKey?: string;
   className?: string;
   compact?: boolean;
+  disabled?: boolean;
 }) {
   const { p, lang } = useT();
   const { add } = useCart();
@@ -184,7 +186,7 @@ export function AddToCartButton({
   return (
     <button
       type="button"
-      disabled={!chosen}
+      disabled={disabled || !chosen}
       className={className}
       aria-label={compact ? `${p.common.addToCart}: ${product.name[lang]}` : undefined}
       onClick={() => {
@@ -195,7 +197,13 @@ export function AddToCartButton({
       }}
     >
       {flash ? <Check className="size-4" aria-hidden /> : <ShoppingBag className="size-4" aria-hidden />}
-      {compact ? null : <span aria-live="polite">{flash ? p.common.added : p.common.addToCart}</span>}
+      {compact ? (
+        <span className="sr-only" aria-live="polite">
+          {flash ? p.common.added : ""}
+        </span>
+      ) : (
+        <span aria-live="polite">{flash ? p.common.added : p.common.addToCart}</span>
+      )}
     </button>
   );
 }
@@ -224,7 +232,7 @@ export function Price({
 /** Product or category photo in a fixed landscape frame. */
 export function ProductImage({ src, className = "" }: { src: string | null; className?: string }) {
   return (
-    <div className={`aspect-[800/490] overflow-hidden rounded-input bg-panel ${className}`}>
+    <div className={`aspect-[800/490] overflow-hidden rounded-input bg-white ${className}`}>
       {src ? (
         <img
           src={src}
@@ -232,7 +240,7 @@ export function ProductImage({ src, className = "" }: { src: string | null; clas
           loading="lazy"
           width={800}
           height={490}
-          className="size-full object-cover"
+          className="size-full object-contain p-1"
         />
       ) : (
         <div className="grid size-full place-items-center text-muted">
@@ -241,6 +249,20 @@ export function ProductImage({ src, className = "" }: { src: string | null; clas
       )}
     </div>
   );
+}
+
+/** Round card button: adds a single-colour product at once, otherwise opens the product page to pick a colour. */
+function QuickAdd({ product, href }: { product: StoreProduct; href: string }) {
+  const { lang, p } = useT();
+  const className = `${btnPrimary} size-11 shrink-0 !rounded-full !p-0`;
+  if (product.inStock && product.colors.length > 1) {
+    return (
+      <Link to={href} aria-label={`${p.common.chooseColor}: ${product.name[lang]}`} className={className}>
+        <ShoppingBag className="size-5" aria-hidden />
+      </Link>
+    );
+  }
+  return <AddToCartButton product={product} compact disabled={!product.inStock} className={className} />;
 }
 
 export function ProductCard({
@@ -253,62 +275,67 @@ export function ProductCard({
   const { lang, p } = useT();
   const pct = discountPct(product);
   const href = `/${lang}/p/${product.slug[lang]}`;
-  const badge = pct ? `${pct}% ${p.common.discount}` : product.featured ? p.common.bestSeller : null;
+  const badge = pct ? `-${pct}%` : product.featured ? p.common.bestSeller : null;
   const colors = product.colors.map((c) => c.colorKey);
-  if (layout === "row") {
-    return (
-      <article className="relative flex gap-3 rounded-card bg-panel p-3">
-        <div className="relative w-28 shrink-0 sm:w-36">
-          <ProductImage src={product.image} />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-          <div>
-            {badge ? (
-              <span className="mb-1 inline-block rounded bg-cta px-2 py-0.5 text-xs font-medium text-cta-fg">
-                {badge}
-              </span>
-            ) : null}
-            <h3 className="font-semibold">
-              <Link to={href} className="after:absolute after:inset-0 hover:underline">
-                {product.name[lang]}
-              </Link>
-            </h3>
-            <p className="text-sm text-muted">{product.sub[lang]}</p>
-            <Swatches colors={colors} />
-          </div>
-          <Price product={product} />
-        </div>
-        <div className="relative z-10 flex flex-col justify-between">
-          <WishlistButton productId={product.id} />
-          <AddToCartButton product={product} compact className={`${btnPrimary} !px-3`} />
-        </div>
-      </article>
-    );
-  }
+  const row = layout === "row";
   return (
-    <article className="group relative flex gap-3 rounded-card bg-panel p-3 transition hover:shadow-soft sm:flex-col sm:gap-0">
-      <div className="relative w-32 shrink-0 self-start sm:w-full">
-        <ProductImage src={product.image} />
+    <article
+      className={`group relative flex h-full overflow-hidden rounded-card border border-sand bg-surface transition hover:shadow-soft ${row ? "gap-1 p-2" : "flex-col hover:-translate-y-1"}`}
+    >
+      <div className={`relative ${row ? "w-28 shrink-0 self-center sm:w-40" : "p-2 pb-0"}`}>
+        {row ? (
+          <ProductImage src={product.image} className="!aspect-square" />
+        ) : (
+          <div className="relative aspect-[1/1.02] overflow-hidden rounded-input bg-white sm:aspect-auto sm:h-56">
+            {product.image ? (
+              <img
+                src={product.image}
+                alt=""
+                loading="lazy"
+                width={480}
+                height={480}
+                className="absolute inset-0 size-full object-contain p-2 transition duration-300 group-hover:scale-[1.035] sm:p-4"
+              />
+            ) : (
+              <div className="grid size-full place-items-center text-neutral-500">
+                <Glasses className="size-10" aria-hidden />
+              </div>
+            )}
+          </div>
+        )}
         {badge ? (
-          <span className="absolute start-2 top-2 rounded bg-cta px-2 py-0.5 text-xs font-medium text-cta-fg">
+          <span
+            dir={pct ? "ltr" : undefined}
+            className={`absolute rounded-full bg-cta px-2 py-0.5 text-xs font-bold text-cta-fg ${row ? "start-1 top-1" : "start-4 top-4"}`}
+          >
             {badge}
           </span>
         ) : null}
-        <WishlistButton productId={product.id} className="absolute end-2 top-2 z-10 !size-8 sm:!size-9" />
+        {row ? null : <WishlistButton productId={product.id} className="absolute end-4 top-4 z-10" />}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="font-semibold sm:mt-3">
+      <div className="flex min-w-0 flex-1 flex-col p-2 sm:p-3">
+        <h3 className="line-clamp-2 text-sm font-semibold sm:text-base">
           <Link to={href} className="after:absolute after:inset-0 hover:underline">
             {product.name[lang]}
           </Link>
         </h3>
-        <p className="text-sm text-muted">{product.sub[lang]}</p>
+        <p className="line-clamp-1 text-xs text-muted">{product.sub[lang]}</p>
+        <p className="mt-1 line-clamp-2 text-xs text-muted">{product.description[lang]}</p>
         <div className="mt-2">
           <Swatches colors={colors} />
         </div>
-        <Price product={product} className="mt-1" />
-        <div className="relative z-10 mt-auto pt-3">
-          <AddToCartButton product={product} className={`${btnPrimary} w-full !px-3`} />
+        <div className="mt-auto pt-2">
+          {pct ? <p className="text-xs font-semibold text-cta">{p.common.save(pct)}</p> : null}
+          <Price product={product} />
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className={`text-xs ${product.inStock ? "text-muted" : "font-semibold text-fg"}`}>
+            {product.inStock ? p.product.inStock : p.product.outOfStock}
+          </p>
+          <div className="relative z-10 flex items-center gap-2">
+            {row ? <WishlistButton productId={product.id} /> : null}
+            <QuickAdd product={product} href={href} />
+          </div>
         </div>
       </div>
     </article>
