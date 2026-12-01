@@ -28,7 +28,7 @@ import {
 export async function loader({ params, context }: Route.LoaderArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
   const scope = getScope(context);
-  const db = scope.catalogDb;
+  const db = scope.db;
   const product = await getStoreProduct(db, lang, params.slug);
   if (!product) throw data(null, { status: 404 });
   const [categories, all] = await Promise.all([listStoreCategories(db, lang), listStoreProducts(db)]);

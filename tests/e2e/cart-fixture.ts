@@ -1,11 +1,10 @@
-import { createDb } from "../../server/db";
+import { openLocalDb } from "../../scripts/local-db";
 import { listStoreProducts } from "../../server/catalog/store";
 
-const DEV_URL = "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev";
 
 /** Demo-cart localStorage payload (see app/lib/cart.tsx) built from real seeded variants. */
 export async function demoCart(slugs: string[], qty = 1) {
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     const products = await listStoreProducts(db);
     return slugs.flatMap((slug) => {

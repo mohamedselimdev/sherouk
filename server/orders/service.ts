@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Db, Tx } from "../db";
+import type { Db } from "../db";
+import { atomically, guard, isUniqueViolation, type Plan, type Statement } from "../atomic";
 import {
   branches,
   couponRedemptions,
@@ -15,11 +16,18 @@ import {
   shippingRates,
   stockReservations,
 } from "../../db/schema";
-import { audit } from "../audit";
+import { auditStatement } from "../audit";
 import { requirePermission, visibleBranches, type Principal } from "../auth/rbac";
 import { NotFoundError } from "../catalog/admin";
 import { GOVERNORATE_KEYS } from "../fulfillment/governorates";
-import { commitSale, OutOfStockError, releaseReserved, reserveAtBranch, restock } from "../inventory/service";
+import {
+  commitSaleStatements,
+  OutOfStockError,
+  releaseStatements,
+  reserveStatements,
+  restockStatements,
+  shortAtBranch,
+} from "../inventory/service";
 import { computeTotals, type CouponRule } from "../pricing/totals";
 import {
   assertFulfillmentTransition,
@@ -29,8 +37,6 @@ import {
   type FulfillmentStatus,
   type OrderStatus,
 } from "./state";
-
-type Conn = Db | Tx;
 
 export const RESERVATION_MINUTES = 30;
 const MAX_LINE_QTY = 10;
@@ -121,7 +127,7 @@ function mergeLines(lines: { variantId: string; quantity: number }[]) {
 
 /** Prices come from the database only. Unpublished, archived or unknown variants are refused. */
 export async function priceLines(
-  db: Conn,
+  db: Db,
   lines: { variantId: string; quantity: number }[],
 ): Promise<PricedLine[]> {
   const merged = mergeLines(lines);
@@ -174,7 +180,7 @@ export async function priceLines(
   });
 }
 
-export async function shippingFee(db: Conn, governorate: string, subtotal: number): Promise<number> {
+export async function shippingFee(db: Db, governorate: string, subtotal: number): Promise<number> {
   const [rate] = await db
     .select()
     .from(shippingRates)
@@ -186,7 +192,7 @@ export async function shippingFee(db: Conn, governorate: string, subtotal: numbe
 
 type LoadedCoupon = { id: string; code: string; rule: CouponRule };
 
-async function loadCoupon(db: Conn, code: string, subtotal: number): Promise<LoadedCoupon> {
+async function loadCoupon(db: Db, code: string, subtotal: number): Promise<LoadedCoupon> {
   const [c] = await db
     .select()
     .from(coupons)
@@ -248,13 +254,13 @@ function newRef(): string {
   return "SH-" + [...bytes].map((b) => REF_ALPHABET[b % REF_ALPHABET.length]).join("");
 }
 
-async function logEvent(
-  tx: Conn,
+function eventStatement(
+  db: Db,
   orderId: string,
   type: string,
   extra: { from?: string; to?: string; actorType?: string; actorId?: string | null; detail?: string } = {},
 ) {
-  await tx.insert(orderEvents).values({
+  return db.insert(orderEvents).values({
     orderId,
     type,
     fromValue: extra.from,
@@ -274,7 +280,7 @@ export type CreatedOrder = {
 };
 
 /**
- * Creates an order in one transaction: server-side pricing, shipping, coupon, stock hold, immutable snapshot.
+ * Creates an order in one atomic batch: server-side pricing, shipping, coupon, stock hold, immutable snapshot.
  * The idempotency key makes a double submit return the first order instead of creating a second one.
  * COD is refused unless the caller (from configuration) allows it.
  */
@@ -289,220 +295,189 @@ export async function createOrder(
   if (input.paymentMethod === "online" && opts.allowOnline === false)
     throw new InvalidOrder("payment_method", "online payment is not enabled");
 
-  const existing = async (): Promise<CreatedOrder | null> => {
-    const [o] = await db
-      .select()
-      .from(orders)
-      .where(eq(orders.idempotencyKey, input.idempotencyKey))
-      .limit(1);
-    return o
-      ? { id: o.id, ref: o.ref, totalPiasters: o.totalPiasters, status: o.status, replay: true }
-      : null;
-  };
-  const prior = await existing();
-  if (prior) return prior;
-
-  try {
-    return await db.transaction(async (tx) => {
-      // Serialise concurrent submits of the same key so only one of them reserves stock.
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${input.idempotencyKey}))`);
-      const [again] = await tx
-        .select()
-        .from(orders)
-        .where(eq(orders.idempotencyKey, input.idempotencyKey))
-        .limit(1);
-      if (again)
-        return {
-          id: again.id,
-          ref: again.ref,
-          totalPiasters: again.totalPiasters,
-          status: again.status,
-          replay: true,
-        };
-
-      const lines = await priceLines(tx, input.lines);
-      const subtotal = lines.reduce((n, l) => n + l.unitPricePiasters * l.quantity, 0);
-
-      let shipping = 0;
-      let candidateBranches: string[];
-      if (input.delivery.method === "delivery") {
-        shipping = await shippingFee(tx, input.delivery.governorate, subtotal);
-        candidateBranches = (
-          await tx
-            .select({ id: branches.id })
-            .from(branches)
-            .where(and(eq(branches.fulfilsOnline, true), isNull(branches.archivedAt)))
-            .orderBy(asc(branches.slug))
-        ).map((b) => b.id);
-      } else {
-        const [b] = await tx
-          .select()
-          .from(branches)
-          .where(
-            and(
-              eq(branches.id, input.delivery.branchId),
-              eq(branches.pickupEnabled, true),
-              isNull(branches.archivedAt),
-            ),
-          )
-          .limit(1);
-        if (!b) throw new InvalidOrder("pickup", "branch does not offer pickup");
-        candidateBranches = [b.id];
-      }
-
-      let coupon: LoadedCoupon | null = null;
-      if (input.couponCode) {
-        coupon = await loadCoupon(tx, input.couponCode, subtotal);
-        // The counter is the source of truth: this UPDATE only succeeds while uses remain, even under concurrency.
-        const taken = await tx
-          .update(coupons)
-          .set({ redeemedCount: sql`${coupons.redeemedCount} + 1` })
-          .where(
-            and(
-              eq(coupons.id, coupon.id),
-              sql`(${coupons.maxRedemptions} is null or ${coupons.redeemedCount} < ${coupons.maxRedemptions})`,
-            ),
-          )
-          .returning({ id: coupons.id });
-        if (taken.length === 0) throw new InvalidOrder("coupon", "exhausted");
-      }
-
-      const totals = computeTotals({ lines, shippingPiasters: shipping, coupon: coupon?.rule });
-
-      // Single-branch fulfilment: the first candidate that can hold every line wins. A failed attempt rolls back to a savepoint.
-      let branchId: string | null = null;
-      let lastShort: string[] = [];
-      for (const candidate of candidateBranches) {
-        try {
-          await tx.transaction(async (sp) => {
-            const short = await reserveAtBranch(sp, candidate, lines);
-            if (short.length) {
-              lastShort = short;
-              throw new OutOfStockError(short);
-            }
-          });
-          branchId = candidate;
-          break;
-        } catch (e) {
-          if (!(e instanceof OutOfStockError)) throw e;
-        }
-      }
-      if (!branchId) throw new OutOfStockError(lastShort.length ? lastShort : lines.map((l) => l.variantId));
-
-      const isCod = input.paymentMethod === "cod";
-      let order: typeof orders.$inferSelect | undefined;
-      for (let attempt = 0; attempt < 5 && !order; attempt++) {
-        [order] = await tx
-          .insert(orders)
-          .values({
-            ref: newRef(),
-            status: isCod ? "confirmed" : "pending_payment",
-            paymentStatus: isCod ? "awaiting_collection" : "unpaid",
-            paymentMethod: input.paymentMethod,
-            deliveryMethod: input.delivery.method,
-            branchId,
-            customerId: opts.customerId ?? null,
-            contactName: input.contact.name,
-            contactPhone: input.contact.phone,
-            contactEmail: input.contact.email ?? null,
-            shipGovernorate: input.delivery.method === "delivery" ? input.delivery.governorate : null,
-            shipCity: input.delivery.method === "delivery" ? input.delivery.city : null,
-            shipAddress: input.delivery.method === "delivery" ? input.delivery.address : null,
-            notes: input.notes ?? null,
-            ...totals,
-            couponId: coupon?.id ?? null,
-            couponCode: coupon?.code ?? null,
-            idempotencyKey: input.idempotencyKey,
-            locale: input.locale,
-            expiresAt: isCod ? null : new Date(Date.now() + RESERVATION_MINUTES * 60_000),
-          })
-          .onConflictDoNothing({ target: orders.ref })
-          .returning();
-      }
-      if (!order) throw new Error("could not allocate an order reference");
-
-      const lineRows = await tx
-        .insert(orderLines)
-        .values(
-          lines.map((l) => ({
-            orderId: order!.id,
-            variantId: l.variantId,
-            sku: l.sku,
-            titleAr: l.titleAr,
-            titleEn: l.titleEn,
-            colorKey: l.colorKey,
-            unitPricePiasters: l.unitPricePiasters,
-            quantity: l.quantity,
-            lineTotalPiasters: l.unitPricePiasters * l.quantity,
-          })),
-        )
-        .returning({ id: orderLines.id, variantId: orderLines.variantId, quantity: orderLines.quantity });
-      const expires = order.expiresAt ?? new Date();
-      await tx.insert(stockReservations).values(
-        lineRows.map((l) => ({
-          orderId: order!.id,
-          orderLineId: l.id,
-          branchId: branchId!,
-          variantId: l.variantId,
-          quantity: l.quantity,
-          expiresAt: expires,
-        })),
-      );
-      if (coupon) await tx.insert(couponRedemptions).values({ couponId: coupon.id, orderId: order.id });
-      await logEvent(tx, order.id, "created", {
-        to: order.status,
-        detail: `${input.paymentMethod} ${input.delivery.method}`,
-      });
-
-      if (isCod) await confirmReservations(tx, order.id);
-      return {
-        id: order.id,
-        ref: order.ref,
-        totalPiasters: order.totalPiasters,
-        status: order.status,
-        replay: false,
-      };
-    });
-  } catch (e) {
-    const code =
-      (e as { code?: string; cause?: { code?: string } }).code ??
-      (e as { cause?: { code?: string } }).cause?.code;
-    if (code === "23505") {
-      const raced = await existing();
-      if (raced) return raced;
-    }
-    throw e;
-  }
+  return atomically(
+    db,
+    () => planOrder(db, input, opts.customerId ?? null),
+    // Lost a race on the same submit (re-planning finds it) or drew a taken reference (re-planning draws another).
+    (e) => isUniqueViolation(e, "orders.idempotency_key") || isUniqueViolation(e, "orders.ref"),
+  );
 }
 
-/** Active holds become sales (stock leaves on_hand, ledger rows written). Idempotent per reservation. */
-async function confirmReservations(tx: Tx, orderId: string): Promise<void> {
-  const rows = await tx
+async function planOrder(
+  db: Db,
+  input: z.output<typeof orderInput>,
+  customerId: string | null,
+): Promise<Plan<CreatedOrder>> {
+  const [prior] = await db
     .select()
-    .from(stockReservations)
-    .where(and(eq(stockReservations.orderId, orderId), eq(stockReservations.status, "active")))
-    .for("update");
-  for (const r of rows) {
-    await commitSale(tx, r.branchId, r.variantId, r.quantity, orderId);
-    await tx
-      .update(stockReservations)
-      .set({ status: "committed", resolvedAt: new Date() })
-      .where(eq(stockReservations.id, r.id));
+    .from(orders)
+    .where(eq(orders.idempotencyKey, input.idempotencyKey))
+    .limit(1);
+  if (prior)
+    return {
+      statements: [],
+      result: {
+        id: prior.id,
+        ref: prior.ref,
+        totalPiasters: prior.totalPiasters,
+        status: prior.status,
+        replay: true,
+      },
+    };
+
+  const lines = await priceLines(db, input.lines);
+  const subtotal = lines.reduce((n, l) => n + l.unitPricePiasters * l.quantity, 0);
+
+  let shipping = 0;
+  let candidateBranches: string[];
+  if (input.delivery.method === "delivery") {
+    shipping = await shippingFee(db, input.delivery.governorate, subtotal);
+    candidateBranches = (
+      await db
+        .select({ id: branches.id })
+        .from(branches)
+        .where(and(eq(branches.fulfilsOnline, true), isNull(branches.archivedAt)))
+        .orderBy(asc(branches.slug))
+    ).map((b) => b.id);
+  } else {
+    const [b] = await db
+      .select({ id: branches.id })
+      .from(branches)
+      .where(
+        and(
+          eq(branches.id, input.delivery.branchId),
+          eq(branches.pickupEnabled, true),
+          isNull(branches.archivedAt),
+        ),
+      )
+      .limit(1);
+    if (!b) throw new InvalidOrder("pickup", "branch does not offer pickup");
+    candidateBranches = [b.id];
   }
+
+  const coupon = input.couponCode ? await loadCoupon(db, input.couponCode, subtotal) : null;
+  const totals = computeTotals({ lines, shippingPiasters: shipping, coupon: coupon?.rule });
+
+  // Single-branch fulfilment: the first candidate that can hold every line wins.
+  let branchId: string | null = null;
+  let lastShort: string[] = [];
+  for (const candidate of candidateBranches) {
+    lastShort = await shortAtBranch(db, candidate, lines);
+    if (lastShort.length === 0) {
+      branchId = candidate;
+      break;
+    }
+  }
+  if (!branchId) throw new OutOfStockError(lastShort.length ? lastShort : lines.map((l) => l.variantId));
+
+  const isCod = input.paymentMethod === "cod";
+  const orderId = crypto.randomUUID();
+  const ref = newRef();
+  const status: OrderStatus = isCod ? "confirmed" : "pending_payment";
+  const now = new Date();
+  const expiresAt = isCod ? null : new Date(now.getTime() + RESERVATION_MINUTES * 60_000);
+
+  const statements: Statement[] = [];
+  if (coupon)
+    statements.push(
+      // The counter is the source of truth: the batch aborts unless a use still remains.
+      guard(
+        db,
+        sql`exists (select 1 from ${coupons} where ${coupons.id} = ${coupon.id} and (${coupons.maxRedemptions} is null or ${coupons.redeemedCount} < ${coupons.maxRedemptions}))`,
+      ),
+      db
+        .update(coupons)
+        .set({ redeemedCount: sql`${coupons.redeemedCount} + 1` })
+        .where(eq(coupons.id, coupon.id)),
+    );
+  statements.push(
+    ...reserveStatements(db, branchId, lines),
+    db.insert(orders).values({
+      id: orderId,
+      ref,
+      status,
+      paymentStatus: isCod ? "awaiting_collection" : "unpaid",
+      paymentMethod: input.paymentMethod,
+      deliveryMethod: input.delivery.method,
+      branchId,
+      customerId,
+      contactName: input.contact.name,
+      contactPhone: input.contact.phone,
+      contactEmail: input.contact.email ?? null,
+      shipGovernorate: input.delivery.method === "delivery" ? input.delivery.governorate : null,
+      shipCity: input.delivery.method === "delivery" ? input.delivery.city : null,
+      shipAddress: input.delivery.method === "delivery" ? input.delivery.address : null,
+      notes: input.notes ?? null,
+      ...totals,
+      couponId: coupon?.id ?? null,
+      couponCode: coupon?.code ?? null,
+      idempotencyKey: input.idempotencyKey,
+      locale: input.locale,
+      expiresAt,
+    }),
+  );
+  // One row per statement: D1 caps a query at 100 bound parameters.
+  for (const l of lines) {
+    const lineId = crypto.randomUUID();
+    statements.push(
+      db.insert(orderLines).values({
+        id: lineId,
+        orderId,
+        variantId: l.variantId,
+        sku: l.sku,
+        titleAr: l.titleAr,
+        titleEn: l.titleEn,
+        colorKey: l.colorKey,
+        unitPricePiasters: l.unitPricePiasters,
+        quantity: l.quantity,
+        lineTotalPiasters: l.unitPricePiasters * l.quantity,
+      }),
+      // COD is confirmed at once, so its hold turns into a sale in the same batch.
+      ...(isCod ? commitSaleStatements(db, branchId, l.variantId, l.quantity, orderId) : []),
+      db.insert(stockReservations).values({
+        orderId,
+        orderLineId: lineId,
+        branchId,
+        variantId: l.variantId,
+        quantity: l.quantity,
+        status: isCod ? "committed" : "active",
+        expiresAt: expiresAt ?? now,
+        resolvedAt: isCod ? now : null,
+      }),
+    );
+  }
+  if (coupon) statements.push(db.insert(couponRedemptions).values({ couponId: coupon.id, orderId }));
+  statements.push(
+    eventStatement(db, orderId, "created", {
+      to: status,
+      detail: `${input.paymentMethod} ${input.delivery.method}`,
+    }),
+  );
+  return {
+    statements,
+    result: { id: orderId, ref, totalPiasters: totals.totalPiasters, status, replay: false },
+  };
 }
 
-async function lockOrder(tx: Tx, where: { id?: string; ref?: string }) {
-  const [o] = await tx
+export async function findOrder(db: Db, where: { id?: string; ref?: string }) {
+  const [o] = await db
     .select()
     .from(orders)
     .where(where.id ? eq(orders.id, where.id) : eq(orders.ref, where.ref!))
-    .for("update")
     .limit(1);
   if (!o) throw new NotFoundError("Order not found");
   return o;
 }
 
+/**
+ * Stands in for a row lock: put it first in a batch built from `o`. Every order change bumps `rev`, so the batch
+ * aborts (and the plan reruns) if the order moved after it was read.
+ */
+export const orderGuard = (db: Db, o: { id: string; rev: number }) =>
+  guard(db, sql`exists (select 1 from ${orders} where ${orders.id} = ${o.id} and ${orders.rev} = ${o.rev})`);
+
 export type PaidOutcome = "paid" | "already_paid" | "reopened_after_late_payment" | "needs_attention";
+type PaidSource = { type: "provider" | "staff"; actorId?: string | null; providerRef?: string };
 
 /**
  * Called when money is confirmed (Phase 5: verified provider event; staff for manual cases). Idempotent.
@@ -512,54 +487,77 @@ export type PaidOutcome = "paid" | "already_paid" | "reopened_after_late_payment
 export async function markOrderPaid(
   db: Db,
   ref: string,
-  source: { type: "provider" | "staff"; actorId?: string | null; providerRef?: string },
+  source: PaidSource,
 ): Promise<{ outcome: PaidOutcome }> {
-  return db.transaction((tx) => markOrderPaidTx(tx, ref, source));
+  return atomically(db, () => planOrderPaid(db, ref, source));
 }
 
-/** Same as markOrderPaid but inside the caller's transaction (the webhook handler records the event and the payment together). */
-export async function markOrderPaidTx(
-  tx: Tx,
+/** markOrderPaid as a plan, so the webhook handler can record the event and the payment in one batch. */
+export async function planOrderPaid(
+  db: Db,
   ref: string,
-  source: { type: "provider" | "staff"; actorId?: string | null; providerRef?: string },
-): Promise<{ outcome: PaidOutcome }> {
-  {
-    const o = await lockOrder(tx, { ref });
-    if (o.paymentStatus === "paid") return { outcome: "already_paid" as const };
-    if (o.paymentStatus === "refunded") throw new InvalidOrder("state", "refunded order");
-    assertPaymentTransition(o.paymentStatus, "paid");
+  source: PaidSource,
+): Promise<Plan<{ outcome: PaidOutcome }>> {
+  const o = await findOrder(db, { ref });
+  if (o.paymentStatus === "paid") return { statements: [], result: { outcome: "already_paid" } };
+  if (o.paymentStatus === "refunded") throw new InvalidOrder("state", "refunded order");
+  assertPaymentTransition(o.paymentStatus, "paid");
 
-    let outcome: PaidOutcome = "paid";
-    let flagged: string | null = null;
-    let newStatus: OrderStatus = o.status;
+  const statements: Statement[] = [orderGuard(db, o)];
+  let outcome: PaidOutcome = "paid";
+  let flagged: string | null = null;
+  let newStatus: OrderStatus = o.status;
 
-    if (o.status === "pending_payment" || o.status === "cancelled") {
-      const active = await tx
-        .select()
-        .from(stockReservations)
-        .where(and(eq(stockReservations.orderId, o.id), eq(stockReservations.status, "active")));
-      if (o.status === "pending_payment" && active.length > 0) {
-        await confirmReservations(tx, o.id);
+  if (o.status === "pending_payment" || o.status === "cancelled") {
+    const active = await db
+      .select()
+      .from(stockReservations)
+      .where(and(eq(stockReservations.orderId, o.id), eq(stockReservations.status, "active")));
+    if (o.status === "pending_payment" && active.length > 0) {
+      for (const r of active)
+        statements.push(
+          ...commitSaleStatements(db, r.branchId, r.variantId, r.quantity, o.id),
+          db
+            .update(stockReservations)
+            .set({ status: "committed", resolvedAt: new Date() })
+            .where(eq(stockReservations.id, r.id)),
+        );
+      newStatus = "confirmed";
+    } else {
+      // The hold is gone (expired or cancelled): take the stock again, for all lines or none.
+      const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, o.id));
+      const short = o.branchId
+        ? await shortAtBranch(db, o.branchId, lines)
+        : lines.map((l) => l.variantId);
+      if (o.branchId && short.length === 0) {
+        statements.push(...reserveStatements(db, o.branchId, lines));
+        for (const l of lines)
+          statements.push(
+            ...commitSaleStatements(db, o.branchId, l.variantId, l.quantity, o.id),
+            db.insert(stockReservations).values({
+              orderId: o.id,
+              orderLineId: l.id,
+              branchId: o.branchId,
+              variantId: l.variantId,
+              quantity: l.quantity,
+              status: "committed",
+              expiresAt: new Date(),
+              resolvedAt: new Date(),
+            }),
+          );
+        outcome = o.status === "cancelled" ? "reopened_after_late_payment" : "paid";
         newStatus = "confirmed";
       } else {
-        // The hold is gone (expired or cancelled): try to take the stock again, atomically for all lines.
-        const lines = await tx.select().from(orderLines).where(eq(orderLines.orderId, o.id));
-        const short = o.branchId
-          ? await tryReholdAndCommit(tx, o.id, o.branchId, lines)
-          : lines.map((l) => l.variantId);
-        if (short.length === 0) {
-          outcome = o.status === "cancelled" ? "reopened_after_late_payment" : "paid";
-          newStatus = "confirmed";
-        } else {
-          outcome = "needs_attention";
-          flagged = o.status === "cancelled" ? "paid_after_cancel_no_stock" : "stock_lost_after_payment";
-        }
+        outcome = "needs_attention";
+        flagged = o.status === "cancelled" ? "paid_after_cancel_no_stock" : "stock_lost_after_payment";
       }
     }
-    // confirmed / processing / completed: stock was already sold when the order was confirmed; only the payment state changes.
+  }
+  // confirmed / processing / completed: stock was already sold when the order was confirmed; only the payment state changes.
 
-    const attention = outcome === "needs_attention";
-    await tx
+  const attention = outcome === "needs_attention";
+  statements.push(
+    db
       .update(orders)
       .set({
         paymentStatus: "paid",
@@ -570,15 +568,15 @@ export async function markOrderPaidTx(
         cancelReason: newStatus === "confirmed" ? null : o.cancelReason,
         updatedAt: new Date(),
       })
-      .where(eq(orders.id, o.id));
-    await logEvent(tx, o.id, outcome === "needs_attention" ? "paid_needs_attention" : "paid", {
+      .where(eq(orders.id, o.id)),
+    eventStatement(db, o.id, attention ? "paid_needs_attention" : "paid", {
       from: o.paymentStatus,
       to: "paid",
       actorType: source.type,
       actorId: source.actorId,
       detail: [outcome, source.providerRef].filter(Boolean).join(" "),
-    });
-    await tx
+    }),
+    db
       .insert(ledgerEntries)
       .values({
         orderId: o.id,
@@ -586,48 +584,12 @@ export async function markOrderPaidTx(
         amountPiasters: o.totalPiasters,
         reference: source.providerRef ?? `${source.type}:${o.ref}`,
       })
-      .onConflictDoNothing();
-    return { outcome };
-  }
-}
-
-async function tryReholdAndCommit(
-  tx: Tx,
-  orderId: string,
-  branchId: string,
-  lines: { id: string; variantId: string; quantity: number }[],
-): Promise<string[]> {
-  const short = await reserveAtBranch(tx, branchId, lines);
-  if (short.length) return short;
-  for (const l of lines) {
-    await commitSale(tx, branchId, l.variantId, l.quantity, orderId);
-    await tx.insert(stockReservations).values({
-      orderId,
-      orderLineId: l.id,
-      branchId,
-      variantId: l.variantId,
-      quantity: l.quantity,
-      status: "committed",
-      expiresAt: new Date(),
-      resolvedAt: new Date(),
-    });
-  }
-  return [];
+      .onConflictDoNothing(),
+  );
+  return { statements, result: { outcome } };
 }
 
 export type CancelActor = { type: "customer" } | { type: "system" } | { type: "staff"; principal: Principal };
-
-async function releaseCoupon(tx: Tx, orderId: string): Promise<void> {
-  const deleted = await tx
-    .delete(couponRedemptions)
-    .where(eq(couponRedemptions.orderId, orderId))
-    .returning({ couponId: couponRedemptions.couponId });
-  for (const d of deleted)
-    await tx
-      .update(coupons)
-      .set({ redeemedCount: sql`greatest(${coupons.redeemedCount} - 1, 0)` })
-      .where(eq(coupons.id, d.couponId));
-}
 
 /** Cancels an order and puts stock back exactly once (hold released, or sold units returned). Idempotent. */
 export async function cancelOrder(
@@ -637,9 +599,12 @@ export async function cancelOrder(
   reason: string,
   opts: { reservationFinal?: "released" | "expired" } = {},
 ): Promise<{ cancelled: boolean }> {
-  return db.transaction(async (tx) => {
-    const o = await lockOrder(tx, { ref });
-    if (o.status === "cancelled") return { cancelled: false };
+  return atomically<{ cancelled: boolean }>(db, async () => {
+    const o = await findOrder(db, { ref });
+    // Expiry only ever cancels an order still waiting for money, even if payment landed after it was picked.
+    const noLongerStale =
+      opts.reservationFinal === "expired" && (o.status !== "pending_payment" || o.paymentStatus === "paid");
+    if (o.status === "cancelled" || noLongerStale) return { statements: [], result: { cancelled: false } };
     if (actor.type === "staff") requirePermission(actor.principal, "orders:manage", o.branchId);
     if (actor.type === "customer" && (o.status !== "pending_payment" || o.paymentStatus === "paid"))
       throw new InvalidOrder("forbidden_state", "customers can only cancel unpaid orders");
@@ -647,60 +612,78 @@ export async function cancelOrder(
     if (["shipped", "delivered", "picked_up", "ready_for_pickup"].includes(o.fulfillmentStatus))
       throw new InvalidOrder("forbidden_state", "already dispatched; use a return");
 
-    const res = await tx
+    const statements: Statement[] = [orderGuard(db, o)];
+    const held = await db
       .select()
       .from(stockReservations)
       .where(
         and(eq(stockReservations.orderId, o.id), inArray(stockReservations.status, ["active", "committed"])),
-      )
-      .for("update");
-    for (const r of res) {
-      if (r.status === "active") await releaseReserved(tx, r.branchId, r.variantId, r.quantity);
-      else
-        await restock(
-          tx,
-          r.branchId,
-          r.variantId,
-          r.quantity,
-          o.id,
-          `order cancelled: ${reason}`.slice(0, 200),
-        );
-      await tx
-        .update(stockReservations)
+      );
+    for (const r of held)
+      statements.push(
+        ...(r.status === "active"
+          ? releaseStatements(db, r.branchId, r.variantId, r.quantity)
+          : restockStatements(
+              db,
+              r.branchId,
+              r.variantId,
+              r.quantity,
+              o.id,
+              `order cancelled: ${reason}`.slice(0, 200),
+            )),
+        db
+          .update(stockReservations)
+          .set({
+            status: opts.reservationFinal === "expired" && r.status === "active" ? "expired" : "released",
+            resolvedAt: new Date(),
+          })
+          .where(eq(stockReservations.id, r.id)),
+      );
+
+    const used = await db
+      .select({ couponId: couponRedemptions.couponId })
+      .from(couponRedemptions)
+      .where(eq(couponRedemptions.orderId, o.id));
+    for (const { couponId } of used)
+      statements.push(
+        db
+          .update(coupons)
+          .set({ redeemedCount: sql`max(${coupons.redeemedCount} - 1, 0)` })
+          .where(eq(coupons.id, couponId)),
+      );
+
+    statements.push(
+      db.delete(couponRedemptions).where(eq(couponRedemptions.orderId, o.id)),
+      db
+        .update(orders)
         .set({
-          status: opts.reservationFinal === "expired" && r.status === "active" ? "expired" : "released",
-          resolvedAt: new Date(),
+          status: "cancelled",
+          cancelledAt: new Date(),
+          cancelReason: reason.slice(0, 200),
+          needsRefund: o.paymentStatus === "paid",
+          updatedAt: new Date(),
         })
-        .where(eq(stockReservations.id, r.id));
-    }
-    await releaseCoupon(tx, o.id);
-    await tx
-      .update(orders)
-      .set({
-        status: "cancelled",
-        cancelledAt: new Date(),
-        cancelReason: reason.slice(0, 200),
-        needsRefund: o.paymentStatus === "paid",
-        updatedAt: new Date(),
-      })
-      .where(eq(orders.id, o.id));
-    await logEvent(tx, o.id, "cancelled", {
-      from: o.status,
-      to: "cancelled",
-      actorType: actor.type,
-      actorId: actor.type === "staff" ? actor.principal.userId : null,
-      detail: reason,
-    });
-    if (actor.type === "staff")
-      await audit(tx, {
-        actorId: actor.principal.userId,
-        action: "order.cancelled",
-        entityType: "order",
-        entityId: o.id,
-        branchId: o.branchId,
+        .where(eq(orders.id, o.id)),
+      eventStatement(db, o.id, "cancelled", {
+        from: o.status,
+        to: "cancelled",
+        actorType: actor.type,
+        actorId: actor.type === "staff" ? actor.principal.userId : null,
         detail: reason,
-      });
-    return { cancelled: true };
+      }),
+    );
+    if (actor.type === "staff")
+      statements.push(
+        auditStatement(db, {
+          actorId: actor.principal.userId,
+          action: "order.cancelled",
+          entityType: "order",
+          entityId: o.id,
+          branchId: o.branchId,
+          detail: reason,
+        }),
+      );
+    return { statements, result: { cancelled: true } };
   });
 }
 
@@ -712,7 +695,8 @@ export async function expireStaleOrders(db: Db, now = new Date(), limit = 50): P
     .where(
       and(
         eq(orders.status, "pending_payment"),
-        eq(orders.paymentStatus, "unpaid"),
+        // A declined payment ("failed") still holds stock until the window closes.
+        inArray(orders.paymentStatus, ["unpaid", "failed"]),
         lt(orders.expiresAt, now),
       ),
     )
@@ -738,8 +722,8 @@ export async function advanceFulfillment(
   ref: string,
   to: FulfillmentStatus,
 ): Promise<void> {
-  await db.transaction(async (tx) => {
-    const o = await lockOrder(tx, { ref });
+  await atomically(db, async () => {
+    const o = await findOrder(db, { ref });
     requirePermission(principal, "orders:manage", o.branchId);
     if (o.status !== "confirmed" && o.status !== "processing")
       throw new InvalidOrder("state", "order is not open for fulfilment");
@@ -748,60 +732,68 @@ export async function advanceFulfillment(
       throw new InvalidOrder("state", "step does not match the delivery method");
     const status: OrderStatus = to === "delivered" || to === "picked_up" ? "completed" : "processing";
     if (status !== o.status) assertOrderTransition(o.status, status);
-    await tx
-      .update(orders)
-      .set({ fulfillmentStatus: to, status, updatedAt: new Date() })
-      .where(eq(orders.id, o.id));
-    await logEvent(tx, o.id, "fulfillment", {
-      from: o.fulfillmentStatus,
-      to,
-      actorType: "staff",
-      actorId: principal.userId,
-    });
-    await audit(tx, {
-      actorId: principal.userId,
-      action: "order.fulfillment",
-      entityType: "order",
-      entityId: o.id,
-      branchId: o.branchId,
-      detail: `${o.fulfillmentStatus}->${to}`,
-    });
+    const statements: Statement[] = [
+      orderGuard(db, o),
+      db
+        .update(orders)
+        .set({ fulfillmentStatus: to, status, updatedAt: new Date() })
+        .where(eq(orders.id, o.id)),
+      eventStatement(db, o.id, "fulfillment", {
+        from: o.fulfillmentStatus,
+        to,
+        actorType: "staff",
+        actorId: principal.userId,
+      }),
+      auditStatement(db, {
+        actorId: principal.userId,
+        action: "order.fulfillment",
+        entityType: "order",
+        entityId: o.id,
+        branchId: o.branchId,
+        detail: `${o.fulfillmentStatus}->${to}`,
+      }),
+    ];
+    return { statements, result: null };
   });
 }
 
 /** COD cash is "paid" only when staff record the collection after hand-over; submitting the order never marks it paid. */
 export async function recordCodCollection(db: Db, principal: Principal, ref: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    const o = await lockOrder(tx, { ref });
+  await atomically(db, async () => {
+    const o = await findOrder(db, { ref });
     requirePermission(principal, "orders:manage", o.branchId);
     if (o.paymentMethod !== "cod") throw new InvalidOrder("state", "not a cash-on-delivery order");
-    if (o.paymentStatus === "paid") return;
+    if (o.paymentStatus === "paid") return { statements: [], result: null };
     if (!["delivered", "picked_up"].includes(o.fulfillmentStatus))
       throw new InvalidOrder("state", "collect cash after hand-over");
     assertPaymentTransition(o.paymentStatus, "paid");
-    await tx.update(orders).set({ paymentStatus: "paid", updatedAt: new Date() }).where(eq(orders.id, o.id));
-    await tx
-      .insert(ledgerEntries)
-      .values({
-        orderId: o.id,
-        type: "cod_collected",
-        amountPiasters: o.totalPiasters,
-        reference: `cod:${o.ref}`,
-      })
-      .onConflictDoNothing();
-    await logEvent(tx, o.id, "cod_collected", {
-      from: o.paymentStatus,
-      to: "paid",
-      actorType: "staff",
-      actorId: principal.userId,
-    });
-    await audit(tx, {
-      actorId: principal.userId,
-      action: "order.cod_collected",
-      entityType: "order",
-      entityId: o.id,
-      branchId: o.branchId,
-    });
+    const statements: Statement[] = [
+      orderGuard(db, o),
+      db.update(orders).set({ paymentStatus: "paid", updatedAt: new Date() }).where(eq(orders.id, o.id)),
+      db
+        .insert(ledgerEntries)
+        .values({
+          orderId: o.id,
+          type: "cod_collected",
+          amountPiasters: o.totalPiasters,
+          reference: `cod:${o.ref}`,
+        })
+        .onConflictDoNothing(),
+      eventStatement(db, o.id, "cod_collected", {
+        from: o.paymentStatus,
+        to: "paid",
+        actorType: "staff",
+        actorId: principal.userId,
+      }),
+      auditStatement(db, {
+        actorId: principal.userId,
+        action: "order.cod_collected",
+        entityType: "order",
+        entityId: o.id,
+        branchId: o.branchId,
+      }),
+    ];
+    return { statements, result: null };
   });
 }
 

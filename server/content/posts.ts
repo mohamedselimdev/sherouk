@@ -1,6 +1,7 @@
 import { and, desc, eq, isNotNull, lte } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db";
+import { isUniqueViolation } from "../atomic";
 import { posts } from "../../db/schema";
 import { audit } from "../audit";
 import { requirePermission, type Principal } from "../auth/rbac";
@@ -88,11 +89,6 @@ const postInput = z.object({
   bodyAr: text(20000),
   bodyEn: text(20000),
 });
-
-function isUniqueViolation(e: unknown): boolean {
-  const err = e as { code?: string; cause?: { code?: string } };
-  return err.code === "23505" || err.cause?.code === "23505";
-}
 
 export async function listAllPosts(db: Db, principal: Principal) {
   requirePermission(principal, "content:write", null);

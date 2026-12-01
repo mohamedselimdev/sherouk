@@ -1,4 +1,4 @@
-import type { Db, Tx } from "./db";
+import type { Db } from "./db";
 import { auditEntries } from "../db/schema";
 
 export type AuditInput = {
@@ -13,8 +13,9 @@ export type AuditInput = {
   correlationId?: string;
 };
 
-export async function audit(db: Db | Tx, entry: AuditInput): Promise<void> {
-  await db.insert(auditEntries).values({
+/** The insert as a statement, so it can join the batch it records. */
+export function auditStatement(db: Db, entry: AuditInput) {
+  return db.insert(auditEntries).values({
     actorId: entry.actorId,
     actorType: entry.actorType ?? "staff",
     action: entry.action,
@@ -24,4 +25,8 @@ export async function audit(db: Db | Tx, entry: AuditInput): Promise<void> {
     detail: entry.detail?.slice(0, 500),
     correlationId: entry.correlationId,
   });
+}
+
+export async function audit(db: Db, entry: AuditInput): Promise<void> {
+  await auditStatement(db, entry);
 }

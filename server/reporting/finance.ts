@@ -2,9 +2,8 @@ import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "../db";
 import { auditEntries, customers, ledgerEntries, orders, users } from "../../db/schema";
 import { audit } from "../audit";
+import { cairoDateTime } from "../time";
 import { requirePermission, type Principal } from "../auth/rbac";
-
-const TZ_SQL = sql.raw("'Africa/Cairo'");
 
 export type FinanceSummary = {
   rangeDays: number;
@@ -24,8 +23,8 @@ export async function financeSummary(db: Db, principal: Principal, days = 30): P
   const byType = await db
     .select({
       type: ledgerEntries.type,
-      count: sql<number>`count(*)::int`,
-      total: sql<number>`coalesce(sum(${ledgerEntries.amountPiasters}), 0)::int`,
+      count: sql<number>`count(*)`,
+      total: sql<number>`coalesce(sum(${ledgerEntries.amountPiasters}), 0)`,
     })
     .from(ledgerEntries)
     .where(gte(ledgerEntries.createdAt, since))
@@ -33,15 +32,15 @@ export async function financeSummary(db: Db, principal: Principal, days = 30): P
   const byMethod = await db
     .select({
       method: orders.paymentMethod,
-      collected: sql<number>`coalesce(sum(${ledgerEntries.amountPiasters}) filter (where ${ledgerEntries.amountPiasters} > 0), 0)::int`,
-      n: sql<number>`count(distinct ${ledgerEntries.orderId})::int`,
+      collected: sql<number>`coalesce(sum(${ledgerEntries.amountPiasters}) filter (where ${ledgerEntries.amountPiasters} > 0), 0)`,
+      n: sql<number>`count(distinct ${ledgerEntries.orderId})`,
     })
     .from(ledgerEntries)
     .innerJoin(orders, eq(orders.id, ledgerEntries.orderId))
     .where(gte(ledgerEntries.createdAt, since))
     .groupBy(orders.paymentMethod);
   const [cod] = await db
-    .select({ total: sql<number>`coalesce(sum(${orders.totalPiasters}), 0)::int` })
+    .select({ total: sql<number>`coalesce(sum(${orders.totalPiasters}), 0)` })
     .from(orders)
     .where(
       and(
@@ -81,7 +80,7 @@ export async function ledgerCsv(db: Db, principal: Principal, days = 30): Promis
   const since = new Date(Date.now() - range * 86_400_000);
   const rows = await db
     .select({
-      day: sql<string>`to_char(${ledgerEntries.createdAt} at time zone ${TZ_SQL}, 'YYYY-MM-DD HH24:MI')`,
+      at: ledgerEntries.createdAt,
       ref: orders.ref,
       type: ledgerEntries.type,
       amount: ledgerEntries.amountPiasters,
@@ -100,7 +99,7 @@ export async function ledgerCsv(db: Db, principal: Principal, days = 30): Promis
   });
   return toCsv([
     ["date_cairo", "order", "type", "method", "amount_egp", "reference"],
-    ...rows.map((r) => [r.day, r.ref, r.type, r.method, (r.amount / 100).toFixed(2), r.reference]),
+    ...rows.map((r) => [cairoDateTime(r.at), r.ref, r.type, r.method, (r.amount / 100).toFixed(2), r.reference]),
   ]);
 }
 
@@ -123,7 +122,7 @@ export async function listAudit(
     })
     .from(auditEntries)
     .leftJoin(users, eq(users.id, auditEntries.actorId))
-    .where(prefix ? sql`${auditEntries.action} like ${prefix + "%"}` : undefined)
+    .where(prefix ? sql`substr(${auditEntries.action}, 1, ${prefix.length}) = ${prefix}` : undefined)
     .orderBy(desc(auditEntries.createdAt))
     .limit(Math.min(opts.limit ?? 100, 500));
 }
@@ -137,7 +136,7 @@ export async function listCustomers(db: Db, principal: Principal) {
       email: customers.email,
       phone: customers.phone,
       createdAt: customers.createdAt,
-      orders: sql<number>`(select count(*)::int from orders o where o.customer_id = ${customers.id})`,
+      orders: sql<number>`(select count(*) from orders o where o.customer_id = "customers"."id")`,
     })
     .from(customers)
     .orderBy(desc(customers.createdAt))

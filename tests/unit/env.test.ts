@@ -7,8 +7,7 @@ const valid = {
   SITE_URL: "https://staging.example.com",
   SESSION_SECRET: "s".repeat(40),
   MFA_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString("base64"),
-  HYPERDRIVE: { connectionString: "postgres://x" },
-  HYPERDRIVE_CATALOG: { connectionString: "postgres://y" },
+  DB: { prepare: () => null },
   MEDIA: bucket,
 };
 
@@ -34,8 +33,8 @@ describe("parseEnv", () => {
   });
   it("requires both database bindings and the media bucket", () => {
     const rest: Record<string, unknown> = { ...valid };
-    delete rest.HYPERDRIVE;
+    delete rest.DB;
     delete rest.MEDIA;
-    expect(() => parseEnv(rest)).toThrow(/HYPERDRIVE, MEDIA/);
+    expect(() => parseEnv(rest)).toThrow(/DB, MEDIA/);
   });
 });

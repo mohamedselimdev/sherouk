@@ -26,7 +26,7 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   const lang = url.pathname.split("/")[1];
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const scope = getScope(context);
-  const db = scope.catalogDb;
+  const db = scope.db;
   const [categories, all] = await Promise.all([listStoreCategories(db, locale), listStoreProducts(db)]);
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
   const category = params.category;

@@ -1,39 +1,29 @@
 import { sql } from "drizzle-orm";
-import {
-  boolean,
-  check,
-  integer,
-  pgTable,
-  primaryKey,
-  text,
-  time,
-  timestamp,
-  uuid,
-  numeric,
-} from "drizzle-orm/pg-core";
+import { check, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { NOW_MS, bool, id, timestamp } from "./columns";
 
 /** Branch-agnostic: the number of branches is data, never code. */
-export const branches = pgTable("branches", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const branches = sqliteTable("branches", {
+  id: id(),
   slug: text("slug").notNull().unique(),
   /** Public pages and structured data only show branches whose details a human has verified. */
-  verified: boolean("verified").notNull().default(false),
-  offersExams: boolean("offers_exams").notNull().default(false),
-  pickupEnabled: boolean("pickup_enabled").notNull().default(false),
+  verified: bool("verified").notNull().default(false),
+  offersExams: bool("offers_exams").notNull().default(false),
+  pickupEnabled: bool("pickup_enabled").notNull().default(false),
   /** Online delivery orders are allocated from branches that have this on. */
-  fulfilsOnline: boolean("fulfils_online").notNull().default(false),
+  fulfilsOnline: bool("fulfils_online").notNull().default(false),
   phone: text("phone"),
   email: text("email"),
-  latitude: numeric("latitude", { precision: 9, scale: 6 }),
-  longitude: numeric("longitude", { precision: 9, scale: 6 }),
-  archivedAt: timestamp("archived_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  latitude: text("latitude"),
+  longitude: text("longitude"),
+  archivedAt: timestamp("archived_at"),
+  createdAt: timestamp("created_at").notNull().default(NOW_MS),
 });
 
-export const branchTranslations = pgTable(
+export const branchTranslations = sqliteTable(
   "branch_translations",
   {
-    branchId: uuid("branch_id")
+    branchId: text("branch_id")
       .notNull()
       .references(() => branches.id, { onDelete: "cascade" }),
     locale: text("locale").notNull(),
@@ -47,17 +37,17 @@ export const branchTranslations = pgTable(
   ],
 );
 
-export const branchHours = pgTable(
+export const branchHours = sqliteTable(
   "branch_hours",
   {
-    branchId: uuid("branch_id")
+    branchId: text("branch_id")
       .notNull()
       .references(() => branches.id, { onDelete: "cascade" }),
     /** 0 = Sunday … 6 = Saturday (Africa/Cairo local time). */
     weekday: integer("weekday").notNull(),
-    opensAt: time("opens_at"),
-    closesAt: time("closes_at"),
-    closed: boolean("closed").notNull().default(false),
+    opensAt: text("opens_at"),
+    closesAt: text("closes_at"),
+    closed: bool("closed").notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.branchId, t.weekday] }),

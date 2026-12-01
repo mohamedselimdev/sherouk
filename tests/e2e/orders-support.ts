@@ -1,20 +1,19 @@
 import { eq, like, sql } from "drizzle-orm";
-import { createDb } from "../../server/db";
+import { openLocalDb } from "../../scripts/local-db";
 import { listStoreProducts } from "../../server/catalog/store";
 import { branchInventory, branches, orders, stockMovements } from "../../db/schema";
 
-const DEV_URL = "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev";
 
 /** Removes orders created by e2e runs and restores the seeded demo stock (20 per variant at the first demo branch). */
 export async function resetOrdersAndStock(): Promise<void> {
-  const { db, close } = createDb(DEV_URL, 2);
+  const { db, close } = await openLocalDb();
   try {
     // Financial rows use RESTRICT foreign keys on purpose; test data is removed child-first.
     const mine = sql`(select id from orders where contact_name like 'E2E %')`;
-    await db.execute(sql`delete from refunds where order_id in ${mine}`);
-    await db.execute(sql`delete from ledger_entries where order_id in ${mine}`);
-    await db.execute(sql`delete from payment_events where order_id in ${mine}`);
-    await db.execute(sql`delete from payment_attempts where order_id in ${mine}`);
+    await db.run(sql`delete from refunds where order_id in ${mine}`);
+    await db.run(sql`delete from ledger_entries where order_id in ${mine}`);
+    await db.run(sql`delete from payment_events where order_id in ${mine}`);
+    await db.run(sql`delete from payment_attempts where order_id in ${mine}`);
     await db.delete(orders).where(like(orders.contactName, "E2E %"));
     // Recompute: ledger = receipts only, on_hand back to 20, reserved 0 for every demo row.
     await db.update(branchInventory).set({ onHand: 20, reserved: 0 });
@@ -22,9 +21,10 @@ export async function resetOrdersAndStock(): Promise<void> {
     const rows = await db
       .select({ b: branchInventory.branchId, v: branchInventory.variantId })
       .from(branchInventory);
-    if (rows.length)
+    // D1 allows at most 100 bound parameters per statement: 6 per row here, so 15 rows per insert.
+    for (let i = 0; i < rows.length; i += 15)
       await db.insert(stockMovements).values(
-        rows.map((r) => ({
+        rows.slice(i, i + 15).map((r) => ({
           branchId: r.b,
           variantId: r.v,
           type: "receipt" as const,
@@ -38,7 +38,7 @@ export async function resetOrdersAndStock(): Promise<void> {
 }
 
 export async function seededProduct(slug: string) {
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     const p = (await listStoreProducts(db)).find((x) => x.slug.en === slug);
     if (!p) throw new Error(`seed product ${slug} missing`);
@@ -49,7 +49,7 @@ export async function seededProduct(slug: string) {
 }
 
 export async function setStock(variantId: string, onHand: number): Promise<void> {
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     await db
       .update(branchInventory)
@@ -61,7 +61,7 @@ export async function setStock(variantId: string, onHand: number): Promise<void>
 }
 
 export async function demoBranchIds(): Promise<string[]> {
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     return (await db.select({ id: branches.id }).from(branches).where(eq(branches.pickupEnabled, true))).map(
       (b) => b.id,
@@ -72,10 +72,10 @@ export async function demoBranchIds(): Promise<string[]> {
 }
 
 export async function orderCount(): Promise<number> {
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     const [r] = await db
-      .select({ n: sql<number>`count(*)::int` })
+      .select({ n: sql<number>`count(*)` })
       .from(orders)
       .where(like(orders.contactName, "E2E %"));
     return r!.n;

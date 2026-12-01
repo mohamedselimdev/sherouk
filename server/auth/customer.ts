@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "../db";
+import { isUniqueViolation } from "../atomic";
 import { customerSessions, customers } from "../../db/schema";
 import { dummyPasswordHash, hashPassword, randomToken, sha256Hex, verifyPassword } from "../security/crypto";
 import { hit } from "../security/throttle";
@@ -36,12 +37,7 @@ export async function registerCustomer(
       .returning({ id: customers.id });
     return { token: await open(db, row!.id) };
   } catch (error) {
-    if (
-      (error as { code?: string }).code === "23505" ||
-      (error as { cause?: { code?: string } }).cause?.code === "23505"
-    ) {
-      throw new AuthError("invalid_credentials", "Could not create account");
-    }
+    if (isUniqueViolation(error)) throw new AuthError("invalid_credentials", "Could not create account");
     throw error;
   }
 }

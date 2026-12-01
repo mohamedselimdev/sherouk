@@ -1,14 +1,13 @@
 import { eq, like } from "drizzle-orm";
 import { expect, test } from "@playwright/test";
 import { branches, coupons, posts, rateLimits, supportTickets } from "../../db/schema";
-import { createDb } from "../../server/db";
+import { openLocalDb } from "../../scripts/local-db";
 import { createOrder } from "../../server/orders/service";
 import { cleanup, loginAsStaff, makeStaff, type TestStaff } from "./support";
 import { resetOrdersAndStock, seededProduct } from "./orders-support";
 
 test.describe.configure({ mode: "serial" });
 
-const DEV_URL = "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev";
 
 let hq: TestStaff;
 let finance: TestStaff;
@@ -20,12 +19,12 @@ let nasr: string;
 test.beforeAll(async () => {
   await cleanup();
   {
-    const { db, close } = createDb(DEV_URL, 1);
+    const { db, close } = await openLocalDb();
     await db.delete(rateLimits).where(like(rateLimits.key, "ticket:%"));
     await close();
   }
   await resetOrdersAndStock();
-  const { db, close } = createDb(DEV_URL, 2);
+  const { db, close } = await openLocalDb();
   try {
     zamalek = (
       await db.select({ id: branches.id }).from(branches).where(eq(branches.slug, "demo-zamalek"))
@@ -54,7 +53,7 @@ test.beforeAll(async () => {
   managerZamalek = await makeStaff("mod-mgr", "branch_manager", zamalek);
 });
 test.afterAll(async () => {
-  const { db, close } = createDb(DEV_URL, 2);
+  const { db, close } = await openLocalDb();
   try {
     await db.delete(posts).where(like(posts.slugEn, "e2e-post-%"));
     await db.delete(supportTickets).where(like(supportTickets.message, "E2E contact%"));
@@ -115,7 +114,7 @@ test("branch edits are saved for the own branch and refused for another", async 
     headers: { origin: "http://localhost:5173" },
   });
   expect(res.status()).toBeLessThan(500);
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     const [b] = await db.select().from(branches).where(eq(branches.id, nasr));
     expect(b!.phone).toBe("+20 10 0000 0002");

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Db } from "../db";
 import { permissions, rolePermissions, roleAssignments, roles } from "../../db/schema";
 
@@ -148,23 +148,22 @@ export function visibleBranches(principal: Principal, permission: Permission): "
 
 /** Idempotent: makes the permissions and system roles in code the source of truth in the database. */
 export async function syncRolesAndPermissions(db: Db): Promise<void> {
-  await db.transaction(async (tx) => {
-    for (const [key, description] of Object.entries(PERMISSIONS)) {
-      await tx
-        .insert(permissions)
-        .values({ key, description })
-        .onConflictDoUpdate({ target: permissions.key, set: { description } });
-    }
-    for (const [key, def] of Object.entries(ROLE_DEFS)) {
-      const [role] = await tx
+  const rows = Object.entries(PERMISSIONS).map(([key, description]) => ({ key, description }));
+  const upsertPermissions = db
+    .insert(permissions)
+    .values(rows)
+    .onConflictDoUpdate({ target: permissions.key, set: { description: sql`excluded.description` } });
+  const roleStatements = Object.entries(ROLE_DEFS).flatMap(([key, def]) => {
+    // The role's id is only known inside the batch, so the later statements look it up by key.
+    const roleId = sql<string>`(select ${roles.id} from ${roles} where ${roles.key} = ${key})`;
+    return [
+      db
         .insert(roles)
         .values({ key, name: def.name, system: true })
-        .onConflictDoUpdate({ target: roles.key, set: { name: def.name } })
-        .returning({ id: roles.id });
-      await tx.delete(rolePermissions).where(eq(rolePermissions.roleId, role!.id));
-      await tx
-        .insert(rolePermissions)
-        .values(def.permissions.map((permissionKey) => ({ roleId: role!.id, permissionKey })));
-    }
+        .onConflictDoUpdate({ target: roles.key, set: { name: def.name } }),
+      db.delete(rolePermissions).where(eq(rolePermissions.roleId, roleId)),
+      db.insert(rolePermissions).values(def.permissions.map((permissionKey) => ({ roleId, permissionKey }))),
+    ];
   });
+  await db.batch([upsertPermissions, ...roleStatements]);
 }

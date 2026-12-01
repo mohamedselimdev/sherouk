@@ -1,40 +1,19 @@
 import { createContext } from "react-router";
-import { createDb, type Db, type DbHandle } from "./db";
+import { createDb, type Db } from "./db";
 import type { AppEnv } from "./env";
 import { buildPaymob } from "./payments";
 
-/**
- * Per-request resources. Database pools are opened lazily (a request that never touches the DB never connects)
- * and closed together when the response is finished.
- */
+/** Per-request resources. */
 export class RequestScope {
-  private handles: DbHandle[] = [];
   private _db?: Db;
-  private _catalogDb?: Db;
 
   constructor(
     readonly env: AppEnv,
     readonly correlationId: string,
   ) {}
 
-  /** Cache-disabled Hyperdrive binding: sessions, permissions, cart, checkout, stock, payments, admin. */
   get db(): Db {
-    if (!this._db) {
-      const h = createDb(this.env.HYPERDRIVE.connectionString);
-      this.handles.push(h);
-      this._db = h.db;
-    }
-    return this._db;
-  }
-
-  /** Cached binding. Public catalog/content reads only; never use it for stock, price validation or anything after a write. */
-  get catalogDb(): Db {
-    if (!this._catalogDb) {
-      const h = createDb(this.env.HYPERDRIVE_CATALOG.connectionString);
-      this.handles.push(h);
-      this._catalogDb = h.db;
-    }
-    return this._catalogDb;
+    return (this._db ??= createDb(this.env.DB));
   }
 
   get authConfig() {
@@ -56,11 +35,6 @@ export class RequestScope {
 
   get secureCookies(): boolean {
     return this.env.SITE_URL.startsWith("https://");
-  }
-
-  async close(): Promise<void> {
-    await Promise.allSettled(this.handles.map((h) => h.close()));
-    this.handles = [];
   }
 }
 

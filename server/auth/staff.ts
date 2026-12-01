@@ -1,7 +1,8 @@
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db";
+import { atomically, guard } from "../atomic";
 import { invites, roleAssignments, roles, sessions, users } from "../../db/schema";
-import { audit } from "../audit";
+import { audit, auditStatement } from "../audit";
 import {
   decryptSecret,
   dummyPasswordHash,
@@ -259,32 +260,38 @@ export async function acceptInvite(
 ): Promise<{ userId: string }> {
   assertStrongPassword(input.password);
   const tokenHash = await sha256Hex(input.token);
-  return db.transaction(async (tx) => {
-    const [inv] = await tx
-      .update(invites)
-      .set({ acceptedAt: new Date() })
-      .where(
-        and(eq(invites.tokenHash, tokenHash), isNull(invites.acceptedAt), gt(invites.expiresAt, new Date())),
-      )
-      .returning();
+  const passwordHash = await hashPassword(input.password);
+  return atomically(db, async () => {
+    const open = and(
+      eq(invites.tokenHash, tokenHash),
+      isNull(invites.acceptedAt),
+      gt(invites.expiresAt, new Date()),
+    );
+    const [inv] = await db.select().from(invites).where(open).limit(1);
     if (!inv) throw new AuthError("invalid_invite");
-    const [user] = await tx
-      .insert(users)
-      .values({
-        email: inv.email,
-        displayName: input.displayName.trim().slice(0, 100),
-        passwordHash: await hashPassword(input.password),
-        locale: input.locale,
-      })
-      .returning({ id: users.id });
-    await tx.insert(roleAssignments).values({ userId: user!.id, roleId: inv.roleId, branchId: inv.branchId });
-    await audit(tx, {
-      actorId: user!.id,
-      action: "staff.invite_accepted",
-      entityType: "user",
-      entityId: user!.id,
-    });
-    return { userId: user!.id };
+    const userId = crypto.randomUUID();
+    return {
+      statements: [
+        // The invite is single-use: two accepts at once cannot both pass this.
+        guard(db, sql`exists (select 1 from ${invites} where ${open})`),
+        db.update(invites).set({ acceptedAt: new Date() }).where(eq(invites.id, inv.id)),
+        db.insert(users).values({
+          id: userId,
+          email: inv.email,
+          displayName: input.displayName.trim().slice(0, 100),
+          passwordHash,
+          locale: input.locale,
+        }),
+        db.insert(roleAssignments).values({ userId, roleId: inv.roleId, branchId: inv.branchId }),
+        auditStatement(db, {
+          actorId: userId,
+          action: "staff.invite_accepted",
+          entityType: "user",
+          entityId: userId,
+        }),
+      ],
+      result: { userId },
+    };
   });
 }
 

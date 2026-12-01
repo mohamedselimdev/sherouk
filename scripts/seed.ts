@@ -1,12 +1,12 @@
 /**
  * Idempotent development seed: roles/permissions, demo catalog, demo branches and the first HQ admin.
- *   DATABASE_URL  target database (defaults to the local dev database)
+ *   Targets the local D1 database used by `npm run dev`.
  *   SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD  from .dev.vars; the admin is only created if no staff exist
  * Never run against production: the demo catalog is placeholder data.
  */
 import { readFileSync, existsSync } from "node:fs";
 import { eq, inArray } from "drizzle-orm";
-import { createDb } from "../server/db";
+import { openLocalDb } from "./local-db";
 import { ROLE_DEFS, syncRolesAndPermissions } from "../server/auth/rbac";
 import { hashPassword } from "../server/security/crypto";
 import {
@@ -40,12 +40,8 @@ function devVar(name: string): string | undefined {
     .replace(/^"|"$/g, "");
 }
 
-const url = process.env.DATABASE_URL ?? "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev";
-if (!/127\.0\.0\.1|localhost/.test(url) && process.env.ALLOW_REMOTE_SEED !== "1") {
-  throw new Error("Refusing to seed a non-local database (set ALLOW_REMOTE_SEED=1 only for staging).");
-}
 
-const { db, close } = createDb(url, 2);
+const { db, close } = await openLocalDb();
 await syncRolesAndPermissions(db);
 
 for (const c of DEMO_CATEGORIES) {

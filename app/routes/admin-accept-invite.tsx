@@ -5,6 +5,7 @@ import { useT } from "~/i18n/context";
 import { isLocale } from "~/i18n/config";
 import { Field, FormError, SubmitButton } from "~/components/form";
 import { btnPrimary } from "~/components/ui";
+import { isUniqueViolation } from "../../server/atomic";
 import { acceptInvite, AuthError } from "../../server/auth/staff";
 import { hit, TooManyRequestsError } from "../../server/security/throttle";
 import { assertSameOrigin, clientIp, getScope } from "../../server/http/session";
@@ -32,8 +33,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     if (error instanceof AuthError)
       return { error: error.code === "weak_password" ? ("weak" as const) : ("inviteInvalid" as const) };
     // A duplicate email surfaces as a unique violation: report the same generic error.
-    if ((error as { cause?: { code?: string } }).cause?.code === "23505")
-      return { error: "inviteInvalid" as const };
+    if (isUniqueViolation(error)) return { error: "inviteInvalid" as const };
     throw error;
   }
   return redirect(`/${params.lang}/admin/login`);

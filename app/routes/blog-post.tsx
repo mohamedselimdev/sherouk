@@ -11,7 +11,7 @@ import { getScope } from "../../server/http/session";
 export async function loader({ params, context }: Route.LoaderArgs) {
   const scope = getScope(context);
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
-  const post = await getPublishedPost(scope.catalogDb, lang, params.slug);
+  const post = await getPublishedPost(scope.db, lang, params.slug);
   if (!post) throw data(null, { status: 404 });
   return {
     siteUrl: siteOrigin(scope.env.SITE_URL),

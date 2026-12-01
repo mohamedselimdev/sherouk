@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-const hyperdrive = z.object({ connectionString: z.string().min(1) });
-
 const envSchema = z.object({
   APP_ENV: z.enum(["development", "staging", "production"]),
   SITE_URL: z.url(),
@@ -24,8 +22,9 @@ const envSchema = z.object({
   MFA_ENCRYPTION_KEY: z
     .string()
     .refine((v) => Buffer.from(v, "base64").length === 32, "must be 32 bytes, base64"),
-  HYPERDRIVE: hyperdrive,
-  HYPERDRIVE_CATALOG: hyperdrive,
+  DB: z.custom<D1Database>(
+    (v) => typeof v === "object" && v !== null && typeof (v as D1Database).prepare === "function",
+  ),
   MEDIA: z.custom<R2Bucket>(
     (v) => typeof v === "object" && v !== null && typeof (v as R2Bucket).put === "function",
   ),

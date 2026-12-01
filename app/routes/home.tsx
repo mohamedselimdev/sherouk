@@ -37,7 +37,7 @@ const CATEGORY_FALLBACK_IMAGE: Record<string, string> = {
 export async function loader({ context, params }: Route.LoaderArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
   const scope = getScope(context);
-  const db = scope.catalogDb;
+  const db = scope.db;
   const [categories, products] = await Promise.all([listStoreCategories(db, lang), listStoreProducts(db)]);
   const bestSellers = [...products]
     .sort((a, b) => Number(b.featured) - Number(a.featured) || Number(!!b.oldPrice) - Number(!!a.oldPrice))

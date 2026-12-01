@@ -437,6 +437,20 @@ describe("refunds", () => {
     expect(await approveRefund(db, finance, again.id, null)).toEqual({ status: "failed" });
   });
 
+  it("a provider error never overwrites a refund the webhook already marked succeeded", async () => {
+    const { order, support, finance } = await paidOrder();
+    const { id } = await requestRefund(db, support, order.ref, 1000, "race");
+    const provider = fakeProvider({
+      refund: async () => {
+        // The provider's webhook lands first, then the API call times out.
+        await db.update(refunds).set({ status: "succeeded" }).where(eq(refunds.id, id));
+        throw new PaymentProviderError("timeout");
+      },
+    });
+    await approveRefund(db, finance, id, provider);
+    expect((await db.select().from(refunds).where(eq(refunds.id, id)))[0]).toMatchObject({ status: "succeeded" });
+  });
+
   it("a provider refund callback after our own refund is not counted twice, and a dashboard refund is recorded once", async () => {
     const { order, support, finance, attempt } = await paidOrder();
     const provider = fakeProvider({ refund: async () => ({ providerRefundId: "rf" }) });

@@ -1,100 +1,104 @@
 /**
- * Backup and restore drill, no external tools needed.
+ * Backup and restore drill for the local D1 database (the one `npm run dev` uses), no external tools needed.
  *
- *   DATABASE_URL=<source> npm run db:backup-drill
+ *   npm run db:backup-drill
  *
- * Exports every public table to NDJSON, restores the export into a scratch database built from the checked-in
- * migrations, then compares row counts and a content checksum per table. The scratch database is dropped at the end.
+ * Exports every table to NDJSON, restores the export into a scratch in-memory D1 built from the checked-in
+ * migrations, then compares row counts and a content checksum per table. The scratch database is discarded at the end.
  * The export contains personal data and password hashes: it is written under artifacts/ (gitignored) and deleted
- * unless KEEP_DUMP=1. For production use the provider's point-in-time recovery and run this drill against a
- * restored copy, never against the live database.
+ * unless KEEP_DUMP=1. For staging and production use D1 Time Travel (`wrangler d1 time-travel`) or
+ * `wrangler d1 export`, and run this drill against a restored copy, never against the live database.
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import postgres from "postgres";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { migrate } from "drizzle-orm/d1/migrator";
+import { getPlatformProxy } from "wrangler";
+import { createDb } from "../server/db";
 
-const source = process.env.DATABASE_URL ?? "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev";
-const scratchName = `shrouk_restore_drill_${Date.now()}`;
-const adminUrl = source.replace(/\/[^/?]+(\?.*)?$/, "/postgres$1");
-const scratchUrl = source.replace(/\/[^/?]+(\?.*)?$/, `/${scratchName}$1`);
 const dir = `artifacts/backup/${new Date().toISOString().replace(/[:.]/g, "-")}`;
-const CHUNK = 500;
-
 const quote = (name: string) => `"${name.replace(/"/g, '""')}"`;
-const src = postgres(source, { max: 1, onnotice: () => {} });
-const admin = postgres(adminUrl, { max: 1, onnotice: () => {} });
 
+type Row = Record<string, unknown>;
 type Report = { table: string; rows: number; restored: number; sameChecksum: boolean };
 const reports: Report[] = [];
 
-try {
-  const tables = (
-    await src<{ tablename: string }[]>`
-      select tablename from pg_tables
-      where schemaname = 'public' and tablename <> '__drizzle_migrations' order by tablename`
-  ).map((r) => r.tablename);
-
-  mkdirSync(dir, { recursive: true });
-  const checksum = async (db: postgres.Sql, t: string) =>
-    (
-      await db.unsafe<{ c: string }[]>(
-        `select coalesce(md5(string_agg(x::text, '' order by x::text)), '') as c from (select row_to_json(t) as x from ${quote(t)} t) s`,
+async function tablesParentFirst(db: D1Database): Promise<string[]> {
+  const names = (
+    await db
+      .prepare(
+        "select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '_cf_%' and name not like '%migrations' order by name",
       )
-    )[0]!.c;
+      .all<{ name: string }>()
+  ).results.map((r) => r.name);
+  const parents = new Map<string, Set<string>>();
+  for (const t of names) {
+    const fks = await db.prepare("select \"table\" as p from pragma_foreign_key_list(?)").bind(t).all<{ p: string }>();
+    parents.set(t, new Set(fks.results.map((r) => r.p).filter((p) => p !== t)));
+  }
+  const order: string[] = [];
+  const left = new Set(names);
+  while (left.size) {
+    const ready = [...left].filter((t) => [...parents.get(t)!].every((p) => !left.has(p)));
+    if (!ready.length) throw new Error("Circular foreign keys: cannot order the restore");
+    for (const t of ready) {
+      order.push(t);
+      left.delete(t);
+    }
+  }
+  return order;
+}
 
-  const counts = new Map<string, number>();
-  const sums = new Map<string, string>();
+const readAll = async (db: D1Database, t: string) => (await db.prepare(`select * from ${quote(t)}`).all<Row>()).results;
+const checksum = (rows: Row[]) =>
+  createHash("sha256")
+    .update(rows.map((r) => JSON.stringify(r)).sort().join("\n"))
+    .digest("hex");
+
+const source = await getPlatformProxy<{ DB: D1Database }>();
+const scratch = await getPlatformProxy<{ DB: D1Database }>({ persist: false });
+try {
+  const src = source.env.DB;
+  const tables = await tablesParentFirst(src);
+  mkdirSync(dir, { recursive: true });
+  const sums = new Map<string, { rows: number; sum: string }>();
   for (const t of tables) {
-    const rows = await src.unsafe<{ j: unknown }[]>(`select row_to_json(t) as j from ${quote(t)} t`);
-    writeFileSync(`${dir}/${t}.ndjson`, rows.map((r) => JSON.stringify(r.j)).join("\n"));
-    counts.set(t, rows.length);
-    sums.set(t, await checksum(src, t));
+    const rows = await readAll(src, t);
+    writeFileSync(`${dir}/${t}.ndjson`, rows.map((r) => JSON.stringify(r)).join("\n"));
+    sums.set(t, { rows: rows.length, sum: checksum(rows) });
   }
 
-  await admin.unsafe(`create database ${quote(scratchName)}`);
-  const scratch = postgres(scratchUrl, { max: 1, onnotice: () => {} });
-  try {
-    await migrate(drizzle(scratch), { migrationsFolder: "db/migrations" });
-    // Constraints are deferred for the load; the checksum comparison below proves the data arrived intact.
-    await scratch.unsafe("set session_replication_role = replica");
-    for (const t of tables) {
-      const lines = (await import("node:fs"))
-        .readFileSync(`${dir}/${t}.ndjson`, "utf8")
-        .split("\n")
-        .filter(Boolean);
-      for (let i = 0; i < lines.length; i += CHUNK) {
-        const batch = `[${lines.slice(i, i + CHUNK).join(",")}]`;
-        await scratch.unsafe(
-          `insert into ${quote(t)} select * from json_populate_recordset(null::${quote(t)}, $1::json)`,
-          [batch],
-        );
-      }
-      const restored = (
-        await scratch.unsafe<{ n: number }[]>(`select count(*)::int as n from ${quote(t)}`)
-      )[0]!.n;
-      reports.push({
-        table: t,
-        rows: counts.get(t)!,
-        restored,
-        sameChecksum: (await checksum(scratch, t)) === sums.get(t),
+  const dst = scratch.env.DB;
+  await migrate(createDb(dst), { migrationsFolder: "db/migrations" });
+  for (const t of tables) {
+    const rows = readFileSync(`${dir}/${t}.ndjson`, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row);
+    if (rows.length) {
+      // Parent tables load first; deferral covers self-references inside one table.
+      // shortcut: one batch per table, fine for local data sizes; chunk the batch if a table grows past ~10k rows.
+      const statements = rows.map((r) => {
+        const cols = Object.keys(r);
+        return dst
+          .prepare(`insert into ${quote(t)} (${cols.map(quote).join(", ")}) values (${cols.map(() => "?").join(", ")})`)
+          .bind(...cols.map((c) => r[c]));
       });
+      await dst.batch([dst.prepare("PRAGMA defer_foreign_keys = ON"), ...statements]);
     }
-  } finally {
-    await scratch.end();
-    await admin.unsafe(`drop database if exists ${quote(scratchName)} with (force)`);
+    const restored = await readAll(dst, t);
+    reports.push({
+      table: t,
+      rows: sums.get(t)!.rows,
+      restored: restored.length,
+      sameChecksum: checksum(restored) === sums.get(t)!.sum,
+    });
   }
 } finally {
-  await src.end();
-  await admin.end();
+  await source.dispose();
+  await scratch.dispose();
   if (process.env.KEEP_DUMP !== "1") rmSync(dir, { recursive: true, force: true });
 }
 
 const bad = reports.filter((r) => r.rows !== r.restored || !r.sameChecksum);
 for (const r of reports) {
-  console.log(
-    `${r.rows === r.restored && r.sameChecksum ? "ok " : "BAD"} ${r.table.padEnd(28)} ${r.rows} -> ${r.restored}`,
-  );
+  console.log(`${r.rows === r.restored && r.sameChecksum ? "ok " : "BAD"} ${r.table.padEnd(28)} ${r.rows} -> ${r.restored}`);
 }
 console.log(
   bad.length

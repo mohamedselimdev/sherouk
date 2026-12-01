@@ -1,32 +1,21 @@
 import { sql } from "drizzle-orm";
-import {
-  boolean,
-  check,
-  index,
-  integer,
-  pgEnum,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { check, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { NOW_MS, bool, id, oneOf, timestamp } from "./columns";
 import { users } from "./identity";
 
-export const productStatus = pgEnum("product_status", ["draft", "published", "archived"]);
+export const productStatus = ["draft", "published", "archived"] as const;
 
-export const categories = pgTable("categories", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const categories = sqliteTable("categories", {
+  id: id(),
   key: text("key").notNull().unique(),
   sortOrder: integer("sort_order").notNull().default(0),
-  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  archivedAt: timestamp("archived_at"),
 });
 
-export const categoryTranslations = pgTable(
+export const categoryTranslations = sqliteTable(
   "category_translations",
   {
-    categoryId: uuid("category_id")
+    categoryId: text("category_id")
       .notNull()
       .references(() => categories.id, { onDelete: "cascade" }),
     locale: text("locale").notNull(),
@@ -39,30 +28,31 @@ export const categoryTranslations = pgTable(
   ],
 );
 
-export const brands = pgTable("brands", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const brands = sqliteTable("brands", {
+  id: id(),
   key: text("key").notNull().unique(),
   name: text("name").notNull(),
-  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  archivedAt: timestamp("archived_at"),
 });
 
-export const products = pgTable(
+export const products = sqliteTable(
   "products",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    categoryId: uuid("category_id")
+    id: id(),
+    categoryId: text("category_id")
       .notNull()
       .references(() => categories.id, { onDelete: "restrict" }),
-    brandId: uuid("brand_id").references(() => brands.id, { onDelete: "set null" }),
-    status: productStatus("status").notNull().default("draft"),
+    brandId: text("brand_id").references(() => brands.id, { onDelete: "set null" }),
+    status: text("status", { enum: productStatus }).notNull().default("draft"),
     frameShape: text("frame_shape"),
-    featured: boolean("featured").notNull().default(false),
-    publishedAt: timestamp("published_at", { withTimezone: true }),
-    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    featured: bool("featured").notNull().default(false),
+    publishedAt: timestamp("published_at"),
+    createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().default(NOW_MS),
+    updatedAt: timestamp("updated_at").notNull().default(NOW_MS),
   },
   (t) => [
+    oneOf("products_status_chk", t.status, productStatus),
     index("products_category_idx").on(t.categoryId, t.status),
     check(
       "products_shape_chk",
@@ -71,10 +61,10 @@ export const products = pgTable(
   ],
 );
 
-export const productTranslations = pgTable(
+export const productTranslations = sqliteTable(
   "product_translations",
   {
-    productId: uuid("product_id")
+    productId: text("product_id")
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     locale: text("locale").notNull(),
@@ -93,11 +83,11 @@ export const productTranslations = pgTable(
 );
 
 /** Money is integer piasters (1 EGP = 100). Never floats. */
-export const productVariants = pgTable(
+export const productVariants = sqliteTable(
   "product_variants",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    productId: uuid("product_id")
+    id: id(),
+    productId: text("product_id")
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     sku: text("sku").notNull().unique(),
@@ -105,7 +95,7 @@ export const productVariants = pgTable(
     pricePiasters: integer("price_piasters").notNull(),
     compareAtPiasters: integer("compare_at_piasters"),
     sortOrder: integer("sort_order").notNull().default(0),
-    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    archivedAt: timestamp("archived_at"),
   },
   (t) => [
     index("variants_product_idx").on(t.productId),
@@ -117,11 +107,11 @@ export const productVariants = pgTable(
   ],
 );
 
-export const media = pgTable(
+export const media = sqliteTable(
   "media",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    productId: uuid("product_id").references(() => products.id, { onDelete: "cascade" }),
+    id: id(),
+    productId: text("product_id").references(() => products.id, { onDelete: "cascade" }),
     /** Random object key in R2; never derived from the uploaded filename. */
     r2Key: text("r2_key").notNull().unique(),
     contentType: text("content_type").notNull(),
@@ -129,8 +119,8 @@ export const media = pgTable(
     altAr: text("alt_ar"),
     altEn: text("alt_en"),
     sortOrder: integer("sort_order").notNull().default(0),
-    uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    uploadedBy: text("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().default(NOW_MS),
   },
   (t) => [index("media_product_idx").on(t.productId), check("media_bytes_chk", sql`${t.bytes} > 0`)],
 );

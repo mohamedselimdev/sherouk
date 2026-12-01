@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db";
+import { atomically, guard, isUniqueViolation } from "../atomic";
 import { brands, categories, media, productTranslations, productVariants, products } from "../../db/schema";
-import { audit } from "../audit";
+import { audit, auditStatement } from "../audit";
 import { requirePermission, type Principal } from "../auth/rbac";
 import { productInput, variantInput, type ProductInput, type VariantInput } from "./schemas";
 
@@ -22,11 +23,6 @@ export class ValidationFailure extends Error {
     super(message);
     this.name = "ValidationFailure";
   }
-}
-
-function isUnique(error: unknown): boolean {
-  const e = error as { code?: string; cause?: { code?: string } };
-  return e?.code === "23505" || e?.cause?.code === "23505";
 }
 
 async function resolveRefs(db: Db, input: ProductInput) {
@@ -53,31 +49,28 @@ export async function createProduct(db: Db, principal: Principal, raw: unknown):
   requirePermission(principal, "catalog:write");
   const input = productInput.parse(raw);
   const refs = await resolveRefs(db, input);
+  const id = crypto.randomUUID();
   try {
-    return await db.transaction(async (tx) => {
-      const [p] = await tx
-        .insert(products)
-        .values({
-          ...refs,
-          frameShape: input.frameShape ?? null,
-          featured: input.featured,
-          createdBy: principal.userId,
-        })
-        .returning({ id: products.id });
-      await tx.insert(productTranslations).values([
-        { productId: p!.id, locale: "ar", ...input.ar },
-        { productId: p!.id, locale: "en", ...input.en },
-      ]);
-      await audit(tx, {
+    await db.batch([
+      db.insert(products).values({
+        id,
+        ...refs,
+        frameShape: input.frameShape ?? null,
+        featured: input.featured,
+        createdBy: principal.userId,
+      }),
+      db.insert(productTranslations).values({ productId: id, locale: "ar", ...input.ar }),
+      db.insert(productTranslations).values({ productId: id, locale: "en", ...input.en }),
+      auditStatement(db, {
         actorId: principal.userId,
         action: "catalog.product_created",
         entityType: "product",
-        entityId: p!.id,
-      });
-      return { id: p!.id };
-    });
+        entityId: id,
+      }),
+    ]);
+    return { id };
   } catch (e) {
-    if (isUnique(e)) throw new ConflictError("Slug already used");
+    if (isUniqueViolation(e)) throw new ConflictError("Slug already used");
     throw e;
   }
 }
@@ -86,9 +79,16 @@ export async function updateProduct(db: Db, principal: Principal, id: string, ra
   requirePermission(principal, "catalog:write");
   const input = productInput.parse(raw);
   const refs = await resolveRefs(db, input);
+  const [row] = await db.select({ id: products.id }).from(products).where(eq(products.id, id)).limit(1);
+  if (!row) throw new NotFoundError("Product not found");
+  const translation = (locale: "ar" | "en") =>
+    db
+      .update(productTranslations)
+      .set(input[locale])
+      .where(and(eq(productTranslations.productId, id), eq(productTranslations.locale, locale)));
   try {
-    await db.transaction(async (tx) => {
-      const [row] = await tx
+    await db.batch([
+      db
         .update(products)
         .set({
           ...refs,
@@ -96,24 +96,18 @@ export async function updateProduct(db: Db, principal: Principal, id: string, ra
           featured: input.featured,
           updatedAt: new Date(),
         })
-        .where(eq(products.id, id))
-        .returning({ id: products.id });
-      if (!row) throw new NotFoundError("Product not found");
-      for (const locale of ["ar", "en"] as const) {
-        await tx
-          .update(productTranslations)
-          .set(input[locale])
-          .where(and(eq(productTranslations.productId, id), eq(productTranslations.locale, locale)));
-      }
-      await audit(tx, {
+        .where(eq(products.id, id)),
+      translation("ar"),
+      translation("en"),
+      auditStatement(db, {
         actorId: principal.userId,
         action: "catalog.product_updated",
         entityType: "product",
         entityId: id,
-      });
-    });
+      }),
+    ]);
   } catch (e) {
-    if (isUnique(e)) throw new ConflictError("Slug already used");
+    if (isUniqueViolation(e)) throw new ConflictError("Slug already used");
     throw e;
   }
 }
@@ -126,27 +120,32 @@ export async function setProductStatus(
   status: "draft" | "published" | "archived",
 ): Promise<void> {
   requirePermission(principal, "catalog:publish");
-  await db.transaction(async (tx) => {
+  const sellable = and(eq(productVariants.productId, id), isNull(productVariants.archivedAt));
+  await atomically(db, async () => {
     if (status === "published") {
-      const [v] = await tx
-        .select({ n: sql<number>`count(*)::int` })
-        .from(productVariants)
-        .where(and(eq(productVariants.productId, id), isNull(productVariants.archivedAt)));
-      if (!v || v.n < 1)
-        throw new ValidationFailure("A product needs at least one active variant before publishing");
+      const [v] = await db.select({ id: productVariants.id }).from(productVariants).where(sellable).limit(1);
+      if (!v) throw new ValidationFailure("A product needs at least one active variant before publishing");
     }
-    const [row] = await tx
-      .update(products)
-      .set({ status, updatedAt: new Date(), publishedAt: status === "published" ? new Date() : undefined })
-      .where(eq(products.id, id))
-      .returning({ id: products.id });
+    const [row] = await db.select({ id: products.id }).from(products).where(eq(products.id, id)).limit(1);
     if (!row) throw new NotFoundError("Product not found");
-    await audit(tx, {
-      actorId: principal.userId,
-      action: `catalog.product_${status}`,
-      entityType: "product",
-      entityId: id,
-    });
+    return {
+      statements: [
+        ...(status === "published"
+          ? [guard(db, sql`exists (select 1 from ${productVariants} where ${sellable})`)]
+          : []),
+        db
+          .update(products)
+          .set({ status, updatedAt: new Date(), publishedAt: status === "published" ? new Date() : undefined })
+          .where(eq(products.id, id)),
+        auditStatement(db, {
+          actorId: principal.userId,
+          action: `catalog.product_${status}`,
+          entityType: "product",
+          entityId: id,
+        }),
+      ],
+      result: undefined,
+    };
   });
 }
 
@@ -159,36 +158,35 @@ export async function addVariant(
   requirePermission(principal, "catalog:write");
   requirePermission(principal, "catalog:price");
   const input: VariantInput = variantInput.parse(raw);
+  const [p] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(eq(products.id, productId))
+    .limit(1);
+  if (!p) throw new NotFoundError("Product not found");
+  const id = crypto.randomUUID();
   try {
-    return await db.transaction(async (tx) => {
-      const [p] = await tx
-        .select({ id: products.id })
-        .from(products)
-        .where(eq(products.id, productId))
-        .limit(1);
-      if (!p) throw new NotFoundError("Product not found");
-      const [v] = await tx
-        .insert(productVariants)
-        .values({
-          productId,
-          sku: input.sku,
-          colorKey: input.colorKey,
-          pricePiasters: input.pricePiasters,
-          compareAtPiasters: input.compareAtPiasters ?? null,
-          sortOrder: input.sortOrder,
-        })
-        .returning({ id: productVariants.id });
-      await audit(tx, {
+    await db.batch([
+      db.insert(productVariants).values({
+        id,
+        productId,
+        sku: input.sku,
+        colorKey: input.colorKey,
+        pricePiasters: input.pricePiasters,
+        compareAtPiasters: input.compareAtPiasters ?? null,
+        sortOrder: input.sortOrder,
+      }),
+      auditStatement(db, {
         actorId: principal.userId,
         action: "catalog.variant_created",
         entityType: "variant",
-        entityId: v!.id,
+        entityId: id,
         detail: `sku=${input.sku} price=${input.pricePiasters}`,
-      });
-      return { id: v!.id };
-    });
+      }),
+    ]);
+    return { id };
   } catch (e) {
-    if (isUnique(e)) throw new ConflictError("SKU already exists");
+    if (isUniqueViolation(e)) throw new ConflictError("SKU already exists");
     throw e;
   }
 }
@@ -202,41 +200,50 @@ export async function updateVariant(
 ): Promise<void> {
   requirePermission(principal, "catalog:write");
   const input = variantInput.parse(raw);
-  await db.transaction(async (tx) => {
-    const [before] = await tx
-      .select()
-      .from(productVariants)
-      .where(eq(productVariants.id, variantId))
-      .for("update")
-      .limit(1);
-    if (!before) throw new NotFoundError("Variant not found");
-    const priceChanged =
-      before.pricePiasters !== input.pricePiasters ||
-      (before.compareAtPiasters ?? null) !== (input.compareAtPiasters ?? null);
-    if (priceChanged) requirePermission(principal, "catalog:price");
-    try {
-      await tx
-        .update(productVariants)
-        .set({
-          sku: input.sku,
-          colorKey: input.colorKey,
-          pricePiasters: input.pricePiasters,
-          compareAtPiasters: input.compareAtPiasters ?? null,
-          sortOrder: input.sortOrder,
-        })
-        .where(eq(productVariants.id, variantId));
-    } catch (e) {
-      if (isUnique(e)) throw new ConflictError("SKU already exists");
-      throw e;
-    }
-    await audit(tx, {
-      actorId: principal.userId,
-      action: priceChanged ? "catalog.price_changed" : "catalog.variant_updated",
-      entityType: "variant",
-      entityId: variantId,
-      detail: priceChanged ? `price ${before.pricePiasters}->${input.pricePiasters}` : undefined,
+  try {
+    await atomically(db, async () => {
+      const [before] = await db
+        .select()
+        .from(productVariants)
+        .where(eq(productVariants.id, variantId))
+        .limit(1);
+      if (!before) throw new NotFoundError("Variant not found");
+      const priceChanged =
+        before.pricePiasters !== input.pricePiasters ||
+        (before.compareAtPiasters ?? null) !== (input.compareAtPiasters ?? null);
+      if (priceChanged) requirePermission(principal, "catalog:price");
+      return {
+        statements: [
+          // The permission check and the audit line rest on these old prices: re-plan if they moved.
+          guard(
+            db,
+            sql`exists (select 1 from ${productVariants} where ${productVariants.id} = ${variantId} and ${productVariants.pricePiasters} = ${before.pricePiasters} and ${productVariants.compareAtPiasters} is ${before.compareAtPiasters})`,
+          ),
+          db
+            .update(productVariants)
+            .set({
+              sku: input.sku,
+              colorKey: input.colorKey,
+              pricePiasters: input.pricePiasters,
+              compareAtPiasters: input.compareAtPiasters ?? null,
+              sortOrder: input.sortOrder,
+            })
+            .where(eq(productVariants.id, variantId)),
+          auditStatement(db, {
+            actorId: principal.userId,
+            action: priceChanged ? "catalog.price_changed" : "catalog.variant_updated",
+            entityType: "variant",
+            entityId: variantId,
+            detail: priceChanged ? `price ${before.pricePiasters}->${input.pricePiasters}` : undefined,
+          }),
+        ],
+        result: undefined,
+      };
     });
-  });
+  } catch (e) {
+    if (isUniqueViolation(e)) throw new ConflictError("SKU already exists");
+    throw e;
+  }
 }
 
 export async function archiveVariant(db: Db, principal: Principal, variantId: string): Promise<void> {
@@ -282,20 +289,11 @@ export async function listAdminProducts(db: Db, principal: Principal): Promise<A
     .innerJoin(productTranslations, eq(productTranslations.productId, products.id))
     .groupBy(products.id, categories.key)
     .orderBy(desc(products.updatedAt));
-  const vs = rows.length
-    ? await db
-        .select({ productId: productVariants.productId, price: productVariants.pricePiasters })
-        .from(productVariants)
-        .where(
-          and(
-            inArray(
-              productVariants.productId,
-              rows.map((r) => r.id),
-            ),
-            isNull(productVariants.archivedAt),
-          ),
-        )
-    : [];
+  // Every product is listed, so no id filter: D1 caps a query at 100 bound values.
+  const vs = await db
+    .select({ productId: productVariants.productId, price: productVariants.pricePiasters })
+    .from(productVariants)
+    .where(isNull(productVariants.archivedAt));
   return rows.map((r) => {
     const mine = vs.filter((v) => v.productId === r.id);
     return {

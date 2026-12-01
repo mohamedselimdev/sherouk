@@ -24,7 +24,7 @@
 | 020 | Sessions are server-side rows keyed by SHA-256 of a random cookie token; staff cookie is HttpOnly, SameSite=Strict, Secure on https | Revocable, a DB leak does not leak usable tokens | — |
 | 021 | A password-only staff session is `pending`: 10-minute life, no access anywhere until TOTP verifies; every admin loader and action goes through `requireStaff` | No partial sign-in | Passkeys later |
 | 022 | Primary keys are random UUIDs (`gen_random_uuid`, v4), not UUIDv7 | PostgreSQL 17 has no native v7; ordering is not needed yet | Revisit with PostgreSQL 18 |
-| 023 | Local development uses an embedded real PostgreSQL (`embedded-postgres`, UTF8) instead of Docker | Docker Desktop is not always running; same engine as production | If CI/dev parity issues appear |
+| 023 | (superseded by 034) Local development uses an embedded real PostgreSQL (`embedded-postgres`, UTF8) instead of Docker | Docker Desktop is not always running; same engine as production | If CI/dev parity issues appear |
 | 024 | Storefront read model is bilingual (`name.ar/en`, `slug.ar/en`); the Phase 2 demo cart stores a display snapshot per line | One query serves both locales; locale switch keeps cart names right | Server cart in Phase 4 replaces the snapshot |
 | 025 | CSRF: same-origin check plus per-session HMAC token on authenticated actions; the framework also rejects cross-origin actions | Defence in depth with SameSite cookies | — |
 | 026 | Fulfilment from a single branch per order (first online branch that can hold every line) | Simple, predictable stock and branch ownership; splitting is Phase 2 scope | If branches regularly lack complete baskets |
@@ -35,3 +35,4 @@
 | 031 | Refund callbacks are applied as the difference from what the ledger already holds (cumulative semantics) | A refund we executed and its later callback are counted once | Confirm cumulative behaviour in sandbox |
 | 032 | Refunds need two people: `refunds:request` (support, operations) and a different `refunds:approve` (finance, HQ) | Four-eyes on money out | Add an amount threshold for a second approver |
 | 033 | Online payment turns on only when all four Paymob credentials exist; the base URL override is development-only | A missing secret can never half-enable payments; no production call can be redirected | — |
+| 034 | Data moves from PostgreSQL/Hyperdrive to Cloudflare D1; local dev and tests use the D1 simulator | Owner asked for an all-Cloudflare stack; no external database or connection pooler | If data outgrows D1 limits |

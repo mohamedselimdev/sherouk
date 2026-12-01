@@ -1,25 +1,23 @@
 # Deployment and environments
 
-Status after Phase 3: runs locally in `workerd` against a local PostgreSQL and a local R2 simulation. **Nothing is deployed.** Cloud resources below do not exist yet and need an account owner's approval and real credentials.
+Status after Phase 3: runs locally in `workerd` against a local D1 database and a local R2 simulation. **Nothing is deployed.** Cloud resources below do not exist yet and need an account owner's approval and real credentials.
 
 ## Resources per environment
 
 | Resource | Dev (local) | Staging | Production |
 |---|---|---|---|
 | Worker | `npm run dev` | `shrouk-eyewear-staging` | `shrouk-eyewear-production` |
-| PostgreSQL | embedded server, `shrouk_dev` / `shrouk_test` (`npm run db:dev`) | managed, separate database and credentials | managed, PITR enabled, separate credentials |
-| Hyperdrive (no cache) `HYPERDRIVE` | `localConnectionString` in `wrangler.jsonc` | one config, caching off | one config, caching off |
-| Hyperdrive (cached) `HYPERDRIVE_CATALOG` | same local string | one config, caching on | one config, caching on |
+| D1 `DB` | local D1 under `.wrangler/state` (tests use an in-memory copy) | `shrouk-staging` | `shrouk-production`, Time Travel for point-in-time restore |
 | R2 `MEDIA` | local simulation | `shrouk-media-staging` | `shrouk-media-production` |
 | Secrets | `.dev.vars` (gitignored) | `wrangler secret put --env staging` | `wrangler secret put --env production` |
 
 IDs in `wrangler.jsonc` under `env.staging` and `env.production` are placeholders (`REPLACE_WITH_…`) and make a deploy fail on purpose until real resources are created.
 
-## Binding policy
+## Data access policy
 
-- `HYPERDRIVE` (cache disabled) is the default. It is used for sessions, permissions, cart, checkout, inventory, payments, audit and every admin read and write, because those need read-after-write correctness.
-- `HYPERDRIVE_CATALOG` (cache enabled) is only used by public storefront loaders for published catalog reads, where a short delay is acceptable. In code this is `RequestScope.catalogDb`; admin code never uses it, so an edit is visible in the admin immediately even if the public page lags.
-- Never read stock, price validation or payment state through the cached binding (rule for Phases 4 and 5).
+- One D1 binding, `DB`, for every read and write. D1 reads are consistent within a request, so admin edits show immediately.
+- Multi-step writes (checkout, stock, payments, refunds) go through `atomically()` in `server/atomic.ts`: a single D1 batch with guard statements and a re-plan on conflict.
+- Never cache stock, price validation or payment state.
 
 ## Secrets (never in git)
 
@@ -30,28 +28,24 @@ IDs in `wrangler.jsonc` under `env.staging` and `env.production` are placeholder
 
 Later phases add Paymob keys and HMAC secret, Turnstile secret, email provider key. Rotating `MFA_ENCRYPTION_KEY` requires re-encrypting stored secrets (or forcing re-enrolment); plan this before launch.
 
-## Database roles (to create when the managed database exists)
-
-- `shrouk_migrator`: owner, used only by the CI migration step (`drizzle-kit migrate`).
-- `shrouk_app`: `SELECT, INSERT, UPDATE, DELETE` on application tables, no DDL. This is the credential Hyperdrive stores.
-- Separate databases and credentials per environment; no production credential on a developer machine.
-
 ## First-time bring-up (checklist for the account owner)
 
-1. Create managed PostgreSQL (staging first) with automatic backups/PITR; create the two roles.
-2. `wrangler hyperdrive create` twice (caching disabled / enabled) for the same database; put the IDs in `wrangler.jsonc`.
+1. `npx wrangler d1 create shrouk-<env>`; put the id in `wrangler.jsonc` under that env.
+2. `npx wrangler d1 migrations apply DB --env <env> --remote`.
 3. `wrangler r2 bucket create shrouk-media-<env>`; keep the bucket private (the Worker serves only `products/` keys through `/media/*`).
-4. Run migrations: `DATABASE_URL=<migrator url> npm run db:migrate`.
-5. Set secrets with `wrangler secret put`.
-6. Create the first HQ admin: the dev seed is blocked for non-local databases on purpose; use a one-off script with an explicit approval (Phase 9), or an invite created by a bootstrap command.
-7. `wrangler deploy --env staging`, then smoke tests (Phase 9).
+4. Set secrets with `wrangler secret put --env <env>`.
+5. Create the first HQ admin with a one-off command and explicit approval; the dev seed only targets the local database.
+6. `CLOUDFLARE_ENV=<env> npm run build && npx wrangler deploy`, then smoke tests.
+
+## Backups
+
+D1 Time Travel keeps 30 days of point-in-time history (`wrangler d1 time-travel info|restore`). `wrangler d1 export` gives a SQL dump. `npm run db:backup-drill` proves a full export restores into a fresh migrated database with identical rows.
 
 ## Local commands
 
 ```bash
-npm run db:dev        # start local PostgreSQL (keep running)
 npm run dev:init      # once: creates .dev.vars with random local secrets
-npm run db:migrate    # apply migrations to shrouk_dev
+npm run db:migrate    # apply migrations to the local D1
 npm run db:seed       # roles, demo catalog, demo branches, first HQ admin
 npm run dev           # app in workerd on :5173
 npm run test:integration && npm run test:e2e
@@ -61,7 +55,7 @@ The seed admin e-mail and a random password are written to `.dev.vars`. The firs
 
 ## Known gaps (tracked)
 
-No CSP yet (needs nonces; Phase 8). Rate limiting is Postgres-backed per IP/account only; Cloudflare edge rules come in Phase 9. Turnstile is not wired because no site key exists. No password reset or e-mail verification yet (needs the e-mail provider).
+No CSP yet (needs nonces; Phase 8). Rate limiting is D1-backed per IP/account only; Cloudflare edge rules come in Phase 9. Turnstile is not wired because no site key exists. No password reset or e-mail verification yet (needs the e-mail provider).
 
 ## Cron
 

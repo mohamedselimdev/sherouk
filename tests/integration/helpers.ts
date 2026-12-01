@@ -1,10 +1,12 @@
-import { sql } from "drizzle-orm";
-import { createDb, type Db } from "../../server/db";
+import { getTableName, is } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { migrate } from "drizzle-orm/d1/migrator";
+import { getTableConfig, SQLiteTable } from "drizzle-orm/sqlite-core";
+import { getPlatformProxy } from "wrangler";
+import { createDb, schema, type Db } from "../../server/db";
 import { syncRolesAndPermissions } from "../../server/auth/rbac";
 import { hashPassword } from "../../server/security/crypto";
 import { branches, branchTranslations, roleAssignments, roles, users } from "../../db/schema";
-import { eq } from "drizzle-orm";
-import { TEST_URL } from "./global-setup";
 
 export const CFG = {
   sessionSecret: "test-session-secret-0123456789abcdef",
@@ -12,17 +14,40 @@ export const CFG = {
 };
 export const TEST_PASSWORD = "correct horse battery staple";
 
-const handle = createDb(TEST_URL, 4);
-export const db: Db = handle.db;
-export const closeDb = () => handle.close();
+/** A private in-memory D1 for each test file, built from the real migrations. */
+const proxy = await getPlatformProxy<{ DB: D1Database }>({ persist: false });
+export const db: Db = createDb(proxy.env.DB);
+await migrate(db, { migrationsFolder: "db/migrations" });
+export const closeDb = () => proxy.dispose();
+
+/** Children before parents: D1 checks restricting foreign keys immediately. */
+function deletionOrder(): SQLiteTable[] {
+  const left = new Set(Object.values(schema as Record<string, unknown>).filter((t): t is SQLiteTable => is(t, SQLiteTable)));
+  const order: SQLiteTable[] = [];
+  while (left.size > 0) {
+    const referenced = new Set(
+      [...left].flatMap((t) =>
+        getTableConfig(t)
+          .foreignKeys.map((fk) => fk.reference().foreignTable)
+          .filter((parent) => parent !== t)
+          .map((parent) => getTableName(parent)),
+      ),
+    );
+    const free = [...left].filter((t) => !referenced.has(getTableName(t)));
+    if (free.length === 0) throw new Error("Circular foreign keys: cannot order table deletion");
+    for (const t of free) {
+      order.push(t);
+      left.delete(t);
+    }
+  }
+  return order;
+}
+const ORDER = deletionOrder();
 
 /** Empties every table (keeps schema and migrations) and re-syncs roles/permissions. */
 export async function reset(): Promise<void> {
-  const rows = await db.execute<{ tablename: string }>(
-    sql`select tablename from pg_tables where schemaname = 'public' and tablename <> '__drizzle_migrations'`,
-  );
-  const names = rows.map((r) => `"${r.tablename}"`).join(", ");
-  await db.execute(sql.raw(`truncate table ${names} restart identity cascade`));
+  const [first, ...rest] = ORDER.map((t) => db.delete(t));
+  await db.batch([first!, ...rest]);
   await syncRolesAndPermissions(db);
 }
 

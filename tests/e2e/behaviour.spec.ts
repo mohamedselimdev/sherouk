@@ -36,7 +36,7 @@ test("theme cookie applies dark and light", async ({ page, context }) => {
 });
 
 test("skip link is the first tab stop", async ({ page }) => {
-  await page.goto("/en");
+  await open(page, "/en");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 });

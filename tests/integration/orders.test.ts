@@ -463,6 +463,38 @@ describe("payment, expiry and cancellation", () => {
     expect(await reconcileLedger(db)).toEqual([]);
   });
 
+  it("expiry never cancels an order that was paid after the expiry run read it", async () => {
+    const { variant, branch } = await scenario(100000, 5);
+    const o = await createOrder(db, deliveryOrder(variant, 2), noCod);
+    await db
+      .update(orders)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(orders.id, o.id));
+    await markOrderPaid(db, o.ref, { type: "provider" });
+    // The expiry job's cancel arrives late, after the payment landed.
+    expect(
+      await cancelOrder(db, o.ref, { type: "system" }, "payment window expired", { reservationFinal: "expired" }),
+    ).toEqual({ cancelled: false });
+    const [row] = await db.select().from(orders).where(eq(orders.id, o.id));
+    expect(row).toMatchObject({ status: "confirmed", paymentStatus: "paid" });
+    expect(await inventoryOf(branch, variant)).toMatchObject({ onHand: 3, reserved: 0 });
+    expect(await reconcileLedger(db)).toEqual([]);
+  });
+
+  it("orders whose payment failed also expire and release their hold", async () => {
+    const { variant, branch } = await scenario(100000, 5);
+    const o = await createOrder(db, deliveryOrder(variant, 2), noCod);
+    await db
+      .update(orders)
+      .set({ paymentStatus: "failed", expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(orders.id, o.id));
+    expect(await expireStaleOrders(db)).toEqual({ expired: 1 });
+    const [res] = await db.select().from(stockReservations).where(eq(stockReservations.orderId, o.id));
+    expect(res!.status).toBe("expired");
+    expect(await inventoryOf(branch, variant)).toMatchObject({ onHand: 5, reserved: 0 });
+    expect(await reconcileLedger(db)).toEqual([]);
+  });
+
   it("cancelling an unpaid order releases the hold once; cancelling twice changes nothing", async () => {
     const { variant, branch } = await scenario(100000, 5);
     const o = await createOrder(db, deliveryOrder(variant, 2), noCod);

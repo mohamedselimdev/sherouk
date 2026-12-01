@@ -2,7 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db";
 import { branchHours, branchTranslations, branches } from "../../db/schema";
-import { audit } from "../audit";
+import { audit, auditStatement } from "../audit";
 import { requirePermission, visibleBranches, type Principal } from "../auth/rbac";
 import { NotFoundError } from "../catalog/admin";
 
@@ -54,30 +54,29 @@ export async function listBranches(db: Db, principal: Principal) {
 export async function createBranch(db: Db, principal: Principal, raw: unknown): Promise<{ id: string }> {
   requirePermission(principal, "branches:write", null);
   const input = branchInput.parse(raw);
-  return db.transaction(async (tx) => {
-    const [b] = await tx
-      .insert(branches)
-      .values({
-        slug: input.slug,
-        phone: input.phone ?? null,
-        email: input.email ?? null,
-        offersExams: input.offersExams,
-        pickupEnabled: input.pickupEnabled,
-      })
-      .returning({ id: branches.id });
-    await tx.insert(branchTranslations).values([
-      { branchId: b!.id, locale: "ar", ...input.ar },
-      { branchId: b!.id, locale: "en", ...input.en },
-    ]);
-    await audit(tx, {
+  const id = crypto.randomUUID();
+  await db.batch([
+    db.insert(branches).values({
+      id,
+      slug: input.slug,
+      phone: input.phone ?? null,
+      email: input.email ?? null,
+      offersExams: input.offersExams,
+      pickupEnabled: input.pickupEnabled,
+    }),
+    db.insert(branchTranslations).values([
+      { branchId: id, locale: "ar", ...input.ar },
+      { branchId: id, locale: "en", ...input.en },
+    ]),
+    auditStatement(db, {
       actorId: principal.userId,
       action: "branch.created",
       entityType: "branch",
-      entityId: b!.id,
-      branchId: b!.id,
-    });
-    return { id: b!.id };
-  });
+      entityId: id,
+      branchId: id,
+    }),
+  ]);
+  return { id };
 }
 
 const contactPatch = z.object({
@@ -139,17 +138,17 @@ export async function setBranchHours(
 ): Promise<void> {
   requirePermission(principal, "branches:write", branchId);
   const hours = hoursInput.parse(raw);
-  await db.transaction(async (tx) => {
-    await tx.delete(branchHours).where(eq(branchHours.branchId, branchId));
-    if (hours.length) await tx.insert(branchHours).values(hours.map((h) => ({ branchId, ...h })));
-    await audit(tx, {
+  await db.batch([
+    db.delete(branchHours).where(eq(branchHours.branchId, branchId)),
+    ...hours.map((h) => db.insert(branchHours).values({ branchId, ...h })),
+    auditStatement(db, {
       actorId: principal.userId,
       action: "branch.hours_updated",
       entityType: "branch",
       entityId: branchId,
       branchId,
-    });
-  });
+    }),
+  ]);
 }
 
 export type BranchDetail = {

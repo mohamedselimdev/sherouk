@@ -29,7 +29,7 @@ function withSecurityHeaders(response: Response, request: Request, secure: boole
 }
 
 export default {
-  async fetch(request, rawEnv, ctx) {
+  async fetch(request, rawEnv) {
     let env;
     try {
       env = parseEnv(rawEnv as unknown as Record<string, unknown>);
@@ -45,10 +45,8 @@ export default {
       const response = await requestHandler(request, context);
       const finished = withSecurityHeaders(response, request, scope.secureCookies);
       finished.headers.set("X-Request-Id", correlationId);
-      ctx.waitUntil(scope.close());
       return finished;
     } catch (error) {
-      ctx.waitUntil(scope.close());
       console.error(
         JSON.stringify({
           level: "error",
@@ -63,22 +61,20 @@ export default {
   /** Cron: release stock held by unpaid orders whose payment window has passed. */
   async scheduled(_controller, rawEnv, ctx) {
     const env = parseEnv(rawEnv as unknown as Record<string, unknown>);
-    const handle = createDb(env.HYPERDRIVE.connectionString, 2);
+    const db = createDb(env.DB);
     const paymob = buildPaymob(env);
     ctx.waitUntil(
       (async () => {
         try {
-          const expired = await expireStaleOrders(handle.db);
+          const expired = await expireStaleOrders(db);
           console.log(JSON.stringify({ level: "info", job: "expire-orders", ...expired }));
           // Recover payments whose webhook never arrived (only when the provider supports inquiry and is configured).
           if (paymob && env.PAYMOB_API_KEY) {
-            const rec = await reconcilePendingPayments(handle.db, paymob);
+            const rec = await reconcilePendingPayments(db, paymob);
             console.log(JSON.stringify({ level: "info", job: "reconcile-payments", ...rec }));
           }
         } catch (e) {
           console.error(JSON.stringify({ level: "error", job: "scheduled", msg: (e as Error).message }));
-        } finally {
-          await handle.close();
         }
       })(),
     );

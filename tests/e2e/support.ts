@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { eq, inArray, like } from "drizzle-orm";
 import { expect, type Page } from "@playwright/test";
-import { createDb } from "../../server/db";
+import { openLocalDb } from "../../scripts/local-db";
 import { encryptSecret, hashPassword } from "../../server/security/crypto";
 import { newTotpSecret, totpCode } from "../../server/security/totp";
 import {
@@ -14,7 +14,6 @@ import {
   customers,
 } from "../../db/schema";
 
-const DEV_URL = "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev";
 
 function devVar(name: string): string {
   const line = readFileSync(".dev.vars", "utf8")
@@ -35,7 +34,7 @@ export async function makeStaff(
   roleKey: string,
   branchId: string | null = null,
 ): Promise<TestStaff> {
-  const { db, close } = createDb(DEV_URL, 2);
+  const { db, close } = await openLocalDb();
   try {
     const email = `${E2E_EMAIL_PREFIX}${label}@shrouk.test`;
     await db.delete(users).where(eq(users.email, email));
@@ -60,7 +59,7 @@ export async function makeStaff(
 }
 
 export async function cleanup(): Promise<void> {
-  const { db, close } = createDb(DEV_URL, 2);
+  const { db, close } = await openLocalDb();
   try {
     await db.delete(users).where(like(users.email, `${E2E_EMAIL_PREFIX}%`));
     await db.delete(customers).where(like(customers.email, `${E2E_EMAIL_PREFIX}%`));
@@ -86,7 +85,7 @@ export async function cleanup(): Promise<void> {
  * so the fixture clears the stored step first and then uses the current code (the app logic is unchanged).
  */
 export async function freshCode(staff: TestStaff): Promise<string> {
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     await db.update(users).set({ mfaLastStep: null }).where(eq(users.email, staff.email));
   } finally {

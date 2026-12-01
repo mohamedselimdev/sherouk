@@ -1,6 +1,7 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
-import type { Db, Tx } from "../db";
+import type { Db } from "../db";
+import { guard, isGuardFailure, type Statement } from "../atomic";
 import {
   branchInventory,
   branchTranslations,
@@ -9,7 +10,7 @@ import {
   productVariants,
   stockMovements,
 } from "../../db/schema";
-import { audit } from "../audit";
+import { auditStatement } from "../audit";
 import { requirePermission, visibleBranches, type Principal } from "../auth/rbac";
 
 export class OutOfStockError extends Error {
@@ -25,103 +26,110 @@ export class NegativeStockError extends Error {
   }
 }
 
-type Conn = Db | Tx;
+type Item = { variantId: string; quantity: number };
 
-/**
- * Atomically holds stock: the UPDATE only matches while `on_hand - reserved >= qty`, so two buyers can never
- * both take the last unit. Rows are processed in a fixed order (variant id) so concurrent orders cannot deadlock.
- * Returns the variant ids that could not be held (empty = all held).
- */
-export async function reserveAtBranch(
-  tx: Conn,
-  branchId: string,
-  items: { variantId: string; quantity: number }[],
-): Promise<string[]> {
-  const sorted = [...items].sort((a, b) => a.variantId.localeCompare(b.variantId));
-  for (const item of sorted) {
-    const rows = await tx
-      .update(branchInventory)
-      .set({ reserved: sql`${branchInventory.reserved} + ${item.quantity}`, updatedAt: new Date() })
-      .where(
-        and(
-          eq(branchInventory.branchId, branchId),
-          eq(branchInventory.variantId, item.variantId),
-          sql`${branchInventory.onHand} - ${branchInventory.reserved} >= ${item.quantity}`,
-        ),
-      )
-      .returning({ v: branchInventory.variantId });
-    if (rows.length === 0) return [item.variantId];
-  }
-  return [];
+const stockRow = (branchId: string, variantId: string) =>
+  and(eq(branchInventory.branchId, branchId), eq(branchInventory.variantId, variantId));
+
+/** Aborts the batch unless the branch's stock row exists and meets `condition`. */
+const stockGuard = (db: Db, branchId: string, variantId: string, condition: SQL) =>
+  guard(
+    db,
+    sql`exists (select 1 from ${branchInventory} where ${stockRow(branchId, variantId)} and ${condition})`,
+  );
+
+/** Variant ids the branch cannot hold right now; empty = every item can be held. */
+export async function shortAtBranch(db: Db, branchId: string, items: Item[]): Promise<string[]> {
+  const wanted = new Map<string, number>();
+  for (const i of items) wanted.set(i.variantId, (wanted.get(i.variantId) ?? 0) + i.quantity);
+  const rows = await db
+    .select({
+      variantId: branchInventory.variantId,
+      onHand: branchInventory.onHand,
+      reserved: branchInventory.reserved,
+    })
+    .from(branchInventory)
+    .where(
+      and(eq(branchInventory.branchId, branchId), inArray(branchInventory.variantId, [...wanted.keys()])),
+    );
+  const free = new Map(rows.map((r) => [r.variantId, r.onHand - r.reserved]));
+  return [...wanted].filter(([id, qty]) => (free.get(id) ?? 0) < qty).map(([id]) => id);
 }
 
-export async function releaseReserved(
-  tx: Conn,
-  branchId: string,
-  variantId: string,
-  quantity: number,
-): Promise<void> {
-  const rows = await tx
-    .update(branchInventory)
-    .set({ reserved: sql`${branchInventory.reserved} - ${quantity}`, updatedAt: new Date() })
-    .where(
-      and(
-        eq(branchInventory.branchId, branchId),
-        eq(branchInventory.variantId, variantId),
-        sql`${branchInventory.reserved} >= ${quantity}`,
-      ),
-    )
-    .returning({ v: branchInventory.variantId });
-  if (rows.length === 0) throw new Error("Reservation bookkeeping mismatch: reserved < released");
+/*
+ * The functions below only build statements for the caller's batch. Each guard sits right before its update,
+ * so the whole batch rolls back if two buyers race for the last unit.
+ */
+
+export function reserveStatements(db: Db, branchId: string, items: Item[]): Statement[] {
+  return items.flatMap(({ variantId, quantity }) => [
+    stockGuard(
+      db,
+      branchId,
+      variantId,
+      sql`${branchInventory.onHand} - ${branchInventory.reserved} >= ${quantity}`,
+    ),
+    db
+      .update(branchInventory)
+      .set({ reserved: sql`${branchInventory.reserved} + ${quantity}`, updatedAt: new Date() })
+      .where(stockRow(branchId, variantId)),
+  ]);
+}
+
+export function releaseStatements(db: Db, branchId: string, variantId: string, quantity: number): Statement[] {
+  return [
+    stockGuard(db, branchId, variantId, sql`${branchInventory.reserved} >= ${quantity}`),
+    db
+      .update(branchInventory)
+      .set({ reserved: sql`${branchInventory.reserved} - ${quantity}`, updatedAt: new Date() })
+      .where(stockRow(branchId, variantId)),
+  ];
 }
 
 /** Turns a hold into a sale: on_hand and reserved both drop, and the ledger records it. */
-export async function commitSale(
-  tx: Conn,
+export function commitSaleStatements(
+  db: Db,
   branchId: string,
   variantId: string,
   quantity: number,
   orderId: string,
-): Promise<void> {
-  const rows = await tx
-    .update(branchInventory)
-    .set({
-      onHand: sql`${branchInventory.onHand} - ${quantity}`,
-      reserved: sql`${branchInventory.reserved} - ${quantity}`,
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(branchInventory.branchId, branchId),
-        eq(branchInventory.variantId, variantId),
-        sql`${branchInventory.reserved} >= ${quantity}`,
-      ),
-    )
-    .returning({ v: branchInventory.variantId });
-  if (rows.length === 0) throw new Error("Reservation bookkeeping mismatch: cannot commit sale");
-  await tx
-    .insert(stockMovements)
-    .values({ branchId, variantId, type: "sale", quantity: -quantity, orderId, reason: "order" });
+): Statement[] {
+  return [
+    stockGuard(db, branchId, variantId, sql`${branchInventory.reserved} >= ${quantity}`),
+    db
+      .update(branchInventory)
+      .set({
+        onHand: sql`${branchInventory.onHand} - ${quantity}`,
+        reserved: sql`${branchInventory.reserved} - ${quantity}`,
+        updatedAt: new Date(),
+      })
+      .where(stockRow(branchId, variantId)),
+    db
+      .insert(stockMovements)
+      .values({ branchId, variantId, type: "sale", quantity: -quantity, orderId, reason: "order" }),
+  ];
 }
 
-export async function restock(
-  tx: Conn,
+export function restockStatements(
+  db: Db,
   branchId: string,
   variantId: string,
   quantity: number,
   orderId: string,
   reason: string,
-): Promise<void> {
-  await tx
-    .insert(branchInventory)
-    .values({ branchId, variantId, onHand: quantity })
-    .onConflictDoUpdate({
-      target: [branchInventory.branchId, branchInventory.variantId],
-      set: { onHand: sql`${branchInventory.onHand} + ${quantity}`, updatedAt: new Date() },
-    });
-  await tx
-    .insert(stockMovements)
-    .values({ branchId, variantId, type: "return_to_stock", quantity, orderId, reason });
+): Statement[] {
+  return [
+    db
+      .insert(branchInventory)
+      .values({ branchId, variantId, onHand: quantity })
+      .onConflictDoUpdate({
+        target: [branchInventory.branchId, branchInventory.variantId],
+        set: { onHand: sql`${branchInventory.onHand} + ${quantity}`, updatedAt: new Date() },
+      }),
+    db
+      .insert(stockMovements)
+      .values({ branchId, variantId, type: "return_to_stock", quantity, orderId, reason }),
+  ];
 }
 
 export const adjustInput = z.object({
@@ -145,52 +153,56 @@ export async function adjustStock(db: Db, principal: Principal, raw: unknown): P
     throw new z.ZodError([
       { code: "custom", path: ["delta"], message: "receipts add stock", input: input.delta },
     ]);
-  return db.transaction(async (tx) => {
-    const [v] = await tx
-      .select({ id: productVariants.id })
-      .from(productVariants)
-      .where(eq(productVariants.id, input.variantId))
-      .limit(1);
-    const [b] = await tx
-      .select({ id: branches.id })
-      .from(branches)
-      .where(eq(branches.id, input.branchId))
-      .limit(1);
-    if (!v || !b) throw new NegativeStockError();
-    await tx
-      .insert(branchInventory)
-      .values({ branchId: input.branchId, variantId: input.variantId, onHand: 0 })
-      .onConflictDoNothing();
-    const rows = await tx
-      .update(branchInventory)
-      .set({ onHand: sql`${branchInventory.onHand} + ${input.delta}`, updatedAt: new Date() })
-      .where(
-        and(
-          eq(branchInventory.branchId, input.branchId),
-          eq(branchInventory.variantId, input.variantId),
-          sql`${branchInventory.onHand} + ${input.delta} >= ${branchInventory.reserved}`,
-        ),
-      )
-      .returning({ onHand: branchInventory.onHand });
-    if (rows.length === 0) throw new NegativeStockError();
-    await tx.insert(stockMovements).values({
-      branchId: input.branchId,
-      variantId: input.variantId,
-      type: input.type,
-      quantity: input.delta,
-      reason: input.reason,
-      actorId: principal.userId,
-    });
-    await audit(tx, {
-      actorId: principal.userId,
-      action: `inventory.${input.type}`,
-      entityType: "variant",
-      entityId: input.variantId,
-      branchId: input.branchId,
-      detail: `${input.delta > 0 ? "+" : ""}${input.delta}: ${input.reason}`,
-    });
-    return { onHand: rows[0]!.onHand };
-  });
+  const [v] = await db
+    .select({ id: productVariants.id })
+    .from(productVariants)
+    .where(eq(productVariants.id, input.variantId))
+    .limit(1);
+  const [b] = await db
+    .select({ id: branches.id })
+    .from(branches)
+    .where(eq(branches.id, input.branchId))
+    .limit(1);
+  if (!v || !b) throw new NegativeStockError();
+  try {
+    const results = await db.batch([
+      db
+        .insert(branchInventory)
+        .values({ branchId: input.branchId, variantId: input.variantId, onHand: 0 })
+        .onConflictDoNothing(),
+      stockGuard(
+        db,
+        input.branchId,
+        input.variantId,
+        sql`${branchInventory.onHand} + ${input.delta} >= ${branchInventory.reserved}`,
+      ),
+      db
+        .update(branchInventory)
+        .set({ onHand: sql`${branchInventory.onHand} + ${input.delta}`, updatedAt: new Date() })
+        .where(stockRow(input.branchId, input.variantId))
+        .returning({ onHand: branchInventory.onHand }),
+      db.insert(stockMovements).values({
+        branchId: input.branchId,
+        variantId: input.variantId,
+        type: input.type,
+        quantity: input.delta,
+        reason: input.reason,
+        actorId: principal.userId,
+      }),
+      auditStatement(db, {
+        actorId: principal.userId,
+        action: `inventory.${input.type}`,
+        entityType: "variant",
+        entityId: input.variantId,
+        branchId: input.branchId,
+        detail: `${input.delta > 0 ? "+" : ""}${input.delta}: ${input.reason}`,
+      }),
+    ]);
+    return { onHand: results[2][0]!.onHand };
+  } catch (error) {
+    if (isGuardFailure(error)) throw new NegativeStockError();
+    throw error;
+  }
 }
 
 export type InventoryRow = {
@@ -250,21 +262,11 @@ export async function listInventory(
 export async function reconcileLedger(
   db: Db,
 ): Promise<{ branchId: string; variantId: string; onHand: number; ledger: number }[]> {
-  const rows = await db.execute<{
-    branch_id: string;
-    variant_id: string;
-    on_hand: number;
-    ledger: number;
-  }>(sql`
-    select i.branch_id, i.variant_id, i.on_hand, coalesce(sum(m.quantity), 0)::int as ledger
+  return db.all<{ branchId: string; variantId: string; onHand: number; ledger: number }>(sql`
+    select i.branch_id as branchId, i.variant_id as variantId, i.on_hand as onHand,
+           coalesce(sum(m.quantity), 0) as ledger
     from branch_inventory i
     left join stock_movements m on m.branch_id = i.branch_id and m.variant_id = i.variant_id
     group by i.branch_id, i.variant_id, i.on_hand
     having i.on_hand <> coalesce(sum(m.quantity), 0)`);
-  return rows.map((r) => ({
-    branchId: r.branch_id,
-    variantId: r.variant_id,
-    onHand: r.on_hand,
-    ledger: r.ledger,
-  }));
 }

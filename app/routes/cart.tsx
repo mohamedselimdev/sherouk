@@ -29,7 +29,7 @@ export function meta({ params }: Route.MetaArgs) {
 }
 
 export async function loader({ context }: Route.LoaderArgs) {
-  const products = await listStoreProducts(getScope(context).catalogDb);
+  const products = await listStoreProducts(getScope(context).db);
   return { suggestions: products.slice(0, 4) };
 }
 

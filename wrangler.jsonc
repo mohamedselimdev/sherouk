@@ -3,7 +3,7 @@
  * (SESSION_SECRET, MFA_ENCRYPTION_KEY, later PAYMOB_*, TURNSTILE_SECRET_KEY).
  *
  * Environments: the top level is local development. `env.staging` and `env.production` carry their own resource IDs.
- * The Hyperdrive/R2 IDs below are placeholders until real resources exist (see docs/deployment.md).
+ * The D1/R2 IDs below are placeholders until real resources exist (see docs/deployment.md).
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
@@ -20,12 +20,7 @@
 	"observability": { "enabled": true },
 	"upload_source_maps": true,
 
-	// HYPERDRIVE: caching DISABLED. Sessions, permissions, cart, checkout, inventory, payments, admin.
-	// HYPERDRIVE_CATALOG: caching ENABLED. Stale-tolerant public catalog/content reads only.
-	"hyperdrive": [
-		{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000", "localConnectionString": "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev" },
-		{ "binding": "HYPERDRIVE_CATALOG", "id": "00000000000000000000000000000000", "localConnectionString": "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev" }
-	],
+	"d1_databases": [{ "binding": "DB", "database_name": "shrouk-dev", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "db/migrations" }],
 
 	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-dev" }],
 
@@ -34,19 +29,13 @@
 			"name": "shrouk-eyewear-staging",
 			"vars": { "APP_ENV": "staging", "SITE_URL": "https://shrouk-eyewear-staging.mohamedselim.workers.dev", "ENABLE_COD": "false" },
 			"triggers": { "crons": ["*/5 * * * *"] },
-			"hyperdrive": [
-				{ "binding": "HYPERDRIVE", "id": "f578c55b47af4e90b4f1024f92931166" },
-				{ "binding": "HYPERDRIVE_CATALOG", "id": "1e5ce33cdcaa49d685d8303e56fe9145" }
-			],
+			"d1_databases": [{ "binding": "DB", "database_name": "shrouk-staging", "database_id": "5e8a622b-57d6-4708-a550-75505be835cb", "migrations_dir": "db/migrations", "remote": true }],
 			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media" }]
 		},
 		"production": {
 			"name": "shrouk-eyewear-production",
 			"vars": { "APP_ENV": "production", "SITE_URL": "https://example.invalid" },
-			"hyperdrive": [
-				{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_PRODUCTION_HYPERDRIVE_ID_NO_CACHE" },
-				{ "binding": "HYPERDRIVE_CATALOG", "id": "REPLACE_WITH_PRODUCTION_HYPERDRIVE_ID_CACHED" }
-			],
+			"d1_databases": [{ "binding": "DB", "database_name": "shrouk-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "db/migrations" }],
 			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-production" }]
 		}
 	}
