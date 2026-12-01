@@ -34,8 +34,9 @@
 		},
 		"production": {
 			"name": "shrouk-eyewear-production",
-			"vars": { "APP_ENV": "production", "SITE_URL": "https://example.invalid" },
-			"d1_databases": [{ "binding": "DB", "database_name": "shrouk-production", "database_id": "REPLACE_WITH_PRODUCTION_D1_ID", "migrations_dir": "db/migrations" }],
+			"vars": { "APP_ENV": "production", "SITE_URL": "https://shrouk-eyewear-production.mohamedselim.workers.dev", "ENABLE_COD": "false" },
+			"triggers": { "crons": ["*/5 * * * *"] },
+			"d1_databases": [{ "binding": "DB", "database_name": "shrouk-production", "database_id": "d1cea6ab-9101-4856-a10e-c1ac683f0123", "migrations_dir": "db/migrations" }],
 			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-production" }]
 		}
 	}
