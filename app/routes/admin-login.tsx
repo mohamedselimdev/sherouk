@@ -4,7 +4,7 @@ import type { Route } from "./+types/admin-login";
 import { useT } from "~/i18n/context";
 import { Field, FormError, SubmitButton } from "~/components/form";
 import { btnPrimary } from "~/components/ui";
-import { AuthError, loginWithPassword } from "../../server/auth/staff";
+import { AuthError, loginWithPassword, skipSecondFactor } from "../../server/auth/staff";
 import { TooManyRequestsError } from "../../server/security/throttle";
 import {
   assertSameOrigin,
@@ -37,6 +37,12 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       ip: clientIp(request),
       userAgent: request.headers.get("user-agent") ?? undefined,
     });
+    if (scope.env.STAFF_MFA_REQUIRED === "false" && scope.env.APP_ENV !== "production") {
+      await skipSecondFactor(scope.db, token);
+      return redirect(`/${params.lang}/admin`, {
+        headers: { "Set-Cookie": sessionCookie(scope, STAFF_COOKIE, token, 12 * 3600, "Strict") },
+      });
+    }
     // Pending session: valid for 10 minutes and grants nothing until the second factor is verified.
     return redirect(`/${params.lang}/admin/mfa`, {
       headers: { "Set-Cookie": sessionCookie(scope, STAFF_COOKIE, token, 600, "Strict") },

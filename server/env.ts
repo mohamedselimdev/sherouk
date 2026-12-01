@@ -5,6 +5,8 @@ const envSchema = z.object({
   SITE_URL: z.url(),
   /** Cash on delivery stays off until the business approves it. */
   ENABLE_COD: z.enum(["true", "false"]).default("false"),
+  /** Staff second factor (TOTP). May be turned off only outside production. */
+  STAFF_MFA_REQUIRED: z.enum(["true", "false"]).default("true"),
   /** Paymob merchant credentials. Online payment is enabled only when all four are present. Secrets only: never in git. */
   PAYMOB_SECRET_KEY: z.string().min(8).optional(),
   PAYMOB_PUBLIC_KEY: z.string().min(8).optional(),
@@ -38,6 +40,10 @@ export function parseEnv(raw: Record<string, unknown>): AppEnv {
     .refine((e) => !e.PAYMOB_BASE_URL || e.APP_ENV === "development", {
       message: "PAYMOB_BASE_URL is only allowed in development",
       path: ["PAYMOB_BASE_URL"],
+    })
+    .refine((e) => e.APP_ENV !== "production" || e.STAFF_MFA_REQUIRED === "true", {
+      message: "STAFF_MFA_REQUIRED cannot be false in production",
+      path: ["STAFF_MFA_REQUIRED"],
     })
     .safeParse(raw);
   if (!result.success) {

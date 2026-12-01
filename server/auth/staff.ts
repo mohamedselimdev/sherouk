@@ -135,6 +135,13 @@ async function promote(db: Db, sessionId: string): Promise<void> {
     .where(eq(sessions.id, sessionId));
 }
 
+/** Staging/local only (STAFF_MFA_REQUIRED=false): trusts a fresh password session without the second factor. */
+export async function skipSecondFactor(db: Db, token: string): Promise<void> {
+  const session = await getStaffSession(db, token);
+  if (!session) throw new AuthError("invalid_credentials");
+  await promote(db, session.sessionId);
+}
+
 /** Step 1 of enrolment: stores a fresh (not yet trusted) secret and returns it for the authenticator app. */
 export async function startMfaEnrolment(
   db: Db,

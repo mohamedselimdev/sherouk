@@ -99,6 +99,68 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   });
 }
 
+type TrackedOrder = {
+  status: string;
+  fulfillmentStatus: string;
+  deliveryMethod: "delivery" | "pickup";
+};
+
+const SHIP_RANK: Record<string, number> = {
+  unfulfilled: 0,
+  packing: 1,
+  shipped: 2,
+  ready_for_pickup: 2,
+  delivered: 3,
+  picked_up: 3,
+};
+
+/** Visual progress: received, confirmed, packing, shipped/ready, delivered/picked up. */
+function OrderTracker({ order }: { order: TrackedOrder }) {
+  const { p } = useT();
+  if (order.status === "cancelled" || order.fulfillmentStatus === "returned") {
+    return (
+      <p role="status" className="mt-4 rounded-card border border-red-500/40 bg-red-500/10 p-4 text-sm font-semibold">
+        {order.status === "cancelled" ? p.order.status.cancelled : p.order.fulfillment.returned}
+      </p>
+    );
+  }
+  const pickup = order.deliveryMethod === "pickup";
+  const steps = [
+    p.order.stepPlaced,
+    p.order.status.confirmed,
+    p.order.fulfillment.packing,
+    pickup ? p.order.fulfillment.ready_for_pickup : p.order.fulfillment.shipped,
+    pickup ? p.order.fulfillment.picked_up : p.order.fulfillment.delivered,
+  ];
+  const rank = SHIP_RANK[order.fulfillmentStatus] ?? 0;
+  const done = order.status === "pending_payment" ? 0 : 1 + rank;
+  return (
+    <ol className="mt-6 grid grid-cols-5 gap-1 text-center text-[11px] leading-tight sm:text-xs">
+      {steps.map((label, i) => {
+        const reached = i <= done;
+        return (
+          <li key={label} aria-current={i === done ? "step" : undefined} className="flex flex-col items-center gap-2">
+            <span className="flex w-full items-center">
+              <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : reached ? "bg-gold" : "bg-sand"}`} />
+              <span
+                className={`grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold ${
+                  reached ? "border-gold bg-gold text-[#191715]" : "border-sand bg-surface text-muted"
+                }`}
+              >
+                {reached ? "✓" : i + 1}
+              </span>
+              <span
+                className={`h-0.5 flex-1 ${i === steps.length - 1 ? "invisible" : i < done ? "bg-gold" : "bg-sand"}`}
+              />
+            </span>
+            <span className={reached ? "font-semibold" : "text-muted"}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export default function OrderPage({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
   const result = useActionData<typeof action>();
@@ -113,6 +175,18 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
   useEffect(() => {
     if (placed) clear();
   }, [placed, clear]);
+
+  // Fresh status whenever the customer comes back to the tab or the installed app.
+  const active = !!order && order.status !== "completed" && order.status !== "cancelled";
+  useEffect(() => {
+    if (!active) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") revalidator.revalidate();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
 
   // Back from the provider: the redirect proves nothing, so wait for the verified webhook by re-reading the order.
   useEffect(() => {
@@ -166,11 +240,8 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
           {order.ref}
         </span>
       </h1>
-      <ul className="mt-4 grid gap-2 rounded-card bg-panel p-4 text-sm font-semibold sm:grid-cols-3">
-        <li>{p.order.status[order.status]}</li>
-        <li>{p.order.payment[order.paymentStatus]}</li>
-        <li>{p.order.fulfillment[order.fulfillmentStatus]}</li>
-      </ul>
+      <OrderTracker order={order} />
+      <p className="mt-4 rounded-card bg-panel p-4 text-sm font-semibold">{p.order.payment[order.paymentStatus]}</p>
       {waiting ? (
         <p role="status" className="mt-3 rounded-input border border-sand bg-surface p-3 text-sm">
           {p.order.verifying}

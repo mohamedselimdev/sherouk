@@ -61,20 +61,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-[#fff8f0] text-[#191715]">
-        <picture>
-          <source media="(min-width: 640px)" srcSet="/assets/hero/hero-desktop-sunrise.webp" />
-          <img
-            src="/assets/hero/hero-mobile-editorial.webp"
-            alt=""
-            fetchPriority="high"
-            width={1122}
-            height={1402}
-            className="block aspect-[5/6] w-full object-cover object-[50%_20%] sm:absolute sm:inset-0 sm:-z-10 sm:aspect-auto sm:size-full sm:object-right"
-          />
-        </picture>
-        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#fff8f0]/90 via-[#fff8f0]/40 to-transparent sm:block" />
+        <img
+          src="/assets/hero/hero-desktop-sunrise.webp"
+          alt=""
+          fetchPriority="high"
+          width={1672}
+          height={941}
+          className="absolute inset-0 -z-10 size-full object-cover object-right"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0]/90 via-[#fff8f0]/50 to-transparent sm:via-[#fff8f0]/40" />
         <div
-          className={`${container} flex items-center py-8 sm:min-h-[30rem] sm:py-12 lg:min-h-[36rem]`}
+          className={`${container} flex min-h-[26rem] items-center py-10 sm:min-h-[30rem] sm:py-12 lg:min-h-[36rem]`}
         >
           <motion.div
             className="mr-auto max-w-md"

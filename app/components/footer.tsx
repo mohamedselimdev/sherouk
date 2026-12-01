@@ -67,6 +67,11 @@ export function Footer() {
                 {t.nav.branches}
               </Link>
             </li>
+            <li>
+              <Link className={link} to={`/${lang}/order`}>
+                {p.order.lookupTitle}
+              </Link>
+            </li>
           </ul>
         </nav>
         <div>
