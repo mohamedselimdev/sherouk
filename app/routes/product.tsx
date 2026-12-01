@@ -305,7 +305,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
         </section>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-sand bg-surface p-3 shadow-soft md:hidden">
+      <div className="mobile-buy-bar fixed inset-x-0 bottom-0 z-20 border-t border-sand bg-surface p-3 shadow-soft md:hidden">
         <div className="mx-auto flex max-w-md items-center gap-3">
           <p className="leading-tight">
             <span className="block font-bold">{formatEGP(product.price, lang)}</span>

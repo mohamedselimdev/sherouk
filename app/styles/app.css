@@ -83,6 +83,13 @@ body {
   outline-offset: 2px;
 }
 
+/* Keep the footer (and the developer credit) clear of the product page's fixed mobile buy bar. */
+@media (max-width: 767px) {
+  body:has(.mobile-buy-bar) footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -89,10 +89,8 @@ export function Footer() {
           </span>
           <a
             href="https://mohamedselim.dev/ar"
-            target="_blank"
-            rel="noopener noreferrer"
             aria-label="Developed by Mohamed Selim"
-            className="ms-auto flex items-center gap-2"
+            className="ms-auto flex min-h-11 items-center gap-2 px-2"
           >
             <span aria-hidden="true">Developed by</span>
             <span className="rounded bg-white px-1.5 py-1">
