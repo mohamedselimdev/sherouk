@@ -82,15 +82,15 @@ export function Footer() {
       <div className="border-t border-white/15">
         <div
           dir="ltr"
-          className={`w-full px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 py-3 text-xs`}
+          className={`w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 py-3 text-xs`}
         >
-          <span dir={DIRECTION[lang]}>
+          <span dir={DIRECTION[lang]} className="min-w-0">
             © {new Date().getFullYear()} {t.brand}. {t.footer.rights}
           </span>
           <a
             href="https://mohamedselim.dev/ar"
             aria-label="Developed by Mohamed Selim"
-            className="ms-auto flex min-h-11 items-center gap-2 px-2"
+            className="ms-auto flex min-h-11 shrink-0 items-center gap-2 px-2"
           >
             <span aria-hidden="true">Developed by</span>
             {/* The transparent logo is used as a mask filled with the text colour, so it stays readable on any background. */}
