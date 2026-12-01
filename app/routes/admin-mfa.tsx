@@ -7,7 +7,7 @@ import { Field, FormError, SubmitButton } from "~/components/form";
 import { btnPrimary } from "~/components/ui";
 import { AuthError, confirmMfaEnrolment, pendingMfaSecret, verifyMfa } from "../../server/auth/staff";
 import { TooManyRequestsError } from "../../server/security/throttle";
-import { assertSameOrigin, peekStaff } from "../../server/http/session";
+import { assertSameOrigin, peekStaff, readCookie, sessionCookie, STAFF_COOKIE } from "../../server/http/session";
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   const { session, scope } = await peekStaff(request, context);
@@ -37,7 +37,11 @@ export async function action({ request, context, params }: Route.ActionArgs) {
     if (error instanceof AuthError) return { error: "invalidCode" as const };
     throw error;
   }
-  return redirect(`/${params.lang}/admin`);
+  // The password step set a 10-minute cookie; stretch it to the promoted session's 12-hour lifetime.
+  const token = readCookie(request, STAFF_COOKIE) ?? "";
+  return redirect(`/${params.lang}/admin`, {
+    headers: { "Set-Cookie": sessionCookie(scope, STAFF_COOKIE, token, 12 * 3600, "Strict") },
+  });
 }
 
 export default function AdminMfa() {

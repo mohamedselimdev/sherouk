@@ -104,6 +104,9 @@ export async function loginAsStaff(page: Page, staff: TestStaff, lang: "ar" | "e
   await page.getByLabel(/Code|الرمز/).fill(await freshCode(staff));
   await page.getByRole("button", { name: /Verify|تحقق/ }).click();
   await expect(page).toHaveURL(new RegExp(`/${lang}/admin$`));
+  // After MFA the cookie must outlive the 10-minute password-step cookie.
+  const cookie = (await page.context().cookies()).find((c) => c.name === "shrouk_staff");
+  expect(cookie && cookie.expires * 1000 - Date.now()).toBeGreaterThan(11 * 3600_000);
 }
 
 /** 1x1 transparent PNG. */
