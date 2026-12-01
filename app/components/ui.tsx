@@ -87,20 +87,6 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: string }[]
 
 const TRUST_ICONS = [Headset, PackageCheck, ShieldCheck, RefreshCcw];
 
-/** Auto-scrolling strip. The second copy is hidden from assistive tech and keyboard so items are announced once. */
-export function Marquee({ children, label, seconds = 30 }: { children: React.ReactNode; label: string; seconds?: number }) {
-  return (
-    <section aria-label={label} className="marquee" style={{ "--marquee-dur": `${seconds}s` } as React.CSSProperties}>
-      <div className="marquee-track">
-        <ul className="flex shrink-0 gap-3 pe-3">{children}</ul>
-        <ul className="flex shrink-0 gap-3 pe-3" aria-hidden inert>
-          {children}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 export function TrustStrip({ className = "" }: { className?: string }) {
   const { p } = useT();
   return (
@@ -108,7 +94,7 @@ export function TrustStrip({ className = "" }: { className?: string }) {
       {p.trust.map((item, i) => {
         const Icon = TRUST_ICONS[i] ?? Headset;
         return (
-          <li key={item.title} className="flex items-center gap-3">
+          <li key={item.title} className="flex items-center justify-center gap-3">
             <Icon className="size-7 shrink-0 text-brown" aria-hidden />
             <span className="text-sm">
               <span className="block font-semibold">{item.title}</span>

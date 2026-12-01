@@ -12,7 +12,6 @@ import {
   btnPrimary,
   container,
   EndArrow,
-  Marquee,
   ProductCard,
   SectionHeading,
   TrustStrip,
@@ -91,9 +90,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <div className={`${container} space-y-12 py-8 sm:py-10`}>
         <div className="space-y-3">
-          <Marquee label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"} seconds={28}>
+          <ul aria-label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {loaderData.categories.map((c) => (
-              <li key={c.key} className="w-40 shrink-0 sm:w-48">
+              <li key={c.key}>
                 <Link
                   to={`/${lang}/c/${c.key}`}
                   className="group flex h-full flex-col items-center rounded-card bg-panel p-3 text-center transition hover:shadow-soft"
@@ -112,7 +111,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 </Link>
               </li>
             ))}
-          </Marquee>
+          </ul>
           <TrustStrip />
         </div>
 

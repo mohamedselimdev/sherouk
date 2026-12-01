@@ -83,41 +83,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Auto-scrolling strip: the track holds two identical groups, so moving it by half loops seamlessly. */
-.marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee var(--marquee-dur, 30s) linear infinite;
-}
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-[dir="rtl"] .marquee-track {
-  animation-name: marquee-rtl;
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes marquee-rtl {
-  to {
-    transform: translateX(50%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    overflow-x: auto;
-  }
-  .marquee-track {
-    animation: none !important;
-  }
   *,
   *::before,
   *::after {
