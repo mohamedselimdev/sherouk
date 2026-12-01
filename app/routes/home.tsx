@@ -58,7 +58,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const reduce = useReducedMotion();
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[#f1e8df] text-[#171514]">
+      <section className="relative isolate overflow-hidden bg-[#fff8f0] text-[#191715]">
         <picture>
           <source media="(min-width: 640px)" srcSet="/assets/hero/hero-desktop-text-free.webp" />
           <img
@@ -70,7 +70,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             className="absolute inset-0 -z-10 size-full object-cover object-[75%_20%] sm:object-right"
           />
         </picture>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1e8df]/95 via-[#f1e8df]/60 to-transparent sm:from-[#f1e8df] sm:via-[#f1e8df]/70" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0]/95 via-[#fff8f0]/60 to-transparent sm:from-[#fff8f0] sm:via-[#fff8f0]/70" />
         <div
           className={`${container} flex min-h-[26rem] items-center py-12 sm:min-h-[30rem] lg:min-h-[34rem]`}
         >
@@ -81,6 +81,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             transition={{ duration: 0.5, ease: "easeOut" }}
           >
             <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{p.home.heroTitle}</h1>
+            <span aria-hidden className="mt-4 block h-1 w-16 rounded-full bg-gold" />
             <p className="mt-4 text-base text-[#4b2e23] sm:text-lg">{p.home.heroBody}</p>
             <Link to={`/${lang}/shop`} className={`${btnPrimary} mt-6`}>
               {p.home.heroCta}
@@ -127,14 +128,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <section className="relative isolate overflow-hidden rounded-card bg-[#f1e8df] p-6 text-[#171514] sm:p-8">
+          <section className="relative isolate overflow-hidden rounded-card bg-[#fff8f0] p-6 text-[#191715] sm:p-8">
             <img
               src="/assets/lifestyle/portrait-man-editorial.webp"
               alt=""
               loading="lazy"
               className="absolute inset-0 -z-10 size-full object-cover object-right"
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1e8df] via-[#f1e8df]/80 to-transparent" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0] via-[#fff8f0]/80 to-transparent" />
             <div className="mr-auto max-w-xs">
               <h2 className="text-2xl font-bold">{p.home.storyTitle}</h2>
               <p className="mt-2 text-sm text-[#4b2e23]">{p.home.storyBody}</p>
