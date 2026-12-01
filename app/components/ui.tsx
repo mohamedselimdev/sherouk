@@ -87,8 +87,40 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: string }[]
 
 const TRUST_ICONS = [Headset, PackageCheck, ShieldCheck, RefreshCcw];
 
-export function TrustStrip({ className = "" }: { className?: string }) {
-  const { p } = useT();
+/** Auto-scrolling strip. The second copy is hidden from assistive tech and keyboard so items are announced once. */
+export function Marquee({ children, label, seconds = 30 }: { children: React.ReactNode; label: string; seconds?: number }) {
+  return (
+    <section aria-label={label} className="marquee" style={{ "--marquee-dur": `${seconds}s` } as React.CSSProperties}>
+      <div className="marquee-track">
+        <ul className="flex shrink-0 gap-3 pe-3">{children}</ul>
+        <ul className="flex shrink-0 gap-3 pe-3" aria-hidden inert>
+          {children}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function TrustStrip({ className = "", marquee = false }: { className?: string; marquee?: boolean }) {
+  const { p, lang } = useT();
+  if (marquee) {
+    return (
+      <Marquee label={lang === "ar" ? "خدماتنا" : "Our services"} seconds={24}>
+        {p.trust.map((item, i) => {
+          const Icon = TRUST_ICONS[i] ?? Headset;
+          return (
+            <li key={item.title} className="flex items-center gap-3 rounded-card bg-panel px-4 py-3 whitespace-nowrap">
+              <Icon className="size-7 shrink-0 text-brown" aria-hidden />
+              <span className="text-sm">
+                <span className="block font-semibold">{item.title}</span>
+                <span className="block text-muted">{item.body}</span>
+              </span>
+            </li>
+          );
+        })}
+      </Marquee>
+    );
+  }
   return (
     <ul className={`grid grid-cols-2 gap-4 rounded-card bg-panel p-4 sm:grid-cols-4 ${className}`}>
       {p.trust.map((item, i) => {
