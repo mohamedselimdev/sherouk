@@ -140,10 +140,12 @@ export default function Branches() {
                     <Phone className="size-4 text-cta" aria-hidden />
                     <span dir="ltr">{current.phone}</span>
                   </p>
-                  <p className="mt-2 flex items-center gap-2 text-sm">
-                    <Clock className="size-4 text-cta" aria-hidden />
-                    {p.branches.hours}: {current.hours[lang]}
-                  </p>
+                  {current.hours ? (
+                    <p className="mt-2 flex items-center gap-2 text-sm">
+                      <Clock className="size-4 text-cta" aria-hidden />
+                      {p.branches.hours}: {current.hours[lang]}
+                    </p>
+                  ) : null}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(current.mapQuery)}`}

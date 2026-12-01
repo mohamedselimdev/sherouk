@@ -33,7 +33,8 @@ export type DemoBranch = {
   city: L10n;
   address: L10n;
   phone: string;
-  hours: L10n;
+  /** Left out until the store confirms its opening hours. */
+  hours?: L10n;
   image: string;
   main?: boolean;
   /** Search query for the directions link; real coordinates arrive with verified branch data. */
@@ -42,47 +43,26 @@ export type DemoBranch = {
 
 export const BRANCHES: DemoBranch[] = [
   {
-    slug: "demo-zamalek",
-    name: { ar: "فرع الزمالك", en: "Zamalek branch" },
-    city: { ar: "القاهرة", en: "Cairo" },
-    address: { ar: "الزمالك، القاهرة", en: "Zamalek, Cairo" },
-    phone: "+20 10 0000 0001",
-    hours: { ar: "10:00 ص إلى 11:00 م", en: "10:00 AM – 11:00 PM" },
+    slug: "6-october-el-hosary",
+    name: { ar: "فرع 6 أكتوبر", en: "6th of October branch" },
+    city: { ar: "6 أكتوبر", en: "6th of October" },
+    address: {
+      ar: "الحصري، بجوار البنك العربي، 6 أكتوبر",
+      en: "El Hosary, next to Arab Bank, 6th of October",
+    },
+    phone: "+20 100 213 7159",
     image: "/assets/branches/shrouk-storefront-concept.webp",
     main: true,
-    mapQuery: "Zamalek Cairo",
-  },
-  {
-    slug: "demo-nasr-city",
-    name: { ar: "فرع مدينة نصر", en: "Nasr City branch" },
-    city: { ar: "القاهرة", en: "Cairo" },
-    address: { ar: "مدينة نصر، القاهرة", en: "Nasr City, Cairo" },
-    phone: "+20 10 0000 0002",
-    hours: { ar: "10:00 ص إلى 11:00 م", en: "10:00 AM – 11:00 PM" },
-    image: "/assets/banners/store-concept.webp",
-    mapQuery: "Nasr City Cairo",
-  },
-  {
-    slug: "demo-alexandria",
-    name: { ar: "فرع الإسكندرية", en: "Alexandria branch" },
-    city: { ar: "الإسكندرية", en: "Alexandria" },
-    address: { ar: "الإسكندرية", en: "Alexandria" },
-    phone: "+20 10 0000 0003",
-    hours: { ar: "10:00 ص إلى 10:00 م", en: "10:00 AM – 10:00 PM" },
-    image: "/assets/lifestyle/woman-tortoiseshell-sunglasses.webp",
-    mapQuery: "Alexandria Egypt",
-  },
-  {
-    slug: "demo-mansoura",
-    name: { ar: "فرع المنصورة", en: "Mansoura branch" },
-    city: { ar: "المنصورة", en: "Mansoura" },
-    address: { ar: "المنصورة", en: "Mansoura" },
-    phone: "+20 10 0000 0004",
-    hours: { ar: "10:00 ص إلى 10:00 م", en: "10:00 AM – 10:00 PM" },
-    image: "/assets/lifestyle/man-tortoiseshell-sunglasses.webp",
-    mapQuery: "Mansoura Egypt",
+    mapQuery: "29.970900,30.941732",
   },
 ];
+
+/** The store's public social accounts. */
+export const SOCIAL = {
+  instagram: "https://www.instagram.com/shorouk.optics/",
+  facebook: "https://www.facebook.com/share/18sLG2ZXtM/",
+  tiktok: "https://www.tiktok.com/@shorouk.optics",
+} as const;
 
 export type DemoPost = {
   slug: string;

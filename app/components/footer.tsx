@@ -1,7 +1,26 @@
 import { Link } from "react-router";
 import { DIRECTION } from "~/i18n/config";
 import { useT } from "~/i18n/context";
+import { BRANCHES, SOCIAL } from "~/demo/data";
 import { container } from "./ui";
+
+const SOCIAL_LINKS = [
+  {
+    key: "instagram",
+    label: "Instagram",
+    path: "M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z",
+  },
+  {
+    key: "facebook",
+    label: "Facebook",
+    path: "M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1c0 6 4.4 11 10.1 11.9v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.3h3.4l-.5 3.5h-2.8V24C19.6 23.1 24 18.1 24 12.1z",
+  },
+  {
+    key: "tiktok",
+    label: "TikTok",
+    path: "M12.5 0h4c.3 2.2 1.5 3.8 3.6 4.4.6.2 1.2.3 1.9.3v4c-2 0-3.8-.6-5.4-1.7v7.9c0 4-2.9 7.1-6.8 7.1A6.9 6.9 0 0 1 2.9 15c0-4.2 3.6-7.4 7.8-6.8v4.1c-1.9-.6-3.8.8-3.8 2.8 0 1.6 1.3 2.9 2.9 2.9s2.7-1.3 2.7-3.1V0z",
+  },
+] as const;
 
 export function Footer() {
   const { t, p, lang } = useT();
@@ -77,6 +96,25 @@ export function Footer() {
         <div className="col-span-2 lg:col-span-1">
           <h2 className="mb-3 font-semibold">{p.footer.help}</h2>
           <p className="text-sm opacity-80">{p.footer.helpBody}</p>
+          <a href={`tel:${BRANCHES[0]!.phone.replace(/\s/g, "")}`} dir="ltr" className="mt-2 inline-block text-sm hover:underline">
+            {BRANCHES[0]!.phone}
+          </a>
+          <ul className="mt-3 flex gap-2">
+            {SOCIAL_LINKS.map(({ key, label, path }) => (
+              <li key={key}>
+                <a
+                  href={SOCIAL[key]}
+                  aria-label={label}
+                  title={label}
+                  className="grid size-11 place-items-center rounded-full border border-white/20 transition hover:bg-white/10"
+                >
+                  <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
+                    <path d={path} />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       <div className="border-t border-white/15">

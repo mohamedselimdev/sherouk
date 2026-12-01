@@ -90,6 +90,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <div className={`${container} space-y-12 py-8 sm:py-10`}>
         <div className="space-y-3">
+          <TrustStrip />
           <ul aria-label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {loaderData.categories.map((c) => (
               <li key={c.key}>
@@ -112,7 +113,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </li>
             ))}
           </ul>
-          <TrustStrip />
         </div>
 
         <section>
