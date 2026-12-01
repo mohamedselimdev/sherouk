@@ -338,14 +338,14 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-[#f1e8df] text-[#171514]">
+    <section className="relative isolate overflow-hidden bg-[#fff8f0] text-[#191715]">
       <img
         src={image}
         alt=""
         fetchPriority="high"
         className="absolute inset-0 -z-10 size-full object-cover object-right"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1e8df] via-[#f1e8df]/80 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0] via-[#fff8f0]/80 to-transparent" />
       <div className={`${container} py-12 sm:py-16 lg:py-20`}>
         <div className="mr-auto max-w-xl">
           {eyebrow ? <p className="text-sm font-semibold text-cta">{eyebrow}</p> : null}

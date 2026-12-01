@@ -73,14 +73,14 @@ export default function About() {
             })}
           </ul>
         </section>
-        <section className="relative isolate overflow-hidden rounded-card bg-[#f1e8df] p-8 text-[#171514]">
+        <section className="relative isolate overflow-hidden rounded-card bg-[#fff8f0] p-8 text-[#191715]">
           <img
             src="/assets/lifestyle/portrait-man-editorial.webp"
             alt=""
             loading="lazy"
             className="absolute inset-0 -z-10 size-full object-cover object-right"
           />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1e8df] via-[#f1e8df]/85 to-transparent" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0] via-[#fff8f0]/85 to-transparent" />
           <div className="mr-auto max-w-sm">
             <h2 className="text-2xl font-bold">{p.about.ctaTitle}</h2>
             <div className="mt-4 flex flex-wrap gap-3">
