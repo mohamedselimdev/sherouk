@@ -23,16 +23,16 @@ function Logo() {
   return (
     <Link to={`/${lang}`} aria-label={`${t.brandEn} ${t.brand}`} className="inline-block shrink-0">
       <img
-        src="/assets/brand/logo-horizontal-light-outlined.svg"
+        src="/assets/brand/shrouk-logo-horizontal-light.svg"
         alt=""
-        width={152}
+        width={208}
         height={42}
         className="h-10 w-auto sm:h-14 dark:hidden"
       />
       <img
-        src="/assets/brand/logo-horizontal-dark-outlined.svg"
+        src="/assets/brand/shrouk-logo-horizontal-dark.svg"
         alt=""
-        width={152}
+        width={208}
         height={42}
         className="hidden h-10 w-auto sm:h-14 dark:block"
       />

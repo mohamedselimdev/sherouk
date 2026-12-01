@@ -11,9 +11,9 @@ export function Footer() {
       <div className={`${container} grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4`}>
         <div>
           <img
-            src="/assets/brand/logo-horizontal-dark-outlined.svg"
+            src="/assets/brand/shrouk-logo-horizontal-dark.svg"
             alt=""
-            width={152}
+            width={208}
             height={42}
             className="h-11 w-auto"
           />

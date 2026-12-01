@@ -7,18 +7,20 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #f7f3ee;
+  --bg: #fff8f0;
   --surface: #ffffff;
-  --panel: #f1e8df;
-  --fg: #171514;
+  --panel: #fbf3ea;
+  --fg: #191715;
   --muted: #6b5a50;
-  --brand: #ff6a00;
-  --cta: #a8431c;
+  --brand: #ff6b00;
+  --gold: #ffb400;
+  /* #bd4812 keeps 5.1:1 with white text; the brand orange alone fails AA. */
+  --cta: #bd4812;
   --cta-fg: #ffffff;
-  --sand: #dfd0c5;
+  --sand: #e8d8c6;
   --brown: #4b2e23;
-  --footer-bg: #171514;
-  --footer-fg: #f7f3ee;
+  --footer-bg: #191715;
+  --footer-fg: #fff8f0;
   color-scheme: light;
 }
 
@@ -28,7 +30,8 @@
   --panel: #26221f;
   --fg: #f7f3ee;
   --muted: #b8a99d;
-  --cta: #e8723f;
+  --gold: #ffc233;
+  --cta: #ff9a4a;
   --cta-fg: #141312;
   --sand: #3a2f28;
   --brown: #e7d3c5;
@@ -44,6 +47,7 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
+  --color-gold: var(--gold);
   --color-cta: var(--cta);
   --color-cta-fg: var(--cta-fg);
   --color-sand: var(--sand);
@@ -75,7 +79,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cta);
+  outline: 3px solid var(--cta);
   outline-offset: 2px;
 }
 
