@@ -10,7 +10,6 @@ if (existsSync(".dev.vars")) {
 } else {
   const lines = [
     `SESSION_SECRET=${randomBytes(32).toString("base64url")}`,
-    `MFA_ENCRYPTION_KEY=${randomBytes(32).toString("base64")}`,
     "ENABLE_COD=true",
     // Dummy local values for the Paymob stub used by the end-to-end tests. Real sandbox/live keys go through wrangler secrets.
     "PAYMOB_SECRET_KEY=sk_test_local_only",

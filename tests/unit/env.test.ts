@@ -6,7 +6,6 @@ const valid = {
   APP_ENV: "staging",
   SITE_URL: "https://staging.example.com",
   SESSION_SECRET: "s".repeat(40),
-  MFA_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString("base64"),
   DB: { prepare: () => null },
   MEDIA: bucket,
 };
@@ -21,9 +20,8 @@ describe("parseEnv", () => {
       APP_ENV: "prod",
       SITE_URL: "secret-not-url",
       SESSION_SECRET: "short",
-      MFA_ENCRYPTION_KEY: "AAAA",
     };
-    expect(() => parseEnv(bad)).toThrow(/APP_ENV, SITE_URL, SESSION_SECRET, MFA_ENCRYPTION_KEY/);
+    expect(() => parseEnv(bad)).toThrow(/APP_ENV, SITE_URL, SESSION_SECRET/);
     expect(() => parseEnv(bad)).not.toThrow(/secret-not-url/);
   });
   it("keeps cash on delivery off unless explicitly enabled", () => {

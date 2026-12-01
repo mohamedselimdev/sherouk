@@ -1,6 +1,5 @@
 # Copy to .dev.vars (or run `npm run dev:init`). Local development only; never commit real values.
 SESSION_SECRET=replace-with-32-plus-random-characters
-MFA_ENCRYPTION_KEY=replace-with-base64-of-32-random-bytes
 SEED_ADMIN_EMAIL=admin@shrouk.local
 SEED_ADMIN_PASSWORD=replace-with-a-long-random-password
 ENABLE_COD=true

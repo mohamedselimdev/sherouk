@@ -17,7 +17,7 @@ export class RequestScope {
   }
 
   get authConfig() {
-    return { sessionSecret: this.env.SESSION_SECRET, mfaKey: this.env.MFA_ENCRYPTION_KEY };
+    return { sessionSecret: this.env.SESSION_SECRET };
   }
 
   /** Paymob adapter, or null while credentials are missing. */

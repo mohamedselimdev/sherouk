@@ -20,7 +20,6 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
         email: users.email,
         displayName: users.displayName,
         status: users.status,
-        mfa: users.mfaEnrolledAt,
       })
       .from(users)
       .orderBy(users.createdAt),
@@ -110,8 +109,7 @@ export default function AdminStaff({ loaderData }: Route.ComponentProps) {
               </span>
             </span>
             <span className="text-muted">
-              {s.status === "active" ? a.staff.active : a.staff.disabled} · {a.staff.mfa}:{" "}
-              {s.mfa ? a.staff.on : a.staff.off}
+              {s.status === "active" ? a.staff.active : a.staff.disabled}
             </span>
             {caps.staffManage && s.status === "active" ? (
               <Form method="post">

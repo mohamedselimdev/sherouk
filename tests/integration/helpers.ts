@@ -10,7 +10,6 @@ import { branches, branchTranslations, roleAssignments, roles, users } from "../
 
 export const CFG = {
   sessionSecret: "test-session-secret-0123456789abcdef",
-  mfaKey: Buffer.alloc(32, 7).toString("base64"),
 };
 export const TEST_PASSWORD = "correct horse battery staple";
 

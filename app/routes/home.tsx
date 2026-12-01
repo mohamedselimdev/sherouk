@@ -113,7 +113,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </li>
             ))}
           </Marquee>
-          <TrustStrip marquee />
+          <TrustStrip />
         </div>
 
         <section>

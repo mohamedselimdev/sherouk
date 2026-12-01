@@ -4,7 +4,6 @@ import {
   E2E_PASSWORD,
   loginAsStaff,
   makeStaff,
-  freshCode,
   TINY_PNG,
   type TestStaff,
 } from "./support";
@@ -30,7 +29,9 @@ test("admin areas redirect to login when signed out; bogus media is 404", async 
   expect((await page.request.get("/media/../secrets.txt")).status()).toBe(404);
 });
 
-test("wrong password gives one generic error; a password alone grants no access", async ({ page }) => {
+test("wrong password gives one generic error; the right one signs in; logout ends the session", async ({
+  page,
+}) => {
   await page.goto("/en/admin/login");
   await page.waitForSelector("html[data-hydrated]");
   await page.getByLabel("Email").fill(admin.email);
@@ -44,27 +45,6 @@ test("wrong password gives one generic error; a password alone grants no access"
   await page.getByLabel("Email").fill(admin.email);
   await page.getByLabel("Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/admin\/mfa$/);
-  // Pending (password-only) session must not open the dashboard or any data route.
-  for (const path of ["/en/admin", "/en/admin/products", "/en/admin/staff"]) {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/en\/admin\/mfa$/);
-  }
-});
-
-test("a wrong second factor is rejected, the right one signs in, logout ends the session", async ({
-  page,
-}) => {
-  await page.goto("/en/admin/login");
-  await page.waitForSelector("html[data-hydrated]");
-  await page.getByLabel("Email").fill(admin.email);
-  await page.getByLabel("Password").fill(E2E_PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByLabel("Code").fill("000000");
-  await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page.getByRole("alert")).toHaveText("That code is wrong or expired.");
-  await page.getByLabel("Code").fill(await freshCode(admin));
-  await page.getByRole("button", { name: "Verify" }).click();
   await expect(page).toHaveURL(/\/en\/admin$/);
   const cookies = await page.context().cookies();
   const session = cookies.find((c) => c.name === "shrouk_staff");

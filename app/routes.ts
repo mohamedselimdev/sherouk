@@ -12,7 +12,6 @@ export default [
   ...prefix(":lang", [
     layout("layouts/admin-public.tsx", [
       route("admin/login", "routes/admin-login.tsx"),
-      route("admin/mfa", "routes/admin-mfa.tsx"),
       route("admin/accept-invite", "routes/admin-accept-invite.tsx"),
     ]),
     route("admin/logout", "routes/admin-logout.tsx"),

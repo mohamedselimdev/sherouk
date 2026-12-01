@@ -23,9 +23,9 @@ CSP with per-request nonce, HSTS, `X-Frame-Options: DENY`, `nosniff`, `strict-or
 
 ## Auth
 
-- Staff: password + mandatory TOTP, sessions in DB, invite flow.
+- Staff: password only (two-step verification removed by owner decision, see decision 035), sessions in DB, lockout after repeated failures, invite flow.
 - Customers: password accounts. Guest checkout uses an order access cookie.
-- Open decision: the owner asked to remove MFA. Recommendation: disable it on local and staging only, keep it on production. Not changed yet.
+- Risk accepted by the owner: a leaked staff password alone now opens the admin. Use long unique passwords.
 
 ## Payments
 

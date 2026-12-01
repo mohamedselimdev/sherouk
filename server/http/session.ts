@@ -62,7 +62,7 @@ export function assertSameOrigin(request: Request): void {
 
 export type StaffAuth = { session: StaffSession; principal: Principal; scope: RequestScope; csrf: string };
 
-/** Resolves the staff session for a request without enforcing anything (used by the login/MFA pages). */
+/** Resolves the staff session for a request without enforcing anything (used by the login page). */
 export async function peekStaff(
   request: Request,
   context: Readonly<RouterContextProvider>,
@@ -72,7 +72,7 @@ export async function peekStaff(
 }
 
 /**
- * Gate for every admin loader and action: a fully verified (password + TOTP) session and, optionally, a permission.
+ * Gate for every admin loader and action: a signed-in staff session and, optionally, a permission.
  * Anything else is a redirect to login or a 403; there is no "partially signed in" access.
  */
 export async function requireStaff(
@@ -86,7 +86,6 @@ export async function requireStaff(
 ): Promise<StaffAuth> {
   const { session, scope } = await peekStaff(request, context);
   if (!session) throw redirect(`/${opts.lang}/admin/login`);
-  if (!session.mfaVerified) throw redirect(`/${opts.lang}/admin/mfa`);
   const principal = await loadPrincipal(scope.db, session.user.id);
   if (opts.permission) {
     const allowed = opts.anyScope

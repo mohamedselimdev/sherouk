@@ -24,9 +24,8 @@ IDs in `wrangler.jsonc` under `env.staging` and `env.production` are placeholder
 | Name | Purpose | Generate |
 |---|---|---|
 | `SESSION_SECRET` | HMAC key for CSRF tokens | 32+ random bytes, base64url |
-| `MFA_ENCRYPTION_KEY` | AES-256-GCM key for TOTP secrets at rest | exactly 32 random bytes, base64 |
 
-Later phases add Paymob keys and HMAC secret, Turnstile secret, email provider key. Rotating `MFA_ENCRYPTION_KEY` requires re-encrypting stored secrets (or forcing re-enrolment); plan this before launch.
+Later phases add Paymob keys and HMAC secret, Turnstile secret, email provider key.
 
 ## First-time bring-up (checklist for the account owner)
 
@@ -51,7 +50,7 @@ npm run dev           # app in workerd on :5173
 npm run test:integration && npm run test:e2e
 ```
 
-The seed admin e-mail and a random password are written to `.dev.vars`. The first login enrols TOTP (shows a setup key; no QR library yet).
+The seed admin e-mail and a random password are written to `.dev.vars`. Staff sign in with e-mail and password only.
 
 ## Known gaps (tracked)
 

@@ -101,26 +101,8 @@ export function Marquee({ children, label, seconds = 30 }: { children: React.Rea
   );
 }
 
-export function TrustStrip({ className = "", marquee = false }: { className?: string; marquee?: boolean }) {
-  const { p, lang } = useT();
-  if (marquee) {
-    return (
-      <Marquee label={lang === "ar" ? "خدماتنا" : "Our services"} seconds={24}>
-        {p.trust.map((item, i) => {
-          const Icon = TRUST_ICONS[i] ?? Headset;
-          return (
-            <li key={item.title} className="flex items-center gap-3 rounded-card bg-panel px-4 py-3 whitespace-nowrap">
-              <Icon className="size-7 shrink-0 text-brown" aria-hidden />
-              <span className="text-sm">
-                <span className="block font-semibold">{item.title}</span>
-                <span className="block text-muted">{item.body}</span>
-              </span>
-            </li>
-          );
-        })}
-      </Marquee>
-    );
-  }
+export function TrustStrip({ className = "" }: { className?: string }) {
+  const { p } = useT();
   return (
     <ul className={`grid grid-cols-2 gap-4 rounded-card bg-panel p-4 sm:grid-cols-4 ${className}`}>
       {p.trust.map((item, i) => {

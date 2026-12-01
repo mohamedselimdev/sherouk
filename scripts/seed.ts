@@ -229,7 +229,7 @@ if (!existingStaff.length && email && password) {
     .returning({ id: users.id });
   const [role] = await db.select({ id: roles.id }).from(roles).where(eq(roles.key, "hq_admin"));
   await db.insert(roleAssignments).values({ userId: u!.id, roleId: role!.id });
-  console.log(`created HQ admin ${email} (MFA is enrolled at first login)`);
+  console.log(`created HQ admin ${email}`);
 } else if (!existingStaff.length) {
   console.log(
     "no staff exist and SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD are not set: run `npm run dev:init` first",
