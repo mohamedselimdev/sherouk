@@ -21,20 +21,20 @@ const NAV = [
 function Logo() {
   const { lang, t } = useT();
   return (
-    <Link to={`/${lang}`} aria-label={`${t.brandEn} ${t.brand}`} className="inline-block shrink-0">
+    <Link to={`/${lang}`} aria-label={`${t.brandEn} ${t.brand}`} className="inline-block shrink-0 justify-self-center">
       <img
         src="/assets/brand/shrouk-logo-horizontal-light.svg"
         alt=""
         width={208}
         height={42}
-        className="h-10 w-auto sm:h-14 dark:hidden"
+        className="h-6 w-auto min-[400px]:h-8 sm:h-10 lg:h-14 dark:hidden"
       />
       <img
         src="/assets/brand/shrouk-logo-horizontal-dark.svg"
         alt=""
         width={208}
         height={42}
-        className="hidden h-10 w-auto sm:h-14 dark:block"
+        className="hidden h-6 w-auto min-[400px]:h-8 sm:h-10 lg:h-14 dark:block"
       />
     </Link>
   );
@@ -141,8 +141,10 @@ export function Header() {
 
   return (
     <header className="relative z-30 border-b border-sand bg-surface">
-      <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3`}>
-        <div className="flex items-center gap-2">
+      <div
+        className={`${container} grid grid-cols-[auto_1fr_auto] items-center gap-1 py-3 sm:gap-3 lg:grid-cols-[1fr_auto_1fr]`}
+      >
+        <div className="flex items-center sm:gap-2">
           <button
             ref={menuBtn}
             type="button"
@@ -154,10 +156,6 @@ export function Header() {
           >
             {menuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
           </button>
-          <SearchForm className="hidden w-full max-w-sm lg:flex" />
-        </div>
-        <Logo />
-        <div className="flex items-center justify-end gap-1 sm:gap-2">
           <button
             type="button"
             aria-expanded={searchOpen}
@@ -167,6 +165,23 @@ export function Header() {
           >
             <Search className="size-6" aria-hidden />
           </button>
+          <SearchForm className="hidden w-full max-w-sm lg:flex" />
+        </div>
+        <Logo />
+        <div className="flex items-center justify-end sm:gap-2">
+          <div className="flex items-center lg:hidden">
+            <ThemeToggle compact />
+            <Link
+              to={switchLocalePath(pathname, otherLang)}
+              reloadDocument
+              hrefLang={otherLang}
+              aria-label={t.actions.language}
+              title={t.actions.language}
+              className="grid size-10 place-items-center rounded-full hover:bg-panel"
+            >
+              <Globe className="size-5" aria-hidden />
+            </Link>
+          </div>
           <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle />
             {langLink}
@@ -221,10 +236,6 @@ export function Header() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex items-center gap-2 border-t border-sand pt-3">
-                <ThemeToggle />
-                {langLink}
-              </div>
             </nav>
           </motion.div>
         ) : null}

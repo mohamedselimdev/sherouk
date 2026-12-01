@@ -14,7 +14,7 @@ function applyTheme(theme: Theme) {
   document.cookie = `${THEME_COOKIE}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { t } = useT();
   const root = useRouteLoaderData<typeof rootLoader>("root");
   const [theme, setTheme] = useState<Theme>(root?.theme ?? "system");
@@ -37,12 +37,33 @@ export function ThemeToggle() {
     () => null,
   );
   const resolved = prefersDark === null ? null : prefersDark ? "dark" : "light";
+  const current = theme === "system" ? resolved : theme;
+
+  // Narrow header bars get one button that switches to the other theme.
+  if (compact) {
+    const next = current === "dark" ? "light" : "dark";
+    const Icon = ICONS[next];
+    return (
+      <button
+        type="button"
+        aria-label={t.theme[next]}
+        title={t.theme[next]}
+        onClick={() => {
+          setTheme(next);
+          applyTheme(next);
+        }}
+        className="grid size-10 place-items-center rounded-full hover:bg-panel"
+      >
+        <Icon className="size-5" aria-hidden />
+      </button>
+    );
+  }
 
   return (
     <div role="group" aria-label={t.actions.theme} className="flex h-10 items-center gap-0.5 rounded-full border border-sand p-1">
       {THEMES.filter((v): v is "light" | "dark" => v !== "system").map((value) => {
         const Icon = ICONS[value];
-        const active = (theme === "system" ? resolved : theme) === value;
+        const active = current === value;
         return (
           <button
             key={value}

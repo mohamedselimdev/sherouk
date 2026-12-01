@@ -37,6 +37,17 @@ test("theme cookie applies dark and light", async ({ page, context }) => {
   }
 });
 
+test("theme and language controls sit in the header bar on phone and tablet without overflow", async ({ page }) => {
+  for (const width of [360, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/ar");
+    const bar = page.locator("header > div").first();
+    await expect(bar.getByRole("button", { name: /^(داكن|فاتح)$/ })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "English" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
 test("skip link is the first tab stop", async ({ page }) => {
   await open(page, "/en");
   await page.keyboard.press("Tab");
