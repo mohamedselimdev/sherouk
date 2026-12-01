@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Globe, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { switchLocalePath } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { useCart } from "~/lib/cart";
@@ -115,8 +115,9 @@ export function Header() {
       reloadDocument
       hrefLang={otherLang}
       lang={otherLang}
-      className="rounded-input border border-sand px-3 py-2 text-sm font-medium hover:bg-panel"
+      className="flex h-10 items-center gap-1.5 rounded-full border border-sand px-4 text-sm font-medium transition hover:bg-panel"
     >
+      <Globe className="size-4 text-brown" aria-hidden />
       {t.actions.language}
     </Link>
   );

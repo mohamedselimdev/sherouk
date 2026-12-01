@@ -8,8 +8,8 @@ export function Footer() {
   const link = "hover:underline";
   return (
     <footer className="bg-footer-bg text-footer-fg">
-      <div className={`${container} grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4`}>
-        <div>
+      <div className={`${container} grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-4`}>
+        <div className="col-span-2 lg:col-span-1">
           <img
             src="/assets/brand/shrouk-logo-horizontal-dark.svg"
             alt=""
@@ -74,7 +74,7 @@ export function Footer() {
             </li>
           </ul>
         </nav>
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <h2 className="mb-3 font-semibold">{p.footer.help}</h2>
           <p className="text-sm opacity-80">{p.footer.helpBody}</p>
         </div>

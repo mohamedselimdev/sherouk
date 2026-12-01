@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { useRouteLoaderData } from "react-router";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { THEME_COOKIE, THEMES, type Theme } from "~/lib/theme";
 import { useT } from "~/i18n/context";
 import type { loader as rootLoader } from "~/root";
+
+const ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
 
 function applyTheme(theme: Theme) {
   const resolved =
@@ -25,23 +28,29 @@ export function ThemeToggle() {
   }, [theme]);
 
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="sr-only">{t.actions.theme}</span>
-      <select
-        value={theme}
-        onChange={(e) => {
-          const next = e.target.value as Theme;
-          setTheme(next);
-          applyTheme(next);
-        }}
-        className="rounded-input border border-sand bg-surface px-2 py-2 text-sm"
-      >
-        {THEMES.map((value) => (
-          <option key={value} value={value}>
-            {t.theme[value]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div role="group" aria-label={t.actions.theme} className="flex h-10 items-center gap-0.5 rounded-full border border-sand p-1">
+      {THEMES.map((value) => {
+        const Icon = ICONS[value];
+        const active = theme === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={active}
+            aria-label={t.theme[value]}
+            title={t.theme[value]}
+            onClick={() => {
+              setTheme(value);
+              applyTheme(value);
+            }}
+            className={`grid size-8 place-items-center rounded-full transition ${
+              active ? "bg-brown text-surface" : "text-muted hover:bg-panel hover:text-current"
+            }`}
+          >
+            <Icon className="size-4" aria-hidden />
+          </button>
+        );
+      })}
+    </div>
   );
 }
