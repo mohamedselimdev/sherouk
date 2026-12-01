@@ -7,7 +7,8 @@ const KEY = /^products\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
 export async function loader({ params, context }: Route.LoaderArgs) {
-  const key = params["*"] ?? "";  if (!KEY.test(key)) throw data(null, { status: 404 });
+  const key = params["*"] ?? "";
+  if (!KEY.test(key)) throw data(null, { status: 404 });
   const object = await getScope(context).env.MEDIA.get(key);
   if (!object) throw data(null, { status: 404 });
   return new Response(object.body, {
