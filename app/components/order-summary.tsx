@@ -30,7 +30,7 @@ export function OrderSummary({
   const estimating = !q;
   return (
     <aside
-      className="h-fit rounded-card bg-panel p-5"
+      className="h-fit rounded-card bg-panel p-5 lg:sticky lg:top-6"
       aria-labelledby="summary-h"
       aria-busy={quote.status === "loading"}
     >

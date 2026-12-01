@@ -121,7 +121,7 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
               );
             })}
           </ul>
-          <div className="grid h-fit grid-cols-[minmax(0,1fr)] gap-4">
+          <div className="grid h-fit grid-cols-[minmax(0,1fr)] gap-4 lg:sticky lg:top-6">
             <label className="block text-sm font-medium">
               {p.cart.governorateLabel}
               <select
