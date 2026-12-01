@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useRouteLoaderData } from "react-router";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { THEME_COOKIE, THEMES, type Theme } from "~/lib/theme";
 import { useT } from "~/i18n/context";
 import type { loader as rootLoader } from "~/root";
 
-const ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
+const ICONS = { light: Sun, dark: Moon } as const;
 
 function applyTheme(theme: Theme) {
   const resolved =
@@ -19,6 +19,7 @@ export function ThemeToggle() {
   const root = useRouteLoaderData<typeof rootLoader>("root");
   const [theme, setTheme] = useState<Theme>(root?.theme ?? "system");
 
+  // Visitors who never picked follow the device; show which of the two that resolves to.
   useEffect(() => {
     if (theme !== "system") return;
     const mq = matchMedia("(prefers-color-scheme: dark)");
@@ -26,12 +27,16 @@ export function ThemeToggle() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [theme]);
+  const [resolved, setResolved] = useState<"light" | "dark" | null>(null);
+  useEffect(() => {
+    setResolved(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  }, [theme]);
 
   return (
     <div role="group" aria-label={t.actions.theme} className="flex h-10 items-center gap-0.5 rounded-full border border-sand p-1">
-      {THEMES.map((value) => {
+      {THEMES.filter((v): v is "light" | "dark" => v !== "system").map((value) => {
         const Icon = ICONS[value];
-        const active = theme === value;
+        const active = (theme === "system" ? resolved : theme) === value;
         return (
           <button
             key={value}
