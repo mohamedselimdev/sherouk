@@ -93,9 +93,8 @@ export function Footer() {
             className="ms-auto flex min-h-11 items-center gap-2 px-2"
           >
             <span aria-hidden="true">Developed by</span>
-            <span className="rounded bg-white px-1.5 py-1">
-              <img src="/assets/brand/MS-logo-96.png" alt="" width={20} height={20} className="h-5 w-auto" />
-            </span>
+            {/* The transparent logo is used as a mask filled with the text colour, so it stays readable on any background. */}
+            <span aria-hidden="true" className="ms-logo size-7" />
           </a>
         </div>
       </div>

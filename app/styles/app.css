@@ -83,6 +83,18 @@ body {
   outline-offset: 2px;
 }
 
+.ms-logo {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: url("/assets/brand/MS-logo-96.png") center / contain no-repeat;
+  mask: url("/assets/brand/MS-logo-96.png") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .ms-logo {
+    background-color: CanvasText;
+  }
+}
+
 /* Keep the footer (and the developer credit) clear of the product page's fixed mobile buy bar. */
 @media (max-width: 767px) {
   body:has(.mobile-buy-bar) footer {
