@@ -12,7 +12,7 @@ test("root redirects to Arabic and unknown locale is 404", async ({ page }) => {
   expect((await page.goto("/fr"))?.status()).toBe(404);
 });
 
-test("developer credit is present, links out safely, sits at the right edge in both locales", async ({
+test("developer credit is present, opens in the same tab, sits at the right edge in both locales", async ({
   page,
 }) => {
   for (const lang of ["ar", "en"]) {
@@ -20,7 +20,9 @@ test("developer credit is present, links out safely, sits at the right edge in b
     await page.goto(`/${lang}`);
     const link = page.getByRole("link", { name: "Developed by Mohamed Selim" });
     await expect(link).toHaveAttribute("href", "https://mohamedselim.dev/ar");
-    await expect(link).toHaveAttribute("rel", /noopener/);
+    // Same tab: in-app browsers (Instagram, WhatsApp) often drop new-tab links.
+    await expect(link).not.toHaveAttribute("target", "_blank");
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const box = (await link.boundingBox())!;
     expect(box.x + box.width).toBeGreaterThan(1440 - 80);
     await expect(page.locator("footer")).toHaveCount(1);

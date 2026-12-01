@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouteLoaderData } from "react-router";
 import { Moon, Sun } from "lucide-react";
 import { THEME_COOKIE, THEMES, type Theme } from "~/lib/theme";
@@ -27,10 +27,16 @@ export function ThemeToggle() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [theme]);
-  const [resolved, setResolved] = useState<"light" | "dark" | null>(null);
-  useEffect(() => {
-    setResolved(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-  }, [theme]);
+  const prefersDark = useSyncExternalStore(
+    (cb) => {
+      const mq = matchMedia("(prefers-color-scheme: dark)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => matchMedia("(prefers-color-scheme: dark)").matches,
+    () => null,
+  );
+  const resolved = prefersDark === null ? null : prefersDark ? "dark" : "light";
 
   return (
     <div role="group" aria-label={t.actions.theme} className="flex h-10 items-center gap-0.5 rounded-full border border-sand p-1">
