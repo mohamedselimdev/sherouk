@@ -4,7 +4,7 @@ import type { Route } from "./+types/branches";
 import { BRANCHES } from "~/demo/data";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
-import { btnOutline, btnPrimary, container, DemoBadge, PageHero } from "~/components/ui";
+import { btnOutline, btnPrimary, container, PageHero } from "~/components/ui";
 
 export function meta({ params }: Route.MetaArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
@@ -34,11 +34,10 @@ export default function Branches() {
         eyebrow="BRANCH LOCATOR"
         title={p.branches.title}
         body={p.branches.heroBody}
-        image="/assets/backgrounds/cairo-skyline-sunset.webp"
+        image="/assets/branches/shrouk-storefront-concept.webp"
       />
       <div className={`${container} py-8`}>
-        <DemoBadge>{p.branches.demoBranches}</DemoBadge>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-2xl font-bold" aria-live="polite">
             {p.branches.count(list.length)}
           </h2>

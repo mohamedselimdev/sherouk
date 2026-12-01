@@ -8,7 +8,7 @@ import { btnPrimary, container, EndArrow, PageHero, SectionHeading } from "~/com
 import { listPublishedPosts } from "../../server/content/posts";
 import { getScope } from "../../server/http/session";
 
-const FALLBACK_IMAGE = "/assets/hero/hero-desktop-text-free.webp";
+const FALLBACK_IMAGE = "/assets/categories/women-fashion.webp";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const scope = getScope(context);

@@ -3,7 +3,7 @@ import { Eye, Gem, Target, Headset, ShieldCheck, Glasses, ThumbsUp } from "lucid
 import type { Route } from "./+types/about";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
-import { btnOutline, btnPrimary, container, DemoBadge, PageHero } from "~/components/ui";
+import { btnOutline, btnPrimary, container, PageHero } from "~/components/ui";
 
 export function meta({ params }: Route.MetaArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
@@ -24,17 +24,16 @@ export default function About() {
         eyebrow={p.about.eyebrow}
         title={p.about.heroTitle}
         body={p.about.heroBody}
-        image="/assets/hero/hero-desktop-text-free.webp"
+        image="/assets/hero/hero-desktop-sunrise.webp"
       >
         <Link to={`/${lang}/shop`} className={btnPrimary}>
           {p.about.ctaShop}
         </Link>
       </PageHero>
       <div className={`${container} space-y-12 py-10`}>
-        <DemoBadge />
         <section className="grid items-center gap-6 md:grid-cols-[1fr_1.2fr]">
           <img
-            src="/assets/products/photographic-previews/tortoise-square-reference-crop.webp"
+            src="/assets/lifestyle/woman-tortoiseshell-sunglasses.webp"
             alt=""
             loading="lazy"
             className="aspect-[4/3] w-full rounded-card object-cover"
@@ -56,9 +55,6 @@ export default function About() {
             );
           })}
         </ul>
-        <p className="rounded-card border border-dashed border-sand p-4 text-center text-sm text-muted">
-          {p.about.statsNote}
-        </p>
         <section>
           <h2 className="mb-5 text-center text-2xl font-bold">{p.about.whyTitle}</h2>
           <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -75,7 +71,7 @@ export default function About() {
         </section>
         <section className="relative isolate overflow-hidden rounded-card bg-[#fff8f0] p-8 text-[#191715]">
           <img
-            src="/assets/lifestyle/portrait-man-editorial.webp"
+            src="/assets/lifestyle/man-tortoiseshell-sunglasses.webp"
             alt=""
             loading="lazy"
             className="absolute inset-0 -z-10 size-full object-cover object-right"

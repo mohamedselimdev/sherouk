@@ -16,7 +16,6 @@ import {
   btnOutline,
   btnPrimary,
   container,
-  DemoBadge,
   discountPct,
   Price,
   ProductCard,
@@ -88,13 +87,13 @@ export default function Product({ loaderData }: Route.ComponentProps) {
   const [open, setOpen] = useState<string | null>(null);
   const chosen = product.colors.find((c) => c.colorKey === color) ?? product.colors[0]!;
   const pct = discountPct(product);
-  // Real photos when there are several; with a single image (demo art) show crops of it until photography exists.
+  // All photos when there are several; with a single photo show detail crops of it.
   const FALLBACK = "/assets/brand/app-icon-512.png";
   const shots =
     product.images.length > 1
-      ? product.images.map((src) => ({ src, pos: "center", scale: 1.05 }))
+      ? product.images.map((src) => ({ src, pos: "center", scale: 1 }))
       : [
-          { src: product.image ?? FALLBACK, pos: "center", scale: 1.05 },
+          { src: product.image ?? FALLBACK, pos: "center", scale: 1 },
           ...(product.image
             ? [
                 { src: product.image, pos: "30% 50%", scale: 1.8 },
@@ -158,9 +157,6 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                 style={{ objectPosition: shots[shot]!.pos, transform: `scale(${shots[shot]!.scale})` }}
               />
             </div>
-            <p className="absolute bottom-2 start-3 rounded bg-surface/80 px-2 py-0.5 text-xs text-muted">
-              {p.product.imageNote}
-            </p>
             <span dir="ltr" className="absolute end-3 top-3 rounded bg-surface/90 px-2 py-1 text-xs">
               {shot + 1} / {shots.length}
             </span>
@@ -242,9 +238,6 @@ export default function Product({ loaderData }: Route.ComponentProps) {
             </div>
           </div>
           <TrustStrip className="mt-6 !grid-cols-2" />
-          <div className="mt-3">
-            <DemoBadge />
-          </div>
         </section>
       </div>
 

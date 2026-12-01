@@ -9,7 +9,7 @@ import { pageMeta, siteOrigin } from "~/lib/seo";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { dictionaries } from "~/i18n/dictionary";
 import { useT } from "~/i18n/context";
-import { btnOutline, btnPrimary, Breadcrumbs, container, DemoBadge, ProductCard } from "~/components/ui";
+import { btnOutline, btnPrimary, Breadcrumbs, container, ProductCard } from "~/components/ui";
 
 const SORTS = ["featured", "price-asc", "price-desc"] as const;
 type Sort = (typeof SORTS)[number];
@@ -244,9 +244,6 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
             ]}
           />
           <h1 className="mt-2 text-3xl font-bold">{title}</h1>
-          <div className="mt-2">
-            <DemoBadge />
-          </div>
         </div>
       </section>
 

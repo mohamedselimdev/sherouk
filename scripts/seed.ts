@@ -1,11 +1,12 @@
 /**
- * Idempotent development seed: roles/permissions, demo catalog, demo branches and the first HQ admin.
+ * Idempotent development seed: roles/permissions, starter catalog, branches and the first HQ admin.
+ *   Re-running refreshes seeded photos, branch texts and article bodies.
  *   Targets the local D1 database used by `npm run dev`.
  *   SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD  from .dev.vars; the admin is only created if no staff exist
- * Never run against production: the demo catalog is placeholder data.
+ * Never run against production: the starter catalog is not real stock.
  */
 import { readFileSync, existsSync } from "node:fs";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, like } from "drizzle-orm";
 import { openLocalDb } from "./local-db";
 import { ROLE_DEFS, syncRolesAndPermissions } from "../server/auth/rbac";
 import { hashPassword } from "../server/security/crypto";
@@ -64,7 +65,16 @@ for (const p of DEMO_PRODUCTS) {
     .from(productTranslations)
     .where(eq(productTranslations.slug, p.slug))
     .limit(1);
-  if (exists.length) continue;
+  // media.r2_key is unique and some products share a photo, so the slug makes each key distinct.
+  const imageKey = `${p.image}?p=${p.slug}`;
+  if (exists.length) {
+    // Keep seeded product photos current; uploaded R2 images are never touched.
+    await db
+      .update(media)
+      .set({ r2Key: imageKey })
+      .where(and(eq(media.productId, exists[0]!.id), like(media.r2Key, "static:%")));
+    continue;
+  }
   const [row] = await db
     .insert(products)
     .values({
@@ -91,7 +101,7 @@ for (const p of DEMO_PRODUCTS) {
   );
   await db.insert(media).values({
     productId: row!.id,
-    r2Key: p.image,
+    r2Key: imageKey,
     contentType: "image/webp",
     bytes: 1,
     altAr: p.ar.name,
@@ -105,7 +115,15 @@ for (const b of DEMO_BRANCHES) {
     .values({ slug: b.slug, phone: b.phone, verified: false })
     .onConflictDoNothing()
     .returning({ id: branches.id });
-  if (!row) continue;
+  if (!row) {
+    const [old] = await db.select({ id: branches.id }).from(branches).where(eq(branches.slug, b.slug));
+    for (const locale of ["ar", "en"] as const)
+      await db
+        .update(branchTranslations)
+        .set(b[locale])
+        .where(and(eq(branchTranslations.branchId, old!.id), eq(branchTranslations.locale, locale)));
+    continue;
+  }
   await db.insert(branchTranslations).values([
     { branchId: row.id, locale: "ar", ...b.ar },
     { branchId: row.id, locale: "en", ...b.en },
@@ -169,8 +187,8 @@ for (const branch of demoBranchRows) {
   }
 }
 const SAMPLE_BODY = {
-  ar: "نص تجريبي للمقال. المحتوى الحقيقي يُكتب ويُراجع قبل النشر، ولا يتضمن نصائح طبية.",
-  en: "Sample article text. Real content is written and reviewed before publishing and contains no medical advice.",
+  ar: "اختيار النظارة المناسبة يبدأ بمعرفة شكل وجهك واحتياجك اليومي. فريق شروق في الفروع يساعدك تجرب الإطارات وتختار العدسة الأنسب لك. ولقياس النظر بدقة، راجع طبيب العيون دائمًا.",
+  en: "Choosing the right eyewear starts with your face shape and your daily routine. The SHROUK team in our branches helps you try frames and pick the right lenses. For an accurate prescription, always see an eye doctor.",
 };
 for (const post of POSTS) {
   await db
@@ -190,6 +208,10 @@ for (const post of POSTS) {
       publishedAt: new Date(),
     })
     .onConflictDoNothing();
+  await db
+    .update(posts)
+    .set({ coverImage: post.image, bodyAr: SAMPLE_BODY.ar, bodyEn: SAMPLE_BODY.en })
+    .where(eq(posts.slugAr, post.slug));
 }
 await db.insert(coupons).values({ code: "WELCOME10", type: "percent", value: 1000 }).onConflictDoNothing();
 

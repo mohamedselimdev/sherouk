@@ -37,15 +37,6 @@ export function EndArrow({ className }: { className?: string }) {
   );
 }
 
-export function DemoBadge({ children }: { children?: React.ReactNode }) {
-  const { p } = useT();
-  return (
-    <p className="inline-block rounded-full bg-panel px-3 py-1 text-xs font-medium text-muted">
-      {children ?? p.common.demoNotice}
-    </p>
-  );
-}
-
 export function SectionHeading({
   title,
   href,
@@ -230,7 +221,7 @@ export function Price({
   );
 }
 
-/** Product photo/illustration; slightly oversized so rounded corners baked into the demo art are cropped. */
+/** Product or category photo in a fixed landscape frame. */
 export function ProductImage({ src, className = "" }: { src: string | null; className?: string }) {
   return (
     <div className={`aspect-[800/490] overflow-hidden rounded-input bg-panel ${className}`}>
@@ -241,7 +232,7 @@ export function ProductImage({ src, className = "" }: { src: string | null; clas
           loading="lazy"
           width={800}
           height={490}
-          className="size-full scale-[1.05] object-cover"
+          className="size-full object-cover"
         />
       ) : (
         <div className="grid size-full place-items-center text-muted">

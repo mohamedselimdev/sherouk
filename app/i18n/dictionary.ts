@@ -20,9 +20,6 @@ const ar = {
   footer: { rights: "جميع الحقوق محفوظة" },
   home: {
     title: "شروق | نظارات لكل يوم مشرق",
-    foundationTitle: "الأساس جاهز",
-    foundationBody: "هذه صفحة تحقق للمرحلة الأولى. تصميم الصفحات الفعلية يبدأ في المرحلة الثانية.",
-    demoLabel: "نموذج تجريبي",
   },
   notFound: { title: "الصفحة غير موجودة", body: "الرابط الذي طلبته غير متاح.", back: "العودة للرئيسية" },
 };
@@ -49,9 +46,6 @@ const en: Dictionary = {
   footer: { rights: "All rights reserved" },
   home: {
     title: "SHROUK | Eyewear for a brighter day",
-    foundationTitle: "Foundation ready",
-    foundationBody: "This is a Phase 1 verification page. The real page designs start in Phase 2.",
-    demoLabel: "Demo content",
   },
   notFound: {
     title: "Page not found",

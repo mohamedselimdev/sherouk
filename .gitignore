@@ -21,4 +21,3 @@ worker-configuration.d.ts
 /playwright-report/
 
 # Local dev database and secrets
-/.dev-db/

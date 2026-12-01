@@ -26,7 +26,7 @@ flowchart LR
   C[Customer browser] -->|HTTPS| CF[Cloudflare edge: DNS, TLS, WAF, rate limit]
   S[Staff browser] -->|HTTPS + MFA| CF
   CF --> W[Shrouk Worker: SSR + server modules]
-  W -->|Hyperdrive| PG[(Managed PostgreSQL)]
+  W --> D1[(Cloudflare D1)]
   W --> R2[(R2: media)]
   W --> Q[[Queues]]
   W -->|intention API| PM[Paymob]
@@ -48,11 +48,10 @@ flowchart TB
   end
   Q[[Queue consumer worker]] --> SVC
   CRON[Cron trigger] --> SVC
-  REPO --> HD1[Hyperdrive no-cache binding]
-  REPO -.catalog reads only.-> HD2[Hyperdrive cached binding]
+  REPO --> D1[D1 binding DB]
 ```
 
-Two Hyperdrive bindings: `DB` (caching disabled; sessions, permissions, cart, checkout, inventory, payments, admin) and `DB_CACHED` (explicit stale-tolerant catalog/CMS reads only). Repository functions declare which binding they use; stock and price validation at checkout always use `DB`.
+One D1 binding, `DB`, serves every read and write. Stock and price validation at checkout always read the database directly (decision 034).
 
 ## Request lifecycle
 
@@ -87,10 +86,10 @@ flowchart LR
 flowchart LR
   DEV[Local: vite + workerd + local PG] --> CI[GitHub Actions: typecheck, test, build]
   CI --> STG[Staging Worker + staging PG + staging R2 + Paymob sandbox]
-  STG -->|manual approval| PRD[Production Worker + prod PG + R2 + Paymob live]
+  STG -->|manual approval| PRD[Production Worker + prod D1 + R2 + Paymob live]
 ```
 
-Separate Postgres databases, R2 buckets, Queues, Hyperdrive configs and secrets per environment. Secrets via `wrangler secret`. Migrations run from CI with a dedicated migration credential; runtime credential has no DDL rights. Production deploy and live payment activation are separate, approval-gated steps.
+Separate D1 databases, R2 buckets, Queues and secrets per environment. Secrets via `wrangler secret`. Migrations run from CI with a dedicated migration credential; runtime credential has no DDL rights. Production deploy and live payment activation are separate, approval-gated steps.
 
 ## SEO / URL policy
 

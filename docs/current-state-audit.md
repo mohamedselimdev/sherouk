@@ -5,7 +5,7 @@ Evidence: `artifacts/baseline-screenshots/manifest.json` (120 captures, all HTTP
 
 ## Context
 
-- Staging runs the `main` build (last commit `19e45c1`) on Neon Postgres via Hyperdrive.
+- Staging runs the `redesign` build on Cloudflare D1.
 - Local branch `d1-migration` holds 62 uncommitted files moving the data layer to D1. It is not deployed.
 - No code was changed in Phase 0.
 

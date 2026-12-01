@@ -4,8 +4,8 @@
 
 | Env | Worker | Database | Media | Status |
 |---|---|---|---|---|
-| local | `shrouk-eyewear` | D1 `shrouk-dev` (on `d1-migration`); Postgres on `main` | R2 `shrouk-media-dev` | dev only |
-| staging | `shrouk-eyewear-staging` | **Live: Neon Postgres via Hyperdrive.** Branch config: D1 `shrouk-staging`, id not set yet | R2 `shrouk-media` | deployed from `main` |
+| local | `shrouk-eyewear` | D1 `shrouk-dev` (local simulator) | R2 `shrouk-media-dev` | dev only |
+| staging | `shrouk-eyewear-staging` | D1 `shrouk-staging` | R2 `shrouk-media` | deployed from `redesign` |
 | production | `shrouk-eyewear-production` | D1 `shrouk-production`, id not set | R2 `shrouk-media-production` | never deployed |
 
 - Cron `*/5 * * * *`: expires holds and pending payments.
@@ -29,5 +29,4 @@ npx wrangler deploy
 ## Rules for the redesign
 
 - The redesign does not need schema changes. Phases 2–7 are UI work on top of existing loaders and actions.
-- Do not deploy `d1-migration` until the staging D1 database exists, the data copy is checked and all tests pass.
-- Keep Neon and Hyperdrive until the owner approves removal.
+- All data lives on Cloudflare D1. PostgreSQL, Neon and Hyperdrive are no longer used.

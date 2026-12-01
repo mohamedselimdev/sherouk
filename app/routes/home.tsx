@@ -11,7 +11,6 @@ import { pageMeta, siteOrigin } from "~/lib/seo";
 import {
   btnPrimary,
   container,
-  DemoBadge,
   EndArrow,
   ProductCard,
   ProductImage,
@@ -30,8 +29,11 @@ export function meta({ loaderData: d, params }: Route.MetaArgs) {
   });
 }
 
-const CATEGORY_FALLBACK_IMAGE: Record<string, string> = {
-  lenses: "/assets/lifestyle/contact-lens-scene.webp",
+const CATEGORY_IMAGE: Record<string, string> = {
+  sunglasses: "/assets/categories/sunglasses.webp",
+  prescription: "/assets/categories/optical.webp",
+  lenses: "/assets/categories/contact-lenses.webp",
+  kids: "/assets/categories/kids.webp",
 };
 
 export async function loader({ context, params }: Route.LoaderArgs) {
@@ -48,7 +50,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     bestSellers,
     categories: categories.map((c) => ({
       ...c,
-      image: products.find((x) => x.category === c.key)?.image ?? CATEGORY_FALLBACK_IMAGE[c.key] ?? null,
+      image: CATEGORY_IMAGE[c.key] ?? products.find((x) => x.category === c.key)?.image ?? null,
     })),
   };
 }
@@ -60,19 +62,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <>
       <section className="relative isolate overflow-hidden bg-[#fff8f0] text-[#191715]">
         <picture>
-          <source media="(min-width: 640px)" srcSet="/assets/hero/hero-desktop-text-free.webp" />
+          <source media="(min-width: 640px)" srcSet="/assets/hero/hero-desktop-sunrise.webp" />
           <img
-            src="/assets/hero/hero-mobile-text-free.webp"
+            src="/assets/hero/hero-mobile-editorial.webp"
             alt=""
             fetchPriority="high"
-            width={840}
-            height={1160}
-            className="absolute inset-0 -z-10 size-full object-cover object-[75%_20%] sm:object-right"
+            width={1122}
+            height={1402}
+            className="block aspect-[5/6] w-full object-cover object-[50%_20%] sm:absolute sm:inset-0 sm:-z-10 sm:aspect-auto sm:size-full sm:object-right"
           />
         </picture>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0]/95 via-[#fff8f0]/60 to-transparent sm:from-[#fff8f0] sm:via-[#fff8f0]/70" />
+        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#fff8f0]/90 via-[#fff8f0]/40 to-transparent sm:block" />
         <div
-          className={`${container} flex min-h-[26rem] items-center py-12 sm:min-h-[30rem] lg:min-h-[34rem]`}
+          className={`${container} flex items-center py-8 sm:min-h-[30rem] sm:py-12 lg:min-h-[36rem]`}
         >
           <motion.div
             className="mr-auto max-w-md"
@@ -92,8 +94,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       <div className={`${container} space-y-12 py-8 sm:py-10`}>
-        <DemoBadge />
-
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {loaderData.categories.map((c) => (
             <li key={c.key}>
@@ -130,10 +130,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="grid gap-4 md:grid-cols-2">
           <section className="relative isolate overflow-hidden rounded-card bg-[#fff8f0] p-6 text-[#191715] sm:p-8">
             <img
-              src="/assets/lifestyle/portrait-man-editorial.webp"
+              src="/assets/lifestyle/man-tortoiseshell-sunglasses.webp"
               alt=""
               loading="lazy"
-              className="absolute inset-0 -z-10 size-full object-cover object-right"
+              className="absolute inset-0 -z-10 size-full object-cover object-[70%_25%]"
             />
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0] via-[#fff8f0]/80 to-transparent" />
             <div className="mr-auto max-w-xs">
@@ -150,7 +150,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </section>
           <section className="relative isolate overflow-hidden rounded-card bg-[#3a2418] p-6 text-white sm:p-8">
             <img
-              src="/assets/backgrounds/cairo-skyline-sunset.webp"
+              src="/assets/branches/shrouk-storefront-concept.webp"
               alt=""
               loading="lazy"
               className="absolute inset-0 -z-10 size-full object-cover"
