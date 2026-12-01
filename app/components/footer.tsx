@@ -106,7 +106,7 @@ export function Footer() {
                   href={SOCIAL[key]}
                   aria-label={label}
                   title={label}
-                  className="grid size-11 place-items-center rounded-full border border-white/20 transition hover:bg-white/10"
+                  className="grid size-11 place-items-center rounded-full border border-[#ff6a00] text-[#ff7a1a] shadow-[0_0_10px_#ff6a00aa] transition hover:bg-[#ff6a00]/15 hover:shadow-[0_0_16px_#ff6a00]"
                 >
                   <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
                     <path d={path} />
