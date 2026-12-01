@@ -65,6 +65,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
     <main className="mx-auto max-w-xl px-4 py-24 text-center">
+      <title>{notFound ? "404 | SHROUK" : "Error | SHROUK"}</title>
       <h1 className="text-3xl font-bold">{notFound ? "404" : "Error"}</h1>
       <p className="mt-3 text-muted">
         {notFound ? "Page not found | الصفحة غير موجودة" : "Something went wrong | حدث خطأ"}

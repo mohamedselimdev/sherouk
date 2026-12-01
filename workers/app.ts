@@ -24,6 +24,11 @@ function withSecurityHeaders(response: Response, request: Request, secure: boole
   if (/^\/(ar|en)\/(admin|account)(\/|$)/.test(path)) {
     h.set("Cache-Control", "no-store");
     h.set("X-Robots-Tag", "noindex, nofollow");
+  } else if (/^\/(ar|en)\/(cart|checkout|order)(\/|$)/.test(path)) {
+    h.set("Cache-Control", "private, no-store");
+  } else if (!h.has("Cache-Control") && h.get("Content-Type")?.startsWith("text/html")) {
+    // HTML carries a per-request CSP nonce and the visitor's cart/session header, so no shared caching.
+    h.set("Cache-Control", "private, no-cache");
   }
   return res;
 }

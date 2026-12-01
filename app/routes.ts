@@ -15,6 +15,7 @@ export default [
     route("admin/logout", "routes/admin-logout.tsx"),
     route("admin/finance.csv", "routes/admin-finance-csv.tsx"),
     route("api/quote", "routes/api-quote.tsx"),
+    route("products/:slug", "routes/product-alias.tsx"),
     layout("layouts/admin.tsx", [
       route("admin", "routes/admin-overview.tsx"),
       route("admin/products", "routes/admin-products.tsx"),
