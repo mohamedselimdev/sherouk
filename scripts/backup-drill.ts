@@ -6,7 +6,7 @@
  * Exports every table to NDJSON, restores the export into a scratch in-memory D1 built from the checked-in
  * migrations, then compares row counts and a content checksum per table. The scratch database is discarded at the end.
  * The export contains personal data and password hashes: it is written under artifacts/ (gitignored) and deleted
- * unless KEEP_DUMP=1. For staging and production use D1 Time Travel (`wrangler d1 time-travel`) or
+ * unless KEEP_DUMP=1. For production use D1 Time Travel (`wrangler d1 time-travel`) or
  * `wrangler d1 export`, and run this drill against a restored copy, never against the live database.
  */
 import { createHash } from "node:crypto";

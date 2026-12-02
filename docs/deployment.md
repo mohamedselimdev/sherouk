@@ -1,17 +1,15 @@
 # Deployment and environments
 
-Status after Phase 3: runs locally in `workerd` against a local D1 database and a local R2 simulation. **Nothing is deployed.** Cloud resources below do not exist yet and need an account owner's approval and real credentials.
+There is one deployed environment, production (https://shrouk-eyewear-production.mohamedselim.workers.dev). The separate staging environment was dropped before client delivery. Until then production holds demo catalog and branch data, which must be replaced with real data before launch.
 
 ## Resources per environment
 
-| Resource | Dev (local) | Staging | Production |
-|---|---|---|---|
-| Worker | `npm run dev` | `shrouk-eyewear-staging` | `shrouk-eyewear-production` |
-| D1 `DB` | local D1 under `.wrangler/state` (tests use an in-memory copy) | `shrouk-staging` | `shrouk-production`, Time Travel for point-in-time restore |
-| R2 `MEDIA` | local simulation | `shrouk-media-staging` | `shrouk-media-production` |
-| Secrets | `.dev.vars` (gitignored) | `wrangler secret put --env staging` | `wrangler secret put --env production` |
-
-IDs in `wrangler.jsonc` under `env.staging` and `env.production` are placeholders (`REPLACE_WITH_…`) and make a deploy fail on purpose until real resources are created.
+| Resource | Dev (local) | Production |
+|---|---|---|
+| Worker | `npm run dev` | `shrouk-eyewear-production` |
+| D1 `DB` | local D1 under `.wrangler/state` (tests use an in-memory copy) | `shrouk-production`, Time Travel for point-in-time restore |
+| R2 `MEDIA` | local simulation | `shrouk-media-production` |
+| Secrets | `.dev.vars` (gitignored) | `wrangler secret put --env production` |
 
 ## Data access policy
 
@@ -27,18 +25,16 @@ IDs in `wrangler.jsonc` under `env.staging` and `env.production` are placeholder
 
 Later phases add Paymob keys and HMAC secret, Turnstile secret, email provider key.
 
-## First-time bring-up (checklist for the account owner)
+## Release
 
-1. `npx wrangler d1 create shrouk-<env>`; put the id in `wrangler.jsonc` under that env.
-2. `npx wrangler d1 migrations apply DB --env <env> --remote`.
-3. `wrangler r2 bucket create shrouk-media-<env>`; keep the bucket private (the Worker serves only `products/` keys through `/media/*`).
-4. Set secrets with `wrangler secret put --env <env>`.
-5. Create the first HQ admin with a one-off command and explicit approval; the dev seed only targets the local database.
-6. `CLOUDFLARE_ENV=<env> npm run build && npx wrangler deploy`, then smoke tests.
+1. Run the checks locally (typecheck, lint, tests).
+2. When the schema changed: `npx wrangler d1 migrations apply DB --env production --remote`.
+3. `CLOUDFLARE_ENV=production npm run build`, then `CLOUDFLARE_ENV=production npx wrangler deploy`.
+4. Smoke test the live site.
 
-## First admin on a deployed database
+## First admin on the deployed database
 
-Run `npm run admin:create -- production` (or `staging`) in an interactive terminal, signed in to Wrangler with
+Run `npm run admin:create -- production` in an interactive terminal, signed in to Wrangler with
 `CLOUDFLARE_ACCOUNT_ID` set. It asks for the email and a hidden password, syncs the roles and never overwrites an
 existing account.
 
@@ -64,13 +60,13 @@ No CSP yet (needs nonces; Phase 8). Rate limiting is D1-backed per IP/account on
 
 ## Cron
 
-`wrangler.jsonc` schedules `*/5 * * * *` which runs `expireStaleOrders`. Add the same `triggers.crons` entry under `env.staging` and `env.production` when those environments are created, because only the top-level block is local.
+`wrangler.jsonc` schedules `*/5 * * * *` which runs `expireStaleOrders`, both at the top level (local) and under `env.production`.
 
-`ENABLE_COD` is a plain variable (`false` by default). Do not set it to `true` in staging or production until the business has approved cash on delivery.
+`ENABLE_COD` is a plain variable (`false` by default). Do not set it to `true` in production until the business has approved cash on delivery.
 
 ## Payment secrets (Phase 5)
 
-`wrangler secret put` for each environment: `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_ID`, optionally `PAYMOB_API_KEY`. Use Paymob **test** keys on staging and live keys only on production after the authorised live smoke test. Never set `PAYMOB_BASE_URL` outside local development (the app refuses to start with it).
+`wrangler secret put --env production`: `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_ID`, optionally `PAYMOB_API_KEY`. Use Paymob **test** keys until the authorised live smoke test, then live keys. Never set `PAYMOB_BASE_URL` outside local development (the app refuses to start with it).
 
 Paymob must be given `https://<site>/webhooks/paymob` as the processed-callback URL; the intention also sends it per payment. After a release that changes roles run `npm run db:sync-roles`.
 

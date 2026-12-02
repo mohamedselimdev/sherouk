@@ -2,8 +2,8 @@
  * Cloudflare Worker configuration. Secrets are NOT here: use `.dev.vars` locally and `wrangler secret put` when deployed
  * (SESSION_SECRET, later PAYMOB_*, TURNSTILE_SECRET_KEY).
  *
- * Environments: the top level is local development. `env.staging` and `env.production` carry their own resource IDs.
- * The D1/R2 IDs below are placeholders until real resources exist (see docs/deployment.md).
+ * Environments: the top level is local development and `env.production` is the only deployed one (see
+ * docs/deployment.md). The all-zero D1 id below belongs to the local simulator.
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
@@ -25,13 +25,6 @@
 	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-dev" }],
 
 	"env": {
-		"staging": {
-			"name": "shrouk-eyewear-staging",
-			"vars": { "APP_ENV": "staging", "SITE_URL": "https://shrouk-eyewear-staging.mohamedselim.workers.dev", "ENABLE_COD": "false" },
-			"triggers": { "crons": ["*/5 * * * *"] },
-			"d1_databases": [{ "binding": "DB", "database_name": "shrouk-staging", "database_id": "5e8a622b-57d6-4708-a550-75505be835cb", "migrations_dir": "db/migrations", "remote": true }],
-			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media" }]
-		},
 		"production": {
 			"name": "shrouk-eyewear-production",
 			"vars": { "APP_ENV": "production", "SITE_URL": "https://shrouk-eyewear-production.mohamedselim.workers.dev", "ENABLE_COD": "false" },

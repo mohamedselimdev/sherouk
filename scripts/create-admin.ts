@@ -1,7 +1,7 @@
 /**
  * Creates an HQ admin. The email and password are typed here; the password is never echoed, passed as an
  * argument or written to disk.
- *   npm run admin:create -- local | staging | production
+ *   npm run admin:create -- local | production
  */
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
@@ -11,8 +11,8 @@ import { createHqAdmin, emailInput } from "../server/auth/bootstrap";
 import { createDb } from "../server/db";
 
 const target = process.argv[2];
-if (target !== "local" && target !== "staging" && target !== "production") {
-  console.error("usage: npm run admin:create -- local | staging | production");
+if (target !== "local" && target !== "production") {
+  console.error("usage: npm run admin:create -- local | production");
   process.exit(1);
 }
 if (!process.stdin.isTTY) {

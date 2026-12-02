@@ -5,11 +5,10 @@
 | Env | Worker | Database | Media | Status |
 |---|---|---|---|---|
 | local | `shrouk-eyewear` | D1 `shrouk-dev` (local simulator) | R2 `shrouk-media-dev` | dev only |
-| staging | `shrouk-eyewear-staging` | D1 `shrouk-staging` | R2 `shrouk-media` | deployed from `redesign` |
-| production | `shrouk-eyewear-production` | D1 `shrouk-production`, id not set | R2 `shrouk-media-production` | never deployed |
+| production | `shrouk-eyewear-production` | D1 `shrouk-production` | R2 `shrouk-media-production` | deployed from `redesign`, demo data until client delivery |
 
 - Cron `*/5 * * * *`: expires holds and pending payments.
-- Staging vars: `APP_ENV=staging`, `SITE_URL`, `ENABLE_COD=false`. Secrets are set with `wrangler secret`, never in the repo. Only `.env.example` and `.dev.vars.example` are tracked.
+- Production vars: `APP_ENV=production`, `SITE_URL`, `ENABLE_COD=false`. Secrets are set with `wrangler secret`, never in the repo. Only `.env.example` and `.dev.vars.example` are tracked.
 
 ## Data model (`db/schema`)
 
@@ -22,8 +21,8 @@ Catalog (categories, products, variants, translations, images), branches + hours
 ## Deploy commands
 
 ```sh
-CLOUDFLARE_ENV=staging npm run build
-npx wrangler deploy
+CLOUDFLARE_ENV=production npm run build
+CLOUDFLARE_ENV=production npx wrangler deploy
 ```
 
 ## Rules for the redesign

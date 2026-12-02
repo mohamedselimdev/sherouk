@@ -1,7 +1,7 @@
 /**
  * Makes the permissions and system roles in code the source of truth in the database. Idempotent and safe in any
  * environment: it never touches users, assignments or data. Run it after deploying a release that changes roles.
- *   npm run db:sync-roles   (local D1; staging uses the same sync on deploy)
+ *   npm run db:sync-roles   (local D1)
  */
 import { openLocalDb } from "./local-db";
 import { PERMISSIONS, ROLE_DEFS, syncRolesAndPermissions } from "../server/auth/rbac";

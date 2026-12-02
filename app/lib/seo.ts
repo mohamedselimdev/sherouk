@@ -12,7 +12,7 @@ export type PageSeo = {
   title: string;
   description?: string;
   image?: string | null;
-  /** Only the production environment is indexable; staging and local always send noindex. */
+  /** Only the production environment is indexable; local always sends noindex. */
   index: boolean;
   jsonLd?: Record<string, unknown>[];
 };

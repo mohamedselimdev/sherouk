@@ -1,5 +1,5 @@
 /**
- * Starter catalog for development and staging. Replace names, prices and stock with real store data before launch.
+ * Starter catalog for development. Replace names, prices and stock with real store data before launch.
  * Product images are studio photos served from /public/assets (`static:` media keys).
  */
 export const DEMO_CATEGORIES = [
