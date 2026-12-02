@@ -3,21 +3,26 @@ import type { Route } from "./+types/storefront";
 import { isLocale } from "~/i18n/config";
 import { LocaleProvider, useT } from "~/i18n/context";
 import { CartProvider } from "~/lib/cart";
+import { SiteProvider } from "~/lib/site";
 import { AnnouncementBar } from "~/components/announcement";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
+import { getScope } from "../../server/http/session";
+import { getSiteSettings } from "../../server/settings/site";
 
-export function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, context }: Route.LoaderArgs) {
   if (!isLocale(params.lang)) throw data(null, { status: 404 });
-  return { lang: params.lang };
+  return { lang: params.lang, site: await getSiteSettings(getScope(context).db) };
 }
 
 export default function StorefrontLayout({ loaderData }: Route.ComponentProps) {
   return (
     <LocaleProvider lang={loaderData.lang}>
-      <CartProvider>
-        <Shell />
-      </CartProvider>
+      <SiteProvider value={loaderData.site}>
+        <CartProvider>
+          <Shell />
+        </CartProvider>
+      </SiteProvider>
     </LocaleProvider>
   );
 }

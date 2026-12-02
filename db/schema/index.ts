@@ -7,3 +7,4 @@ export * from "./payments";
 export * from "./content";
 export * from "./support";
 export * from "./guard";
+export * from "./settings";

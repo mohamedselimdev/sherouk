@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "~/i18n/context";
+import { useSite } from "~/lib/site";
 import { btnPrimary } from "~/components/ui";
 
 const AUTOPLAY_MS = 5500;
@@ -11,6 +12,7 @@ const SWIPE_THRESHOLD = 40;
 /** Full-width ad slider: swipe, arrow keys, dash buttons; autoplay pauses on hover, focus and touch. */
 export function PromoSlider() {
   const { p, lang } = useT();
+  const site = useSite();
   const reduce = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -21,14 +23,14 @@ export function PromoSlider() {
   const slides = [
     {
       image: "/assets/banners/campaign-women.webp",
-      title: p.home.banner.styleTitle,
+      title: site.banner(1, lang) ?? p.home.banner.styleTitle,
       cta: p.home.heroCta,
       to: `/${lang}/shop`,
       tone: "text-[#191715]",
     },
     {
       image: "/assets/banners/store-concept.webp",
-      title: p.home.branchesTitle,
+      title: site.banner(2, lang) ?? p.home.branchesTitle,
       cta: p.home.branchesCta,
       to: `/${lang}/branches`,
       tone: "text-white",

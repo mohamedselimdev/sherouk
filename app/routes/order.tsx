@@ -3,7 +3,8 @@ import { data, Form, Link, redirect, useActionData, useLocation, useRevalidator 
 import { z } from "zod";
 import { CircleCheck } from "lucide-react";
 import type { Route } from "./+types/order";
-import { colorName, SOCIAL } from "~/demo/data";
+import { colorName } from "~/demo/data";
+import { useSite } from "~/lib/site";
 import { useT } from "~/i18n/context";
 import { formatEGP } from "~/lib/format";
 import { useCart } from "~/lib/cart";
@@ -164,6 +165,7 @@ function OrderTracker({ order }: { order: TrackedOrder }) {
 
 export default function OrderPage({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
+  const site = useSite();
   const result = useActionData<typeof action>();
   const { clear } = useCart();
   const { order, placed, canPay, payerr } = loaderData;
@@ -254,7 +256,7 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
             {/* The message carries only the order number: no name, phone or address leaves in the URL. */}
             <a
-              href={`${SOCIAL.whatsapp}?text=${encodeURIComponent(p.order.whatsappMessage(order.ref))}`}
+              href={`${site.whatsapp}?text=${encodeURIComponent(p.order.whatsappMessage(order.ref))}`}
               className={btnPrimary}
             >
               {p.order.openWhatsapp}

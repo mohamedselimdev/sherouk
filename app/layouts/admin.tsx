@@ -17,6 +17,7 @@ import {
   Users,
   X,
   type LucideIcon,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { Route } from "./+types/admin";
 import { isLocale, switchLocalePath } from "~/i18n/config";
@@ -95,7 +96,10 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
       ? [{ label: a.modules.coupons, to: `/${lang}/admin/coupons`, icon: Ticket }]
       : []),
     ...(data.caps.contentWrite
-      ? [{ label: a.modules.posts, to: `/${lang}/admin/posts`, icon: Newspaper }]
+      ? [
+          { label: a.modules.posts, to: `/${lang}/admin/posts`, icon: Newspaper },
+          { label: a.modules.siteContent, to: `/${lang}/admin/content`, icon: SlidersHorizontal },
+        ]
       : []),
     ...(data.caps.supportManage
       ? [{ label: a.modules.support, to: `/${lang}/admin/support`, icon: LifeBuoy }]

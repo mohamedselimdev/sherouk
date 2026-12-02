@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { DIRECTION } from "~/i18n/config";
 import { useT } from "~/i18n/context";
-import { BRANCHES, SOCIAL } from "~/demo/data";
+import { BRANCHES } from "~/demo/data";
+import { useSite } from "~/lib/site";
 import { container } from "./ui";
 
 const SOCIAL_LINKS = [
@@ -30,6 +31,7 @@ const SOCIAL_LINKS = [
 
 /** Floating WhatsApp button. It rises above the footer bar while that is on screen, so the credit stays visible. */
 function WhatsAppFloat({ path }: { path: string }) {
+  const { whatsapp } = useSite();
   const button = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     const bar = document.querySelector(".footer-bar");
@@ -45,7 +47,7 @@ function WhatsAppFloat({ path }: { path: string }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <a ref={button} href={SOCIAL.whatsapp} aria-label="WhatsApp" className="wa-float">
+    <a ref={button} href={whatsapp} aria-label="WhatsApp" className="wa-float">
       <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden="true">
         <path d={path} />
       </svg>
@@ -55,6 +57,8 @@ function WhatsAppFloat({ path }: { path: string }) {
 
 export function Footer() {
   const { t, p, lang } = useT();
+  const site = useSite();
+  const phone = site.phone ?? BRANCHES[0]!.phone;
   const link = "hover:underline";
   return (
     <footer className="bg-footer-bg text-footer-fg">
@@ -127,14 +131,14 @@ export function Footer() {
         <div className="col-span-2 lg:col-span-1">
           <h2 className="mb-3 font-semibold">{p.footer.help}</h2>
           <p className="text-sm opacity-80">{p.footer.helpBody}</p>
-          <a href={`tel:${BRANCHES[0]!.phone.replace(/\s/g, "")}`} dir="ltr" className="mt-2 inline-block text-sm hover:underline">
-            {BRANCHES[0]!.phone}
+          <a href={`tel:${phone.replace(/\s/g, "")}`} dir="ltr" className="mt-2 inline-block text-sm hover:underline">
+            {phone}
           </a>
           <ul className="mt-3 flex gap-2">
             {SOCIAL_LINKS.map(({ key, label, path }) => (
               <li key={key}>
                 <a
-                  href={SOCIAL[key]}
+                  href={site[key]}
                   aria-label={label}
                   title={label}
                   className="grid size-11 place-items-center rounded-full border border-[#ff7a1a] text-[#ff7a1a] transition hover:bg-[#ff7a1a]/15"

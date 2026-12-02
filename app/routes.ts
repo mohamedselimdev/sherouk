@@ -31,6 +31,7 @@ export default [
       route("admin/branches", "routes/admin-branches.tsx"),
       route("admin/coupons", "routes/admin-coupons.tsx"),
       route("admin/posts", "routes/admin-posts.tsx"),
+      route("admin/content", "routes/admin-content.tsx"),
       route("admin/support", "routes/admin-support.tsx"),
       route("admin/posts/:id", "routes/admin-post.tsx"),
     ]),

@@ -16,6 +16,7 @@ const NAV = [
   { key: "about", to: "about" },
   { key: "blog", to: "blog" },
   { key: "branches", to: "branches" },
+  { key: "order", to: "order" },
 ] as const;
 
 function Logo() {
