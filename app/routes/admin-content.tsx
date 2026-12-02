@@ -8,20 +8,50 @@ import { btnPrimary } from "~/components/ui";
 import { ForbiddenError } from "../../server/auth/rbac";
 import { requireStaff, requireStaffAction } from "../../server/http/session";
 import { getSiteSettings, saveSiteSettings, type SiteSettings } from "../../server/settings/site";
+import { BANNER_SLOTS, getBanners, setBanner } from "../../server/settings/banners";
+import { prepareImageUpload, UploadRejected } from "../../server/catalog/upload";
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   const { scope } = await requireStaff(request, context, { lang: params.lang, permission: "content:write" });
-  return { settings: await getSiteSettings(scope.db) };
+  const [settings, banners] = await Promise.all([getSiteSettings(scope.db), getBanners(scope.db)]);
+  return { settings, banners };
 }
 
 export async function action({ request, context, params }: Route.ActionArgs) {
-  const { auth, form } = await requireStaffAction(request, context, { lang: params.lang });
+  // The permission is checked here, before anything is written to the bucket.
+  const { auth, form } = await requireStaffAction(request, context, {
+    lang: params.lang,
+    permission: "content:write",
+  });
+  const { db, env } = auth.scope;
+  const intent = form.get("intent");
   try {
-    await saveSiteSettings(auth.scope.db, auth.principal, Object.fromEntries(form));
+    if (intent === "banner-upload") {
+      const upload = await prepareImageUpload(form.get("file"));
+      await env.MEDIA.put(upload.key, upload.body, { httpMetadata: { contentType: upload.contentType } });
+      let old: string | null;
+      try {
+        old = await setBanner(db, auth.principal, form.get("slot"), {
+          key: upload.key,
+          altAr: String(form.get("altAr") ?? ""),
+          altEn: String(form.get("altEn") ?? ""),
+        });
+      } catch (e) {
+        await env.MEDIA.delete(upload.key);
+        throw e;
+      }
+      if (old) await env.MEDIA.delete(old);
+    } else if (intent === "banner-reset") {
+      const old = await setBanner(db, auth.principal, form.get("slot"), null);
+      if (old) await env.MEDIA.delete(old);
+    } else {
+      await saveSiteSettings(db, auth.principal, Object.fromEntries(form));
+    }
     return { ok: true as const };
   } catch (e) {
     if (e instanceof ForbiddenError) return { error: "forbidden" as const };
     if (e instanceof ZodError) return { error: "invalid" as const };
+    if (e instanceof UploadRejected) return { error: "badImage" as const };
     throw e;
   }
 }
@@ -66,6 +96,90 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
           </button>
         </div>
       </Form>
+
+      <section className="grid gap-4 rounded-card border border-sand bg-surface p-4">
+        <div>
+          <h2 className="font-semibold">{m.bannersTitle}</h2>
+          <p className="text-sm text-muted">{m.bannersHint}</p>
+        </div>
+        {BANNER_SLOTS.map((slot, i) => {
+          const banner = loaderData.banners[i];
+          return (
+            <div key={slot} className="grid gap-3 border-t border-sand pt-4 md:grid-cols-[16rem_1fr]">
+              <img
+                src={banner ? `/media/${banner.key}` : `/assets/banners/slide-${slot}-900.webp`}
+                alt=""
+                className="aspect-[2/1] w-full rounded-input object-cover"
+              />
+              <div className="grid content-start gap-2">
+                <Form method="post" encType="multipart/form-data">
+                  <input type="hidden" name="_csrf" value={csrf} />
+                  <input type="hidden" name="slot" value={slot} />
+                  <fieldset className="grid gap-3 sm:grid-cols-2">
+                    <legend className="mb-1 font-semibold">{m.bannerSlot(slot)}</legend>
+                    <label className="grid gap-1 text-sm sm:col-span-2">
+                      {m.bannerImage}
+                      <input
+                        name="file"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        required
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                      {m.bannerAltAr}
+                      <input
+                        name="altAr"
+                        dir="rtl"
+                        maxLength={160}
+                        defaultValue={banner?.altAr}
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                      {m.bannerAltEn}
+                      <input
+                        name="altEn"
+                        dir="ltr"
+                        maxLength={160}
+                        defaultValue={banner?.altEn}
+                        className={inputCls}
+                      />
+                    </label>
+                    <div>
+                      <button
+                        type="submit"
+                        name="intent"
+                        value="banner-upload"
+                        disabled={busy}
+                        className={btnPrimary}
+                      >
+                        {m.bannerUpload}
+                      </button>
+                    </div>
+                  </fieldset>
+                </Form>
+                {banner ? (
+                  <Form method="post">
+                    <input type="hidden" name="_csrf" value={csrf} />
+                    <input type="hidden" name="slot" value={slot} />
+                    <button
+                      type="submit"
+                      name="intent"
+                      value="banner-reset"
+                      disabled={busy}
+                      className="text-sm underline"
+                    >
+                      {m.bannerReset}
+                    </button>
+                  </Form>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
+      </section>
     </div>
   );
 }

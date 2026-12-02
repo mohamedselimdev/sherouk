@@ -9,6 +9,7 @@ import { listStoreCategories, listStoreProducts } from "../../server/catalog/sto
 import { getScope } from "../../server/http/session";
 import { pageMeta, siteOrigin } from "~/lib/seo";
 import { PromoSlider } from "~/components/promo-slider";
+import { getBanners } from "../../server/settings/banners";
 import {
   btnPrimary,
   container,
@@ -39,7 +40,11 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
   const scope = getScope(context);
   const db = scope.db;
-  const [categories, products] = await Promise.all([listStoreCategories(db, lang), listStoreProducts(db)]);
+  const [categories, products, banners] = await Promise.all([
+    listStoreCategories(db, lang),
+    listStoreProducts(db),
+    getBanners(db),
+  ]);
   const bestSellers = [...products]
     .sort((a, b) => Number(b.featured) - Number(a.featured) || Number(!!b.oldPrice) - Number(!!a.oldPrice))
     .slice(0, 4);
@@ -47,6 +52,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     siteUrl: siteOrigin(scope.env.SITE_URL),
     index: scope.env.APP_ENV === "production",
     bestSellers,
+    banners,
     categories: categories.map((c) => ({
       ...c,
       image: CATEGORY_IMAGE[c.key] ?? products.find((x) => x.category === c.key)?.image ?? null,
@@ -107,7 +113,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
   return (
     <>
-      <PromoSlider />
+      <PromoSlider banners={loaderData.banners} />
 
       <h1 className="sr-only">{p.home.heroTitle}</h1>
 

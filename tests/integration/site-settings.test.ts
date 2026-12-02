@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 import { ForbiddenError, loadPrincipal } from "../../server/auth/rbac";
 import { EMPTY_SETTINGS, getSiteSettings, saveSiteSettings } from "../../server/settings/site";
+import { getBanners, setBanner } from "../../server/settings/banners";
 import { closeDb, db, makeStaff, reset } from "./helpers";
 
 beforeEach(reset);
@@ -26,6 +27,24 @@ describe("site settings", () => {
     const s = await getSiteSettings(db);
     expect(s.whatsapp).toBe("201009998887");
     expect(s.announcementEn).toBe("");
+  });
+
+  it("replaces and resets one banner slot, returning the old key", async () => {
+    const ed = await loadPrincipal(db, await makeStaff("ed@shrouk.test", "content_editor"));
+    const banner = (n: string) => ({ key: `products/${n.repeat(36)}.webp`, altAr: "", altEn: "Sale" });
+    expect(await setBanner(db, ed, "2", banner("a"))).toBeNull();
+    expect(await setBanner(db, ed, 2, banner("b"))).toBe(banner("a").key);
+    expect(await getBanners(db)).toEqual([null, banner("b"), null]);
+    expect(await setBanner(db, ed, 2, null)).toBe(banner("b").key);
+    expect(await getBanners(db)).toEqual([null, null, null]);
+    await expect(setBanner(db, ed, 4, banner("a"))).rejects.toBeInstanceOf(ZodError);
+    const outside = { ...banner("a"), key: "private/x.png" };
+    await expect(setBanner(db, ed, 1, outside)).rejects.toBeInstanceOf(ZodError);
+  });
+
+  it("refuses banner changes without content:write", async () => {
+    const support = await loadPrincipal(db, await makeStaff("sup@shrouk.test", "customer_support"));
+    await expect(setBanner(db, support, 1, null)).rejects.toBeInstanceOf(ForbiddenError);
   });
 
   it("rejects non-https, wrong-host and malformed values", async () => {

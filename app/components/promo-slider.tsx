@@ -3,12 +3,13 @@ import { Link } from "react-router";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "~/i18n/context";
+import type { Banner } from "../../server/settings/banners";
 
 const AUTOPLAY_MS = 5500;
 const SWIPE_THRESHOLD = 40;
 
 /** Full-width ad slider: swipe, arrow keys, dash buttons; autoplay pauses on hover, focus and touch. */
-export function PromoSlider() {
+export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
   const { p, lang } = useT();
   const reduce = useReducedMotion();
   const [current, setCurrent] = useState(0);
@@ -17,7 +18,17 @@ export function PromoSlider() {
   const ar = lang === "ar";
 
   // The artwork carries its own headline and button, so each slide is one linked picture.
-  const slides = p.home.banner.slides.map((alt, i) => ({ image: `/assets/banners/slide-${i + 1}`, alt }));
+  const slides = p.home.banner.slides.map((alt, i) => {
+    const own = banners[i];
+    const built = `/assets/banners/slide-${i + 1}`;
+    if (own)
+      return {
+        src: `/media/${own.key}`,
+        srcSet: undefined,
+        alt: (ar ? own.altAr : own.altEn) || p.home.banner.slide(i + 1),
+      };
+    return { src: `${built}.webp`, srcSet: `${built}-900.webp 900w, ${built}.webp 1774w`, alt };
+  });
   const count = slides.length;
   const go = (index: number) => setCurrent((index + count) % count);
   /** Moves one slide in the reading direction when the movement goes towards the physical left. */
@@ -74,7 +85,7 @@ export function PromoSlider() {
       >
         {slides.map((slide, i) => (
           <div
-            key={slide.image}
+            key={slide.src}
             className="w-full shrink-0"
             role="group"
             aria-roledescription="slide"
@@ -88,8 +99,8 @@ export function PromoSlider() {
               className="block aspect-[2/1] w-full focus-visible:-outline-offset-4"
             >
               <img
-                src={`${slide.image}.webp`}
-                srcSet={`${slide.image}-900.webp 900w, ${slide.image}.webp 1774w`}
+                src={slide.src}
+                srcSet={slide.srcSet}
                 sizes="(min-width: 1280px) 1280px, 100vw"
                 alt={slide.alt}
                 width={1774}
@@ -113,7 +124,7 @@ export function PromoSlider() {
       <div className="absolute inset-x-0 bottom-0 flex justify-center">
         {slides.map((slide, i) => (
           <button
-            key={slide.image}
+            key={slide.src}
             type="button"
             className="grid h-7 w-10 place-items-center"
             aria-label={p.home.banner.slide(i + 1)}

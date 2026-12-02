@@ -255,3 +255,33 @@ test("security headers and admin caching", async ({ page }) => {
   expect(h["x-robots-tag"]).toContain("noindex");
   expect(h["x-request-id"]).toBeTruthy();
 });
+
+test("a content editor replaces a home banner and restores the default", async ({ page }) => {
+  await loginAsStaff(page, editor);
+  await page.goto("/en/admin/content");
+  await page.waitForSelector("html[data-hydrated]");
+  const slot = page.locator("form", { has: page.getByRole("group", { name: "Banner 1" }) });
+  await slot
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("this is not an image") });
+  await slot.getByRole("button", { name: "Upload banner" }).click();
+  await expect(page.getByRole("alert")).toContainText("not a valid image");
+
+  await slot
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "b.png", mimeType: "image/png", buffer: TINY_PNG });
+  await slot.getByLabel("Image description (English)").fill("E2E banner");
+  await slot.getByRole("button", { name: "Upload banner" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await page.goto("/en");
+  const img = page.getByRole("img", { name: "E2E banner" });
+  await expect(img).toHaveAttribute("src", /^\/media\/products\/[0-9a-f-]{36}\.png$/);
+  expect((await page.request.get((await img.getAttribute("src"))!)).status()).toBe(200);
+
+  await page.goto("/en/admin/content");
+  await page.waitForSelector("html[data-hydrated]");
+  await page.getByRole("button", { name: "Restore default image" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await page.goto("/en");
+  await expect(page.getByRole("img", { name: "E2E banner" })).toHaveCount(0);
+});
