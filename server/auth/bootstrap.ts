@@ -7,7 +7,7 @@ import { hashPassword } from "../security/crypto";
 import { syncRolesAndPermissions } from "./rbac";
 import { assertStrongPassword } from "./staff";
 
-const emailInput = z.string().trim().toLowerCase().pipe(z.string().email().max(254));
+export const emailInput = z.string().trim().toLowerCase().pipe(z.string().email().max(254));
 
 /**
  * Creates an HQ admin for an operator who already controls the database (scripts/create-admin.ts).
@@ -22,7 +22,9 @@ export async function createHqAdmin(db: Db, rawEmail: string, password: string):
   const [role] = await db.select({ id: roles.id }).from(roles).where(eq(roles.key, "hq_admin"));
   const id = crypto.randomUUID();
   await db.batch([
-    db.insert(users).values({ id, email, displayName: "HQ Admin", passwordHash: await hashPassword(password) }),
+    db
+      .insert(users)
+      .values({ id, email, displayName: "HQ Admin", passwordHash: await hashPassword(password) }),
     db.insert(roleAssignments).values({ userId: id, roleId: role!.id }),
     auditStatement(db, { actorId: id, action: "staff.bootstrap_admin", entityType: "user", entityId: id }),
   ]);

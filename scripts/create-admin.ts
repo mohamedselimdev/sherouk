@@ -7,7 +7,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { getPlatformProxy } from "wrangler";
-import { createHqAdmin } from "../server/auth/bootstrap";
+import { createHqAdmin, emailInput } from "../server/auth/bootstrap";
 import { createDb } from "../server/db";
 
 const target = process.argv[2];
@@ -30,16 +30,22 @@ const output = new Writable({
 const rl = createInterface({ input: process.stdin, output, terminal: true });
 const ask = (question: string, secret = false) =>
   new Promise<string>((resolve) => {
-    process.stdout.write(question);
+    // readline redraws its own prompt and erases anything written before it, so only the muted
+    // password prompt is written by hand.
+    if (secret) process.stdout.write(question);
     muted = secret;
-    rl.question("", (answer) => {
+    rl.question(secret ? "" : question, (answer) => {
       if (secret) process.stdout.write("\n");
       muted = false;
       resolve(answer);
     });
   });
 
-const email = await ask(`Admin email (${target}): `);
+let email = await ask(`Admin email (${target}): `);
+while (!emailInput.safeParse(email).success) {
+  console.log("that is not an email address, try again");
+  email = await ask(`Admin email (${target}): `);
+}
 const password = await ask("Password, 12 characters or more (hidden): ", true);
 const repeated = await ask("Repeat the password: ", true);
 rl.close();
@@ -62,7 +68,9 @@ try {
     environment: target === "local" ? undefined : target,
   });
   try {
-    console.log(`created HQ admin ${await createHqAdmin(createDb(proxy.env.DB), email, password)} on ${target}`);
+    console.log(
+      `created HQ admin ${await createHqAdmin(createDb(proxy.env.DB), email, password)} on ${target}`,
+    );
   } finally {
     await proxy.dispose();
   }
