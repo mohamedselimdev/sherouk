@@ -90,13 +90,13 @@ const TRUST_ICONS = [Headset, PackageCheck, ShieldCheck, RefreshCcw];
 export function TrustStrip({ className = "" }: { className?: string }) {
   const { p } = useT();
   return (
-    <ul className={`grid grid-cols-2 gap-4 rounded-card bg-panel p-4 sm:grid-cols-4 ${className}`}>
+    <ul className={`grid grid-cols-4 gap-1.5 rounded-card bg-panel p-3 sm:gap-4 sm:p-4 ${className}`}>
       {p.trust.map((item, i) => {
         const Icon = TRUST_ICONS[i] ?? Headset;
         return (
-          <li key={item.title} className="flex items-center justify-center gap-3">
-            <Icon className="size-7 shrink-0 text-brown" aria-hidden />
-            <span className="text-sm">
+          <li key={item.title} className="flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-3 sm:text-start">
+            <Icon className="size-6 shrink-0 text-brown sm:size-7" aria-hidden />
+            <span className="text-[0.7rem] leading-tight sm:text-sm">
               <span className="block font-semibold">{item.title}</span>
               <span className="block text-muted">{item.body}</span>
             </span>
