@@ -23,10 +23,6 @@ export const siteInput = z.object({
   tiktok: social(/(^|\.)tiktok\.com$/),
   announcementAr: text,
   announcementEn: text,
-  banner1Ar: text,
-  banner1En: text,
-  banner2Ar: text,
-  banner2En: text,
 });
 export type SiteSettings = z.infer<typeof siteInput>;
 

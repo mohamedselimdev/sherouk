@@ -3,8 +3,6 @@ import { Link } from "react-router";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "~/i18n/context";
-import { useSite } from "~/lib/site";
-import { btnPrimary } from "~/components/ui";
 
 const AUTOPLAY_MS = 5500;
 const SWIPE_THRESHOLD = 40;
@@ -12,30 +10,14 @@ const SWIPE_THRESHOLD = 40;
 /** Full-width ad slider: swipe, arrow keys, dash buttons; autoplay pauses on hover, focus and touch. */
 export function PromoSlider() {
   const { p, lang } = useT();
-  const site = useSite();
   const reduce = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const ar = lang === "ar";
 
-  // Both pictures keep their left side empty for the text, in both languages.
-  const slides = [
-    {
-      image: "/assets/banners/campaign-women.webp",
-      title: site.banner(1, lang) ?? p.home.banner.styleTitle,
-      cta: p.home.heroCta,
-      to: `/${lang}/shop`,
-      tone: "text-[#191715]",
-    },
-    {
-      image: "/assets/banners/store-concept.webp",
-      title: site.banner(2, lang) ?? p.home.branchesTitle,
-      cta: p.home.branchesCta,
-      to: `/${lang}/branches`,
-      tone: "text-white",
-    },
-  ];
+  // The artwork carries its own headline and button, so each slide is one linked picture.
+  const slides = p.home.banner.slides.map((alt, i) => ({ image: `/assets/banners/slide-${i + 1}`, alt }));
   const count = slides.length;
   const go = (index: number) => setCurrent((index + count) % count);
   /** Moves one slide in the reading direction when the movement goes towards the physical left. */
@@ -59,7 +41,7 @@ export function PromoSlider() {
     // The listeners only catch events bubbling up from the links and buttons inside the carousel.
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <section
-      className="relative touch-pan-y select-none overflow-hidden bg-[#1c1613]"
+      className="relative mx-auto w-full max-w-[80rem] touch-pan-y select-none overflow-hidden bg-[#1c1613]"
       aria-roledescription="carousel"
       aria-label={p.home.banner.label}
       onMouseEnter={() => setPaused(true)}
@@ -100,25 +82,23 @@ export function PromoSlider() {
             aria-hidden={i !== current}
           >
             <Link
-              to={slide.to}
+              to={`/${lang}/shop`}
               tabIndex={i === current ? undefined : -1}
               draggable={false}
-              className="relative block aspect-[32/15] max-h-[34rem] w-full focus-visible:-outline-offset-4"
+              className="block aspect-[2/1] w-full focus-visible:-outline-offset-4"
             >
               <img
-                src={slide.image}
-                alt=""
-                width={1600}
-                height={750}
+                src={`${slide.image}.webp`}
+                srcSet={`${slide.image}-900.webp 900w, ${slide.image}.webp 1774w`}
+                sizes="(min-width: 1280px) 1280px, 100vw"
+                alt={slide.alt}
+                width={1774}
+                height={887}
                 draggable={false}
                 // Not lazy: an off-screen slide would still be blank when it slides in.
                 fetchPriority={i ? "low" : "high"}
-                className="absolute inset-0 size-full object-cover object-[right_20%]"
+                className="size-full object-cover"
               />
-              <span className={`absolute inset-y-0 left-0 flex w-[39%] flex-col items-start justify-center gap-2 px-3 sm:gap-4 sm:px-8 md:px-16 ${slide.tone}`}>
-                <span className="text-sm font-bold leading-snug sm:text-3xl lg:text-5xl">{slide.title}</span>
-                <span className={`${btnPrimary} !px-2.5 !py-1.5 !text-[0.7rem] sm:!px-5 sm:!py-3 sm:!text-sm`}>{slide.cta}</span>
-              </span>
             </Link>
           </div>
         ))}

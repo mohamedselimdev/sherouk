@@ -258,7 +258,6 @@ const ar = {
     whatsappNumber: "رقم واتساب (أرقام فقط مع كود الدولة)",
     footerPhone: "هاتف الفوتر",
     announcementTitle: "شريط الإعلان",
-    bannerTitles: "عناوين البانر",
     empty: "لا توجد بيانات.",
   },
   account: {
@@ -538,7 +537,6 @@ const en: AdminDict = {
     whatsappNumber: "WhatsApp number (digits only, with country code)",
     footerPhone: "Footer phone",
     announcementTitle: "Announcement bar",
-    bannerTitles: "Banner titles",
     empty: "Nothing to show.",
   },
   account: {

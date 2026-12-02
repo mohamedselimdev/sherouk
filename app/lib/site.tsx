@@ -15,7 +15,5 @@ export function useSite() {
     facebook: s?.facebook || SOCIAL.facebook,
     tiktok: s?.tiktok || SOCIAL.tiktok,
     announcement: (lang: "ar" | "en") => (lang === "ar" ? s?.announcementAr : s?.announcementEn) || null,
-    banner: (n: 1 | 2, lang: "ar" | "en") =>
-      (s ? s[`banner${n}${lang === "ar" ? "Ar" : "En"}` as keyof SiteSettings] : "") || null,
   };
 }

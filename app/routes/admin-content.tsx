@@ -60,13 +60,6 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
           {field("announcementAr", m.arabicVersion, "rtl")}
           {field("announcementEn", m.englishVersion, "ltr")}
         </fieldset>
-        <fieldset className="grid gap-3 sm:grid-cols-2">
-          <legend className="mb-1 font-semibold">{m.bannerTitles}</legend>
-          {field("banner1Ar", `1 - ${m.arabicVersion}`, "rtl")}
-          {field("banner1En", `1 - ${m.englishVersion}`, "ltr")}
-          {field("banner2Ar", `2 - ${m.arabicVersion}`, "rtl")}
-          {field("banner2En", `2 - ${m.englishVersion}`, "ltr")}
-        </fieldset>
         <div>
           <button type="submit" disabled={busy} className={btnPrimary}>
             {m.save}
