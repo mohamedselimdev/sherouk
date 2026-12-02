@@ -64,24 +64,24 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div className={`${container} space-y-12 py-8 sm:py-10`}>
         <div className="space-y-3">
           <TrustStrip />
-          <ul aria-label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <ul aria-label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"} className="grid grid-cols-4 gap-1 sm:gap-4">
             {loaderData.categories.map((c) => (
               <li key={c.key}>
                 <Link
                   to={`/${lang}/c/${c.key}`}
-                  className="group flex h-full flex-col items-center rounded-card bg-panel p-3 text-center transition hover:shadow-soft"
+                  className="group flex h-full flex-col items-center p-1 text-center sm:p-3"
                 >
-                  <span className="grid h-20 w-full place-items-center">
+                  <span className="grid h-14 w-full place-items-center transition duration-300 group-hover:-translate-y-1 sm:h-28">
                     {c.key === "lenses" ? (
-                      <Eye className="size-12 text-brown" aria-hidden />
+                      <Eye className="size-9 text-brown drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)] sm:size-14" aria-hidden />
                     ) : c.image ? (
-                      <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+                      <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.4)]" />
                     ) : (
-                      <Glasses className="size-12 text-brown" aria-hidden />
+                      <Glasses className="size-9 text-brown drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)] sm:size-14" aria-hidden />
                     )}
                   </span>
-                  <span className="mt-2 block font-semibold">{c.name}</span>
-                  <span className="block text-xs text-muted">{c.blurb}</span>
+                  <span className="mt-1 block text-[0.7rem] font-semibold leading-tight sm:mt-2 sm:text-base">{c.name}</span>
+                  <span className="hidden text-xs text-muted sm:block">{c.blurb}</span>
                 </Link>
               </li>
             ))}
