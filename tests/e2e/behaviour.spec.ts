@@ -37,7 +37,9 @@ test("theme cookie applies dark and light", async ({ page, context }) => {
   }
 });
 
-test("theme and language controls sit in the header bar on phone and tablet without overflow", async ({ page }) => {
+test("theme and language controls sit in the header bar on phone and tablet without overflow", async ({
+  page,
+}) => {
   for (const width of [360, 768]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page, "/ar");
@@ -104,4 +106,12 @@ test("mobile menu opens and closes with Escape", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
+});
+
+test("announcement strip keeps moving even with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/ar");
+  const x = () => page.locator(".announcement-marquee").evaluate((el) => el.getBoundingClientRect().x);
+  const before = await x();
+  await expect.poll(x).not.toBe(before);
 });

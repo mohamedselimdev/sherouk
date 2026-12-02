@@ -122,6 +122,7 @@ body {
   animation-direction: reverse;
 }
 .announcement:hover .announcement-marquee,
+.announcement:active .announcement-marquee,
 .announcement:focus-within .announcement-marquee {
   animation-play-state: paused;
 }
@@ -207,21 +208,12 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* A near-zero duration on a looping animation flickers; stop the loops instead. */
-  .announcement-marquee,
+  /* A near-zero duration on a looping animation flickers; stop the loop instead. */
   .wa-float::after {
     animation: none !important;
   }
-  /* The still strip shows one centred message. */
+  /* The owner wants the strip moving on every device; hover, press or focus pauses it. */
   .announcement-marquee {
-    width: 100%;
-    min-width: 0;
-  }
-  .announcement-message {
-    min-width: 100%;
-    padding-inline: 8px;
-  }
-  .announcement-message[aria-hidden] {
-    display: none;
+    animation-duration: 40s !important;
   }
 }
