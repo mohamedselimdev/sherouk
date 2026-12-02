@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { Clock, MapPin, Navigation, Phone, Search } from "lucide-react";
 import type { Route } from "./+types/branches";
-import { BRANCHES } from "~/demo/data";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { btnOutline, btnPrimary, container, PageHero } from "~/components/ui";
+import { listPublicBranches } from "../../server/branches/service";
+import { getScope } from "../../server/http/session";
 
 export function meta({ params }: Route.MetaArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
@@ -14,19 +15,27 @@ export function meta({ params }: Route.MetaArgs) {
   ];
 }
 
-export default function Branches() {
-  const { p, lang } = useT();
+const IMAGE = "/assets/branches/shrouk-storefront-concept.webp";
+
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const lang = params.lang === "en" ? "en" : "ar";
+  return { branches: await listPublicBranches(getScope(context).db, lang) };
+}
+
+export default function Branches({ loaderData }: Route.ComponentProps) {
+  const { a, p } = useT();
+  const { branches } = loaderData;
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("all");
-  const [selected, setSelected] = useState(BRANCHES[0]!.slug);
+  const [selected, setSelected] = useState("");
 
-  const cities = useMemo(() => [...new Set(BRANCHES.map((b) => b.city[lang]))], [lang]);
-  const list = BRANCHES.filter((b) => {
-    if (city !== "all" && b.city[lang] !== city) return false;
-    const hay = `${b.name[lang]} ${b.city[lang]} ${b.address[lang]}`.toLowerCase();
+  const cities = useMemo(() => [...new Set(branches.map((b) => b.city))], [branches]);
+  const list = branches.filter((b) => {
+    if (city !== "all" && b.city !== city) return false;
+    const hay = `${b.name} ${b.city} ${b.address}`.toLowerCase();
     return !query.trim() || hay.includes(query.trim().toLowerCase());
   });
-  const current = list.find((b) => b.slug === selected) ?? list[0];
+  const current = list.find((b) => b.id === selected) ?? list[0];
 
   return (
     <>
@@ -79,31 +88,31 @@ export default function Branches() {
           <div className="mt-6 grid gap-6 lg:grid-cols-[22rem_1fr]">
             <ul className="grid content-start gap-3">
               {list.map((b) => {
-                const active = b.slug === current.slug;
+                const active = b.id === current.id;
                 return (
-                  <li key={b.slug}>
+                  <li key={b.id}>
                     <button
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setSelected(b.slug)}
+                      onClick={() => setSelected(b.id)}
                       className={`flex w-full gap-3 rounded-card border-2 p-3 text-start ${active ? "border-cta bg-panel" : "border-transparent bg-panel hover:border-sand"}`}
                     >
                       <img
-                        src={b.image}
+                        src={IMAGE}
                         alt=""
                         loading="lazy"
                         className="size-20 shrink-0 rounded-input object-cover"
                       />
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2 font-semibold">
-                          {b.name[lang]}
-                          {b.main ? (
+                          {b.name}
+                          {b.id === branches[0]?.id && branches.length > 1 ? (
                             <span className="rounded bg-cta px-2 py-0.5 text-xs font-medium text-cta-fg">
                               {p.branches.mainBranch}
                             </span>
                           ) : null}
                         </span>
-                        <span className="mt-1 block text-sm text-muted">{b.address[lang]}</span>
+                        <span className="mt-1 block text-sm text-muted">{b.address}</span>
                         <span className="mt-1 block text-xs text-muted" dir="ltr">
                           {b.phone}
                         </span>
@@ -129,26 +138,43 @@ export default function Branches() {
                 className="grid gap-4 rounded-card bg-panel p-5 sm:grid-cols-[12rem_1fr]"
                 aria-live="polite"
               >
-                <img src={current.image} alt="" className="aspect-[4/3] w-full rounded-input object-cover" />
+                <img src={IMAGE} alt="" className="aspect-[4/3] w-full rounded-input object-cover" />
                 <div>
-                  <h3 className="text-xl font-bold">{current.name[lang]}</h3>
+                  <h3 className="text-xl font-bold">{current.name}</h3>
                   <p className="mt-2 flex items-start gap-2 text-sm">
                     <MapPin className="mt-0.5 size-4 shrink-0 text-cta" aria-hidden />
-                    {current.address[lang]}
+                    {current.address}
                   </p>
-                  <p className="mt-2 flex items-center gap-2 text-sm">
-                    <Phone className="size-4 text-cta" aria-hidden />
-                    <span dir="ltr">{current.phone}</span>
-                  </p>
-                  {current.hours ? (
+                  {current.phone ? (
                     <p className="mt-2 flex items-center gap-2 text-sm">
-                      <Clock className="size-4 text-cta" aria-hidden />
-                      {p.branches.hours}: {current.hours[lang]}
+                      <Phone className="size-4 text-cta" aria-hidden />
+                      <span dir="ltr">{current.phone}</span>
                     </p>
+                  ) : null}
+                  {current.hours.length ? (
+                    <div className="mt-2 flex items-start gap-2 text-sm">
+                      <Clock className="mt-0.5 size-4 shrink-0 text-cta" aria-hidden />
+                      <ul aria-label={p.branches.hours}>
+                        {current.hours.map((h) => (
+                          <li key={h.weekday}>
+                            {a.modules.days[h.weekday]}:{" "}
+                            {h.closed ? (
+                              a.modules.closed
+                            ) : (
+                              <bdi dir="ltr">{`${h.opensAt} - ${h.closesAt}`}</bdi>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ) : null}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(current.mapQuery)}`}
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        current.latitude && current.longitude
+                          ? `${current.latitude},${current.longitude}`
+                          : `${current.name}, ${current.address}`,
+                      )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={btnPrimary}
@@ -156,10 +182,12 @@ export default function Branches() {
                       <Navigation className="size-4" aria-hidden />
                       {p.branches.directions}
                     </a>
-                    <a href={`tel:${current.phone.replace(/\s/g, "")}`} className={btnOutline}>
-                      <Phone className="size-4" aria-hidden />
-                      {p.branches.call}
-                    </a>
+                    {current.phone ? (
+                      <a href={`tel:${current.phone.replace(/\s/g, "")}`} className={btnOutline}>
+                        <Phone className="size-4" aria-hidden />
+                        {p.branches.call}
+                      </a>
+                    ) : null}
                   </div>
                 </div>
               </article>

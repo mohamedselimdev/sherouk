@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, sql, type SQL, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db";
 import { guard, isGuardFailure, type Statement } from "../atomic";
@@ -76,7 +76,12 @@ export function reserveStatements(db: Db, branchId: string, items: Item[]): Stat
   ]);
 }
 
-export function releaseStatements(db: Db, branchId: string, variantId: string, quantity: number): Statement[] {
+export function releaseStatements(
+  db: Db,
+  branchId: string,
+  variantId: string,
+  quantity: number,
+): Statement[] {
   return [
     stockGuard(db, branchId, variantId, sql`${branchInventory.reserved} >= ${quantity}`),
     db
@@ -161,7 +166,7 @@ export async function adjustStock(db: Db, principal: Principal, raw: unknown): P
   const [b] = await db
     .select({ id: branches.id })
     .from(branches)
-    .where(eq(branches.id, input.branchId))
+    .where(and(eq(branches.id, input.branchId), isNull(branches.archivedAt)))
     .limit(1);
   if (!v || !b) throw new NegativeStockError();
   try {
@@ -242,6 +247,7 @@ export async function listInventory(
       and(eq(branchTranslations.branchId, branchInventory.branchId), eq(branchTranslations.locale, locale)),
     )
     .innerJoin(productVariants, eq(productVariants.id, branchInventory.variantId))
+    .innerJoin(branches, and(eq(branches.id, branchInventory.branchId), isNull(branches.archivedAt)))
     .innerJoin(
       productTranslations,
       and(

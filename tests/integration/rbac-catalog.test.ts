@@ -26,8 +26,10 @@ import {
 } from "../../server/catalog/admin";
 import { getStoreProduct, listStoreProducts } from "../../server/catalog/store";
 import {
+  archiveBranch,
   createBranch,
   listBranches,
+  listPublicBranches,
   setBranchHours,
   updateBranchContact,
 } from "../../server/branches/service";
@@ -154,6 +156,23 @@ describe("branch isolation", () => {
       }),
     ).rejects.toBeInstanceOf(ForbiddenError);
     await expect(createProduct(db, mgrA, product())).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it("company staff add a public branch and remove it; branch managers cannot remove one", async () => {
+    const a = await makeBranch("a");
+    const manager = await principal("ma@shrouk.test", "branch_manager", a);
+    const admin = await principal("hq@shrouk.test", "hq_admin");
+    const { id } = await createBranch(db, admin, {
+      slug: "new",
+      ar: { name: "ج", city: "ج", address: "ج" },
+      en: { name: "New", city: "C", address: "C" },
+    });
+    expect((await listPublicBranches(db, "en")).map((b) => b.id)).toContain(id);
+    await expect(archiveBranch(db, manager, a)).rejects.toBeInstanceOf(ForbiddenError);
+    await archiveBranch(db, admin, id);
+    expect((await listPublicBranches(db, "en")).map((b) => b.id)).not.toContain(id);
+    expect((await listBranches(db, admin)).map((r) => r.id)).not.toContain(id);
+    await expect(archiveBranch(db, admin, id)).rejects.toThrow("not found");
   });
 
   it("a user with no branch-less grant is not treated as company-wide", async () => {

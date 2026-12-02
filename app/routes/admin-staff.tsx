@@ -1,5 +1,5 @@
 import { Form, useActionData, useOutletContext } from "react-router";
-import { eq } from "drizzle-orm";
+import { eq, and, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Route } from "./+types/admin-staff";
 import type { AdminOutletContext } from "~/layouts/admin";
@@ -27,7 +27,9 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
       .select({ id: branches.id, name: branchTranslations.name })
       .from(branches)
       .innerJoin(branchTranslations, eq(branchTranslations.branchId, branches.id))
-      .where(eq(branchTranslations.locale, params.lang === "en" ? "en" : "ar")),
+      .where(
+        and(isNull(branches.archivedAt), eq(branchTranslations.locale, params.lang === "en" ? "en" : "ar")),
+      ),
   ]);
   return {
     staff,
@@ -108,9 +110,7 @@ export default function AdminStaff({ loaderData }: Route.ComponentProps) {
                 {s.email}
               </span>
             </span>
-            <span className="text-muted">
-              {s.status === "active" ? a.staff.active : a.staff.disabled}
-            </span>
+            <span className="text-muted">{s.status === "active" ? a.staff.active : a.staff.disabled}</span>
             {caps.staffManage && s.status === "active" ? (
               <Form method="post">
                 <input type="hidden" name="_csrf" value={csrf} />

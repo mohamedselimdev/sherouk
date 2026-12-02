@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql, isNull } from "drizzle-orm";
 import type { Db } from "../db";
 import {
   branches,
@@ -200,7 +200,7 @@ export async function overview(
               eq(productTranslations.locale, locale),
             ),
           )
-          .innerJoin(branches, eq(branches.id, branchInventory.branchId))
+          .innerJoin(branches, and(eq(branches.id, branchInventory.branchId), isNull(branches.archivedAt)))
           .leftJoin(
             branchTranslations,
             and(

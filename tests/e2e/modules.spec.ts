@@ -8,7 +8,6 @@ import { resetOrdersAndStock, seededProduct } from "./orders-support";
 
 test.describe.configure({ mode: "serial" });
 
-
 let hq: TestStaff;
 let finance: TestStaff;
 let support: TestStaff;
@@ -118,6 +117,42 @@ test("branch edits are saved for the own branch and refused for another", async 
   try {
     const [b] = await db.select().from(branches).where(eq(branches.id, nasr));
     expect(b!.phone).toBe("+20 10 0000 0002");
+  } finally {
+    await close();
+  }
+});
+
+test("company staff add a branch, it shows on the site, and removing it hides it", async ({ page }) => {
+  const name = `E2E Branch ${Date.now()}`;
+  await loginAsStaff(page, hq);
+  await page.goto("/en/admin/branches");
+  await page.waitForSelector("html[data-hydrated]");
+  await page.locator("summary", { hasText: "Add branch" }).click();
+  for (const [label, value] of [
+    ["Branch name (Arabic)", name],
+    ["Branch name (English)", name],
+    ["City (Arabic)", "Giza"],
+    ["City (English)", "Giza"],
+    ["Address (Arabic)", "Test street"],
+    ["Address (English)", "Test street"],
+  ] as const) {
+    await page.getByLabel(label).fill(value);
+  }
+  await page.getByRole("button", { name: "Add branch" }).click();
+  const card = page.locator("main > div li, main ul > li", { hasText: `Confirm removing ${name}` }).first();
+  await expect(card).toBeAttached();
+  await page.goto("/en/branches");
+  await expect(page.getByRole("heading", { name })).toBeAttached();
+  await page.goto("/en/admin/branches");
+  await page.waitForSelector("html[data-hydrated]");
+  await card.locator("summary", { hasText: "Remove branch" }).click();
+  await page.getByRole("button", { name: `Confirm removing ${name}` }).click();
+  await expect(page.getByRole("button", { name: `Confirm removing ${name}` })).toHaveCount(0);
+  await page.goto("/en/branches");
+  await expect(page.getByText(name)).toHaveCount(0);
+  const { db, close } = await openLocalDb();
+  try {
+    await db.delete(branches).where(like(branches.slug, "branch-%"));
   } finally {
     await close();
   }
