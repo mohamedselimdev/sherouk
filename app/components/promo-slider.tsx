@@ -52,7 +52,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
     // The listeners only catch events bubbling up from the links and buttons inside the carousel.
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <section
-      className="relative mx-auto w-full max-w-[80rem] touch-pan-y select-none overflow-hidden bg-[#1c1613]"
+      className="relative w-full touch-pan-y select-none overflow-hidden bg-[#1c1613]"
       aria-roledescription="carousel"
       aria-label={p.home.banner.label}
       onMouseEnter={() => setPaused(true)}
@@ -101,7 +101,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
               <img
                 src={slide.src}
                 srcSet={slide.srcSet}
-                sizes="(min-width: 1280px) 1280px, 100vw"
+                sizes="100vw"
                 alt={slide.alt}
                 width={1774}
                 height={887}

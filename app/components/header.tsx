@@ -6,7 +6,7 @@ import { switchLocalePath } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { useCart } from "~/lib/cart";
 import { ThemeToggle } from "./theme-toggle";
-import { container } from "./ui";
+import { headerContainer } from "./ui";
 
 const NAV = [
   { key: "sunglasses", to: "c/sunglasses" },
@@ -143,7 +143,7 @@ export function Header() {
   return (
     <header className="relative z-30 border-b border-sand bg-surface">
       <div
-        className={`${container} grid grid-cols-[auto_1fr_auto] items-center gap-1 py-3 sm:gap-3 lg:grid-cols-[1fr_auto_1fr]`}
+        className={`${headerContainer} grid grid-cols-[auto_1fr_auto] items-center gap-1 py-3 sm:gap-3 lg:grid-cols-[1fr_auto_1fr]`}
       >
         <div className="flex items-center sm:gap-2">
           <button
@@ -194,13 +194,13 @@ export function Header() {
       </div>
 
       {searchOpen ? (
-        <div className={`${container} pb-3 lg:hidden`}>
+        <div className={`${headerContainer} pb-3 lg:hidden`}>
           <SearchForm focusOnMount />
         </div>
       ) : null}
 
       <nav aria-label="Main" className="hidden border-t border-sand lg:block">
-        <ul className={`${container} flex items-center justify-center gap-1 py-1 text-sm`}>
+        <ul className={`${headerContainer} flex items-center justify-center gap-1 py-1 text-sm`}>
           {NAV.map((item) => (
             <li key={item.key}>
               <NavLink
@@ -226,7 +226,7 @@ export function Header() {
             transition={{ duration: 0.18 }}
             className="absolute inset-x-0 top-full border-b border-sand bg-surface shadow-soft lg:hidden"
           >
-            <nav aria-label="Mobile" className={`${container} py-3`}>
+            <nav aria-label="Mobile" className={`${headerContainer} py-3`}>
               <ul className="grid gap-1">
                 {NAV.map((item) => (
                   <li key={item.key}>

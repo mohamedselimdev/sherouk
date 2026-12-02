@@ -22,7 +22,9 @@ export const btnPrimary =
   "inline-flex items-center justify-center gap-2 rounded-input bg-cta px-5 py-3 text-sm font-semibold text-cta-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 export const btnOutline =
   "inline-flex items-center justify-center gap-2 rounded-input border border-cta px-5 py-3 text-sm font-semibold text-cta transition hover:bg-cta hover:text-cta-fg";
-export const container = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
+export const headerContainer = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
+/** Page content below the header spans the window; the small gutter keeps text off the screen edge. */
+export const container = "w-full px-2 sm:px-3";
 
 export const discountPct = (p: Pick<StoreProduct, "price" | "oldPrice">) =>
   p.oldPrice ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;

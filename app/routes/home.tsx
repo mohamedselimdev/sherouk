@@ -117,7 +117,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <h1 className="sr-only">{p.home.heroTitle}</h1>
 
-      <div className={`${container} space-y-12 py-8 sm:py-10`}>
+      <div className={`${container} space-y-8 py-3`}>
         <div className="space-y-3">
           <TrustStrip />
           <CategoryStrip
