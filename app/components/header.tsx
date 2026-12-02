@@ -179,7 +179,9 @@ export function Header() {
               title={t.actions.language}
               className="grid size-10 place-items-center rounded-full hover:bg-panel"
             >
-              <Globe className="size-5" aria-hidden />
+              <span className="text-sm font-bold" aria-hidden>
+                {otherLang === "en" ? "EN" : "ع"}
+              </span>
             </Link>
           </div>
           <div className="hidden items-center gap-2 lg:flex">
