@@ -36,6 +36,12 @@ Later phases add Paymob keys and HMAC secret, Turnstile secret, email provider k
 5. Create the first HQ admin with a one-off command and explicit approval; the dev seed only targets the local database.
 6. `CLOUDFLARE_ENV=<env> npm run build && npx wrangler deploy`, then smoke tests.
 
+## First admin on a deployed database
+
+Run `npm run admin:create -- production` (or `staging`) in an interactive terminal, signed in to Wrangler with
+`CLOUDFLARE_ACCOUNT_ID` set. It asks for the email and a hidden password, syncs the roles and never overwrites an
+existing account.
+
 ## Backups
 
 D1 Time Travel keeps 30 days of point-in-time history (`wrangler d1 time-travel info|restore`). `wrangler d1 export` gives a SQL dump. `npm run db:backup-drill` proves a full export restores into a fresh migrated database with identical rows.

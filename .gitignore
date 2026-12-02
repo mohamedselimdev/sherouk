@@ -21,3 +21,4 @@ worker-configuration.d.ts
 /playwright-report/
 
 # Local dev database and secrets
+wrangler.create-admin.tmp.jsonc

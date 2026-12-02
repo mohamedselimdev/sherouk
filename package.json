@@ -19,6 +19,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:seed": "tsx scripts/seed.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "dev:init": "tsx scripts/dev-init.ts",
     "db:sync-roles": "tsx scripts/sync-roles.ts",
