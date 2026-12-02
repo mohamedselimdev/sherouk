@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
 import { Eye, Glasses, MapPin } from "lucide-react";
 import type { Route } from "./+types/home";
 import { dictionaries } from "~/i18n/dictionary";
@@ -56,39 +55,11 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
-  const reduce = useReducedMotion();
   return (
     <>
       <PromoSlider />
 
-      <section className="relative isolate overflow-hidden bg-[#fff8f0] text-[#191715]">
-        <img
-          src="/assets/hero/hero-desktop-sunrise.webp"
-          alt=""
-          width={1672}
-          height={941}
-          className="absolute inset-0 -z-10 size-full object-cover object-right"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0]/95 via-[#fff8f0]/60 to-transparent sm:via-[#fff8f0]/40" />
-        <div
-          className={`${container} flex aspect-[16/11] items-center py-5 sm:aspect-auto sm:min-h-[30rem] sm:py-12 lg:min-h-[36rem]`}
-        >
-          <motion.div
-            className="mr-auto max-w-[60%] sm:max-w-md"
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          >
-            <h1 className="text-2xl font-bold leading-tight sm:text-5xl lg:text-6xl">{p.home.heroTitle}</h1>
-            <span aria-hidden className="mt-2 block h-1 w-12 rounded-full bg-gold sm:mt-4 sm:w-16" />
-            <p className="mt-2 text-xs text-[#4b2e23] sm:mt-4 sm:text-lg">{p.home.heroBody}</p>
-            <Link to={`/${lang}/shop`} className={`${btnPrimary} mt-3 !px-3 !py-2 !text-xs sm:mt-6 sm:!px-5 sm:!py-3 sm:!text-sm`}>
-              {p.home.heroCta}
-              <EndArrow className="size-4" />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+      <h1 className="sr-only">{p.home.heroTitle}</h1>
 
       <div className={`${container} space-y-12 py-8 sm:py-10`}>
         <div className="space-y-3">
