@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { Eye, Glasses, MapPin } from "lucide-react";
 import type { Route } from "./+types/home";
@@ -53,6 +54,55 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   };
 }
 
+type StripCategory = { key: string; name: string; image: string | null };
+
+/** Transparent category strip: advances one tile every 2 s and loops; pauses on touch or hover. */
+function CategoryStrip({ lang, categories }: { lang: string; categories: StripCategory[] }) {
+  const track = useRef<HTMLUListElement>(null);
+  const paused = useRef(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      const el = track.current;
+      if (!el || paused.current || el.scrollWidth <= el.clientWidth + 2) return;
+      const tile = el.firstElementChild as HTMLElement | null;
+      if (!tile) return;
+      const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 2;
+      if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: (lang === "ar" ? -1 : 1) * tile.offsetWidth, behavior: "smooth" });
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [lang]);
+  return (
+    <ul
+      ref={track}
+      aria-label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"}
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+      onTouchStart={() => (paused.current = true)}
+      onTouchEnd={() => window.setTimeout(() => (paused.current = false), 3000)}
+      className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {categories.map((c) => (
+        <li key={c.key} className="w-[40%] shrink-0 snap-start sm:w-1/4">
+          <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
+            <span className="grid h-24 w-full place-items-center transition duration-300 group-hover:-translate-y-1 sm:h-32">
+              {c.key === "lenses" ? (
+                <Eye className="size-14 text-brown drop-shadow-[0_8px_8px_rgba(0,0,0,0.35)]" aria-hidden />
+              ) : c.image ? (
+                <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_10px_10px_rgba(0,0,0,0.4)]" />
+              ) : (
+                <Glasses className="size-14 text-brown drop-shadow-[0_8px_8px_rgba(0,0,0,0.35)]" aria-hidden />
+              )}
+            </span>
+            <span className="mt-2 block text-sm font-semibold leading-tight sm:text-base">{c.name}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
   return (
@@ -64,28 +114,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div className={`${container} space-y-12 py-8 sm:py-10`}>
         <div className="space-y-3">
           <TrustStrip />
-          <ul aria-label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"} className="grid grid-cols-4 gap-1 sm:gap-4">
-            {loaderData.categories.map((c) => (
-              <li key={c.key}>
-                <Link
-                  to={`/${lang}/c/${c.key}`}
-                  className="group flex h-full flex-col items-center p-1 text-center sm:p-3"
-                >
-                  <span className="grid h-14 w-full place-items-center transition duration-300 group-hover:-translate-y-1 sm:h-28">
-                    {c.key === "lenses" ? (
-                      <Eye className="size-9 text-brown drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)] sm:size-14" aria-hidden />
-                    ) : c.image ? (
-                      <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.4)]" />
-                    ) : (
-                      <Glasses className="size-9 text-brown drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)] sm:size-14" aria-hidden />
-                    )}
-                  </span>
-                  <span className="mt-1 block text-[0.7rem] font-semibold leading-tight sm:mt-2 sm:text-base">{c.name}</span>
-                  <span className="hidden text-xs text-muted sm:block">{c.blurb}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <CategoryStrip
+            lang={lang}
+            categories={loaderData.categories}
+          />
         </div>
 
         <section>
