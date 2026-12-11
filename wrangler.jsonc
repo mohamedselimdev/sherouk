@@ -2,7 +2,7 @@
  * Cloudflare Worker configuration. Secrets are NOT here: use `.dev.vars` locally and `wrangler secret put` when deployed
  * (SESSION_SECRET, MFA_ENCRYPTION_KEY, later PAYMOB_*, TURNSTILE_SECRET_KEY).
  *
- * Environments: the top level is local development. `env.staging` and `env.production` carry their own resource IDs.
+ * Environments: the top level is local development. `env.production` is the only deployed environment (there is no staging).
  * The Hyperdrive/R2 IDs below are placeholders until real resources exist (see docs/deployment.md).
  */
 {
@@ -30,24 +30,15 @@
 	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-dev" }],
 
 	"env": {
-		"staging": {
-			"name": "shrouk-eyewear-staging",
-			"vars": { "APP_ENV": "staging", "SITE_URL": "https://shrouk-eyewear-staging.mohamedselim.workers.dev", "ENABLE_COD": "false" },
+		"production": {
+			"name": "shrouk-eyewear-production",
+			"vars": { "APP_ENV": "production", "SITE_URL": "https://example.invalid", "ENABLE_COD": "false" },
 			"triggers": { "crons": ["*/5 * * * *"] },
 			"hyperdrive": [
 				{ "binding": "HYPERDRIVE", "id": "f578c55b47af4e90b4f1024f92931166" },
 				{ "binding": "HYPERDRIVE_CATALOG", "id": "1e5ce33cdcaa49d685d8303e56fe9145" }
 			],
 			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media" }]
-		},
-		"production": {
-			"name": "shrouk-eyewear-production",
-			"vars": { "APP_ENV": "production", "SITE_URL": "https://example.invalid" },
-			"hyperdrive": [
-				{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_PRODUCTION_HYPERDRIVE_ID_NO_CACHE" },
-				{ "binding": "HYPERDRIVE_CATALOG", "id": "REPLACE_WITH_PRODUCTION_HYPERDRIVE_ID_CACHED" }
-			],
-			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-production" }]
 		}
 	}
 }

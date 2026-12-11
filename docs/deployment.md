@@ -4,16 +4,16 @@ Status after Phase 3: runs locally in `workerd` against a local PostgreSQL and a
 
 ## Resources per environment
 
-| Resource | Dev (local) | Staging | Production |
-|---|---|---|---|
-| Worker | `npm run dev` | `shrouk-eyewear-staging` | `shrouk-eyewear-production` |
-| PostgreSQL | embedded server, `shrouk_dev` / `shrouk_test` (`npm run db:dev`) | managed, separate database and credentials | managed, PITR enabled, separate credentials |
-| Hyperdrive (no cache) `HYPERDRIVE` | `localConnectionString` in `wrangler.jsonc` | one config, caching off | one config, caching off |
-| Hyperdrive (cached) `HYPERDRIVE_CATALOG` | same local string | one config, caching on | one config, caching on |
-| R2 `MEDIA` | local simulation | `shrouk-media-staging` | `shrouk-media-production` |
-| Secrets | `.dev.vars` (gitignored) | `wrangler secret put --env staging` | `wrangler secret put --env production` |
+| Resource | Dev (local) | Production |
+|---|---|---|
+| Worker | `npm run dev` | `shrouk-eyewear-production` |
+| PostgreSQL | embedded server, `shrouk_dev` / `shrouk_test` (`npm run db:dev`) | managed, PITR enabled, separate credentials |
+| Hyperdrive (no cache) `HYPERDRIVE` | `localConnectionString` in `wrangler.jsonc` | one config, caching off |
+| Hyperdrive (cached) `HYPERDRIVE_CATALOG` | same local string | one config, caching on |
+| R2 `MEDIA` | local simulation | `shrouk-media` |
+| Secrets | `.dev.vars` (gitignored) | `wrangler secret put --env production` |
 
-IDs in `wrangler.jsonc` under `env.staging` and `env.production` are placeholders (`REPLACE_WITH_…`) and make a deploy fail on purpose until real resources are created.
+IDs in `wrangler.jsonc` under `env.production` may be placeholders (`REPLACE_WITH_…`) and make a deploy fail on purpose until real resources are created.
 
 ## Binding policy
 
@@ -38,13 +38,13 @@ Later phases add Paymob keys and HMAC secret, Turnstile secret, email provider k
 
 ## First-time bring-up (checklist for the account owner)
 
-1. Create managed PostgreSQL (staging first) with automatic backups/PITR; create the two roles.
+1. Create managed PostgreSQL  with automatic backups/PITR; create the two roles.
 2. `wrangler hyperdrive create` twice (caching disabled / enabled) for the same database; put the IDs in `wrangler.jsonc`.
 3. `wrangler r2 bucket create shrouk-media-<env>`; keep the bucket private (the Worker serves only `products/` keys through `/media/*`).
 4. Run migrations: `DATABASE_URL=<migrator url> npm run db:migrate`.
 5. Set secrets with `wrangler secret put`.
 6. Create the first HQ admin: the dev seed is blocked for non-local databases on purpose; use a one-off script with an explicit approval (Phase 9), or an invite created by a bootstrap command.
-7. `wrangler deploy --env staging`, then smoke tests (Phase 9).
+7. `wrangler deploy --env production`, then smoke tests (Phase 9).
 
 ## Local commands
 
@@ -65,13 +65,13 @@ No CSP yet (needs nonces; Phase 8). Rate limiting is Postgres-backed per IP/acco
 
 ## Cron
 
-`wrangler.jsonc` schedules `*/5 * * * *` which runs `expireStaleOrders`. Add the same `triggers.crons` entry under `env.staging` and `env.production` when those environments are created, because only the top-level block is local.
+`wrangler.jsonc` schedules `*/5 * * * *` which runs `expireStaleOrders`. Add the same `triggers.crons` entry under `env.production` when it is created, because only the top-level block is local.
 
-`ENABLE_COD` is a plain variable (`false` by default). Do not set it to `true` in staging or production until the business has approved cash on delivery.
+`ENABLE_COD` is a plain variable (`false` by default). Do not set it to `true` in production until the business has approved cash on delivery.
 
 ## Payment secrets (Phase 5)
 
-`wrangler secret put` for each environment: `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_ID`, optionally `PAYMOB_API_KEY`. Use Paymob **test** keys on staging and live keys only on production after the authorised live smoke test. Never set `PAYMOB_BASE_URL` outside local development (the app refuses to start with it).
+`wrangler secret put` for each environment: `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_ID`, optionally `PAYMOB_API_KEY`. Use Paymob **test** keys until launch and live keys on production after the authorised live smoke test. Never set `PAYMOB_BASE_URL` outside local development (the app refuses to start with it).
 
 Paymob must be given `https://<site>/webhooks/paymob` as the processed-callback URL; the intention also sends it per payment. After a release that changes roles run `npm run db:sync-roles`.
 
