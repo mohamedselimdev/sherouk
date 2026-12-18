@@ -21,9 +21,9 @@ export async function loader({ context }: Route.LoaderArgs) {
     );
   }
   const [products, cats, blogPosts] = await Promise.all([
-    listStoreProducts(scope.catalogDb),
-    listStoreCategories(scope.catalogDb, "en"),
-    listPublishedPosts(scope.catalogDb),
+    listStoreProducts(scope.db),
+    listStoreCategories(scope.db, "en"),
+    listPublishedPosts(scope.db),
   ]);
   type Entry = { ar: string; en: string };
   const entries: Entry[] = [

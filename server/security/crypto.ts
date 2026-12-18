@@ -82,28 +82,3 @@ let dummyHash: Promise<string> | undefined;
 export function dummyPasswordHash(): Promise<string> {
   return (dummyHash ??= hashPassword(randomToken()));
 }
-
-async function aesKey(secretB64: string): Promise<CryptoKey> {
-  const raw = fromBase64(secretB64);
-  if (raw.length !== 32) throw new Error("MFA_ENCRYPTION_KEY must be 32 bytes (base64)");
-  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
-}
-
-/** AES-256-GCM. Output: base64(iv || ciphertext+tag). */
-export async function encryptSecret(plain: string, secretB64: string): Promise<string> {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(
-    await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(secretB64), enc.encode(plain)),
-  );
-  return Buffer.concat([iv, ct]).toString("base64");
-}
-
-export async function decryptSecret(payload: string, secretB64: string): Promise<string> {
-  const raw = fromBase64(payload);
-  const plain = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: raw.slice(0, 12) },
-    await aesKey(secretB64),
-    raw.slice(12),
-  );
-  return new TextDecoder().decode(plain);
-}

@@ -8,13 +8,13 @@ import { btnPrimary, container, EndArrow, PageHero, SectionHeading } from "~/com
 import { listPublishedPosts } from "../../server/content/posts";
 import { getScope } from "../../server/http/session";
 
-const FALLBACK_IMAGE = "/assets/hero/hero-desktop-text-free.webp";
+const FALLBACK_IMAGE = "/assets/categories/women-fashion.webp";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const scope = getScope(context);
   const c = new URL(request.url).searchParams.get("c");
   const category = POST_CATEGORIES.find((x) => x.key === c)?.key ?? null;
-  const all = await listPublishedPosts(scope.catalogDb);
+  const all = await listPublishedPosts(scope.db);
   return {
     siteUrl: siteOrigin(scope.env.SITE_URL),
     index: scope.env.APP_ENV === "production" && all.length > 0,
@@ -97,7 +97,7 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
                         loading="lazy"
                         className="aspect-[4/3] w-full rounded-input object-cover"
                       />
-                      <span className="absolute start-2 top-2 rounded bg-surface/90 px-2 py-0.5 text-xs font-medium text-cta">
+                      <span className="absolute start-2 top-2 rounded-none bg-surface/90 px-2 py-0.5 text-xs font-medium text-cta">
                         {catName(post.category)}
                       </span>
                     </div>

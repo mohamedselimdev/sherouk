@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Globe, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { switchLocalePath } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { useCart } from "~/lib/cart";
 import { ThemeToggle } from "./theme-toggle";
-import { container } from "./ui";
+import { headerContainer, readWish, WISH_EVENT } from "./ui";
 
 const NAV = [
   { key: "sunglasses", to: "c/sunglasses" },
@@ -16,25 +16,30 @@ const NAV = [
   { key: "about", to: "about" },
   { key: "blog", to: "blog" },
   { key: "branches", to: "branches" },
+  { key: "order", to: "order" },
 ] as const;
 
 function Logo() {
   const { lang, t } = useT();
   return (
-    <Link to={`/${lang}`} aria-label={`${t.brandEn} ${t.brand}`} className="inline-block shrink-0">
+    <Link
+      to={`/${lang}`}
+      aria-label={`${t.brandEn} ${t.brand}`}
+      className="inline-block shrink-0 justify-self-center"
+    >
       <img
-        src="/assets/brand/logo-horizontal-light-outlined.svg"
+        src="/assets/brand/shrouk-logo-horizontal-light.svg"
         alt=""
-        width={152}
+        width={208}
         height={42}
-        className="h-10 w-auto sm:h-14 dark:hidden"
+        className="h-6 w-auto min-[400px]:h-8 sm:h-10 lg:h-14 dark:hidden"
       />
       <img
-        src="/assets/brand/logo-horizontal-dark-outlined.svg"
+        src="/assets/brand/shrouk-logo-horizontal-dark.svg"
         alt=""
-        width={152}
+        width={208}
         height={42}
-        className="hidden h-10 w-auto sm:h-14 dark:block"
+        className="hidden h-6 w-auto min-[400px]:h-8 sm:h-10 lg:h-14 dark:block"
       />
     </Link>
   );
@@ -57,7 +62,7 @@ function SearchForm({
       action={`/${lang}/shop`}
       method="get"
       role="search"
-      className={`flex overflow-hidden rounded-full border border-sand bg-panel ${className}`}
+      className={`flex overflow-hidden rounded-none border border-sand bg-panel ${className}`}
     >
       <label className="sr-only" htmlFor={`q-${focusOnMount ? "m" : "d"}`}>
         {p.common.search}
@@ -73,7 +78,7 @@ function SearchForm({
       <button
         type="submit"
         aria-label={p.common.search}
-        className="m-1 grid size-8 place-items-center rounded-full bg-cta text-cta-fg"
+        className="m-1 grid size-8 place-items-center rounded-none bg-cta text-cta-fg"
       >
         <Search className="size-4" aria-hidden />
       </button>
@@ -115,22 +120,51 @@ export function Header() {
       reloadDocument
       hrefLang={otherLang}
       lang={otherLang}
-      className="rounded-input border border-sand px-3 py-2 text-sm font-medium hover:bg-panel"
+      className="flex h-10 items-center gap-1.5 rounded-none border border-sand px-4 text-sm font-medium transition hover:bg-panel"
     >
+      <Globe className="size-4 text-brown" aria-hidden />
       {t.actions.language}
+    </Link>
+  );
+  const [wishCount, setWishCount] = useState(0);
+  useEffect(() => {
+    const sync = () => setWishCount(readWish().length);
+    sync();
+    window.addEventListener(WISH_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(WISH_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  const wishLink = (
+    <Link
+      to={`/${lang}/favorites`}
+      aria-label={`${p.common.favorites}${wishCount ? ` (${wishCount})` : ""}`}
+      className="relative grid size-10 place-items-center rounded-none hover:bg-panel"
+    >
+      <Heart className="size-6" aria-hidden />
+      {wishCount > 0 ? (
+        <span
+          aria-hidden
+          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-none bg-cta px-1 text-[11px] font-bold text-cta-fg"
+        >
+          {wishCount}
+        </span>
+      ) : null}
     </Link>
   );
   const cartLink = (
     <Link
       to={`/${lang}/cart`}
       aria-label={`${p.common.cart}${count ? ` (${count})` : ""}`}
-      className="relative grid size-10 place-items-center rounded-full hover:bg-panel"
+      className="relative grid size-10 place-items-center rounded-none hover:bg-panel"
     >
       <ShoppingBag className="size-6" aria-hidden />
       {count > 0 ? (
         <span
           aria-hidden
-          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] font-bold text-cta-fg"
+          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-none bg-cta px-1 text-[11px] font-bold text-cta-fg"
         >
           {count}
         </span>
@@ -139,9 +173,11 @@ export function Header() {
   );
 
   return (
-    <header className="relative z-30 border-b border-sand bg-surface">
-      <div className={`${container} grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3`}>
-        <div className="flex items-center gap-2">
+    <header className="relative z-30 border-b border-gold/50 bg-surface">
+      <div
+        className={`${headerContainer} grid grid-cols-[auto_1fr_auto] items-center gap-1 py-3 sm:gap-3 lg:grid-cols-[1fr_auto_1fr]`}
+      >
+        <div className="flex items-center sm:gap-2">
           <button
             ref={menuBtn}
             type="button"
@@ -149,39 +185,55 @@ export function Header() {
             aria-controls="mobile-menu"
             aria-label={menuOpen ? p.common.close : p.common.menu}
             onClick={() => setMenuOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-full hover:bg-panel lg:hidden"
+            className="grid size-10 place-items-center rounded-none hover:bg-panel lg:hidden"
           >
             {menuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
           </button>
-          <SearchForm className="hidden w-full max-w-sm lg:flex" />
-        </div>
-        <Logo />
-        <div className="flex items-center justify-end gap-1 sm:gap-2">
           <button
             type="button"
             aria-expanded={searchOpen}
             aria-label={p.common.search}
             onClick={() => setSearchOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-full hover:bg-panel lg:hidden"
+            className="grid size-10 place-items-center rounded-none hover:bg-panel lg:hidden"
           >
             <Search className="size-6" aria-hidden />
           </button>
+          <SearchForm className="hidden w-full max-w-sm lg:flex" />
+        </div>
+        <Logo />
+        <div className="flex items-center justify-end sm:gap-2">
+          <div className="flex items-center lg:hidden">
+            <ThemeToggle compact />
+            <Link
+              to={switchLocalePath(pathname, otherLang)}
+              reloadDocument
+              hrefLang={otherLang}
+              aria-label={t.actions.language}
+              title={t.actions.language}
+              className="grid size-10 place-items-center rounded-none hover:bg-panel"
+            >
+              <span className="text-sm font-bold" aria-hidden>
+                {otherLang === "en" ? "EN" : "ع"}
+              </span>
+            </Link>
+          </div>
           <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle />
             {langLink}
           </div>
+          {wishLink}
           {cartLink}
         </div>
       </div>
 
       {searchOpen ? (
-        <div className={`${container} pb-3 lg:hidden`}>
+        <div className={`${headerContainer} pb-3 lg:hidden`}>
           <SearchForm focusOnMount />
         </div>
       ) : null}
 
       <nav aria-label="Main" className="hidden border-t border-sand lg:block">
-        <ul className={`${container} flex items-center justify-center gap-1 py-1 text-sm`}>
+        <ul className={`${headerContainer} flex items-center justify-center gap-1 py-1 text-sm`}>
           {NAV.map((item) => (
             <li key={item.key}>
               <NavLink
@@ -207,7 +259,7 @@ export function Header() {
             transition={{ duration: 0.18 }}
             className="absolute inset-x-0 top-full border-b border-sand bg-surface shadow-soft lg:hidden"
           >
-            <nav aria-label="Mobile" className={`${container} py-3`}>
+            <nav aria-label="Mobile" className={`${headerContainer} py-3`}>
               <ul className="grid gap-1">
                 {NAV.map((item) => (
                   <li key={item.key}>
@@ -220,10 +272,6 @@ export function Header() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex items-center gap-2 border-t border-sand pt-3">
-                <ThemeToggle />
-                {langLink}
-              </div>
             </nav>
           </motion.div>
         ) : null}

@@ -1,9 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
+import { is, sql } from "drizzle-orm";
+import { migrate } from "drizzle-orm/d1/migrator";
+import { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { getPlatformProxy } from "wrangler";
 import { customers } from "../../db/schema";
+import { createDb, schema as allTables } from "../../server/db";
 import {
   getCustomerSession,
   loginCustomer,
@@ -11,7 +12,6 @@ import {
   registerCustomer,
 } from "../../server/auth/customer";
 import { hit, TooManyRequestsError } from "../../server/security/throttle";
-import { TEST_URL } from "./global-setup";
 import { closeDb, db, reset } from "./helpers";
 
 beforeEach(reset);
@@ -78,27 +78,24 @@ describe("throttle", () => {
   it("allows up to the limit then blocks, and resets after the window", async () => {
     for (let i = 0; i < 3; i++) await hit(db, "k", 3, 60);
     await expect(hit(db, "k", 3, 60)).rejects.toBeInstanceOf(TooManyRequestsError);
-    await db.execute(sql`update rate_limits set reset_at = now() - interval '1 second' where key = 'k'`);
+    await db.run(sql`update rate_limits set reset_at = ${Date.now() - 1000} where key = 'k'`);
     await expect(hit(db, "k", 3, 60)).resolves.toBeUndefined();
   });
 });
 
 describe("schema", () => {
   it("builds from an empty database using only the checked-in migrations", async () => {
-    const admin = postgres(TEST_URL, { max: 1 });
-    const name = `shrouk_repro_${Date.now()}`;
-    await admin.unsafe(`create database ${name}`);
+    const proxy = await getPlatformProxy<{ DB: D1Database }>({ persist: false });
     try {
-      const url = TEST_URL.replace(/\/[^/]+$/, `/${name}`);
-      const fresh = postgres(url, { max: 1 });
-      await migrate(drizzle(fresh), { migrationsFolder: "db/migrations" });
-      const tables =
-        await fresh`select count(*)::int as n from information_schema.tables where table_schema = 'public' and table_name <> '__drizzle_migrations'`;
-      expect(tables[0]!.n).toBe(38);
-      await fresh.end();
+      const fresh = createDb(proxy.env.DB);
+      await migrate(fresh, { migrationsFolder: "db/migrations" });
+      const rows = await fresh.all<{ name: string }>(
+        sql`select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '_cf_%' and name not like '%migrations'`,
+      );
+      const expected = Object.values(allTables).filter((t) => is(t, SQLiteTable)).length;
+      expect(rows.length).toBe(expected);
     } finally {
-      await admin.unsafe(`drop database ${name} with (force)`);
-      await admin.end();
+      await proxy.dispose();
     }
   });
 });

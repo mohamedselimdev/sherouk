@@ -1,7 +1,6 @@
 /**
- * DEMO DATA — placeholder branches and blog posts, plus colour display names.
- * Branches and blog move to the database/CMS in later phases; the product catalog already lives in PostgreSQL.
- * None of these names, prices, branches or articles are real business information.
+ * Static store data: branch list, blog post seeds and colour display names.
+ * Replace branch details with verified business data before launch.
  */
 import type { Locale } from "~/i18n/config";
 
@@ -34,7 +33,8 @@ export type DemoBranch = {
   city: L10n;
   address: L10n;
   phone: string;
-  hours: L10n;
+  /** Left out until the store confirms its opening hours. */
+  hours?: L10n;
   image: string;
   main?: boolean;
   /** Search query for the directions link; real coordinates arrive with verified branch data. */
@@ -43,47 +43,27 @@ export type DemoBranch = {
 
 export const BRANCHES: DemoBranch[] = [
   {
-    slug: "demo-zamalek",
-    name: { ar: "فرع الزمالك (تجريبي)", en: "Zamalek branch (demo)" },
-    city: { ar: "القاهرة", en: "Cairo" },
-    address: { ar: "عنوان تجريبي — الزمالك، القاهرة", en: "Demo address — Zamalek, Cairo" },
-    phone: "+20 10 0000 0001",
-    hours: { ar: "10:00 ص إلى 11:00 م", en: "10:00 AM – 11:00 PM" },
-    image: "/assets/lifestyle/portrait-man-editorial.webp",
+    slug: "6-october-el-hosary",
+    name: { ar: "فرع 6 أكتوبر", en: "6th of October branch" },
+    city: { ar: "6 أكتوبر", en: "6th of October" },
+    address: {
+      ar: "الحصري، بجوار البنك العربي، 6 أكتوبر",
+      en: "El Hosary, next to Arab Bank, 6th of October",
+    },
+    phone: "+20 100 213 7159",
+    image: "/assets/branches/shrouk-storefront-concept.webp",
     main: true,
-    mapQuery: "Zamalek Cairo",
-  },
-  {
-    slug: "demo-nasr-city",
-    name: { ar: "فرع مدينة نصر (تجريبي)", en: "Nasr City branch (demo)" },
-    city: { ar: "القاهرة", en: "Cairo" },
-    address: { ar: "عنوان تجريبي — مدينة نصر، القاهرة", en: "Demo address — Nasr City, Cairo" },
-    phone: "+20 10 0000 0002",
-    hours: { ar: "10:00 ص إلى 11:00 م", en: "10:00 AM – 11:00 PM" },
-    image: "/assets/lifestyle/portrait-woman-frames.webp",
-    mapQuery: "Nasr City Cairo",
-  },
-  {
-    slug: "demo-alexandria",
-    name: { ar: "فرع الإسكندرية (تجريبي)", en: "Alexandria branch (demo)" },
-    city: { ar: "الإسكندرية", en: "Alexandria" },
-    address: { ar: "عنوان تجريبي — الإسكندرية", en: "Demo address — Alexandria" },
-    phone: "+20 10 0000 0003",
-    hours: { ar: "10:00 ص إلى 10:00 م", en: "10:00 AM – 10:00 PM" },
-    image: "/assets/lifestyle/portrait-woman-sunglasses.webp",
-    mapQuery: "Alexandria Egypt",
-  },
-  {
-    slug: "demo-mansoura",
-    name: { ar: "فرع المنصورة (تجريبي)", en: "Mansoura branch (demo)" },
-    city: { ar: "المنصورة", en: "Mansoura" },
-    address: { ar: "عنوان تجريبي — المنصورة", en: "Demo address — Mansoura" },
-    phone: "+20 10 0000 0004",
-    hours: { ar: "10:00 ص إلى 10:00 م", en: "10:00 AM – 10:00 PM" },
-    image: "/assets/lifestyle/portrait-child-frames.webp",
-    mapQuery: "Mansoura Egypt",
+    mapQuery: "29.970900,30.941732",
   },
 ];
+
+/** The store's public social accounts. */
+export const SOCIAL = {
+  instagram: "https://www.instagram.com/shorouk.optics/",
+  facebook: "https://www.facebook.com/share/18sLG2ZXtM/",
+  tiktok: "https://www.tiktok.com/@shorouk.optics",
+  whatsapp: "https://wa.me/201002137159",
+} as const;
 
 export type DemoPost = {
   slug: string;
@@ -110,7 +90,7 @@ export const POSTS: DemoPost[] = [
       ar: "دليل يساعدك على معرفة شكل وجهك وأفضل الإطارات التي تبرز ملامحك.",
       en: "A guide to your face shape and the frames that flatter it.",
     },
-    image: "/assets/hero/hero-desktop-text-free.webp",
+    image: "/assets/categories/women-fashion.webp",
   },
   {
     slug: "contact-lens-basics",
@@ -120,7 +100,7 @@ export const POSTS: DemoPost[] = [
       ar: "مقدمة عامة للاستخدام والعناية. استشيري طبيب العيون قبل الاستخدام.",
       en: "A general intro to use and care. Consult an eye doctor first.",
     },
-    image: "/assets/lifestyle/closeup-eye.webp",
+    image: "/assets/categories/contact-lenses.webp",
   },
   {
     slug: "sunglasses-trends",
@@ -130,7 +110,7 @@ export const POSTS: DemoPost[] = [
       ar: "نظرة على الأشكال والألوان الرائجة هذا الموسم.",
       en: "A look at the shapes and colours trending this season.",
     },
-    image: "/assets/products/photographic-previews/tortoise-sunglasses-crop.webp",
+    image: "/assets/banners/campaign-women.webp",
   },
   {
     slug: "daily-eye-care",
@@ -140,7 +120,7 @@ export const POSTS: DemoPost[] = [
       ar: "عادات بسيطة تخفف إجهاد العين أمام الشاشات.",
       en: "Simple habits that ease screen-related eye strain.",
     },
-    image: "/assets/backgrounds/leaf-shadow-wall.webp",
+    image: "/assets/categories/optical.webp",
   },
   {
     slug: "sun-protection",
@@ -150,8 +130,7 @@ export const POSTS: DemoPost[] = [
       ar: "لماذا تعد حماية العينين من الأشعة فوق البنفسجية مهمة.",
       en: "Why UV protection matters for your eyes.",
     },
-    image: "/assets/lifestyle/portrait-man-sunglasses.webp",
+    image: "/assets/categories/men-fashion.webp",
   },
 ];
 
-export const postBySlug = (slug: string | undefined) => POSTS.find((p) => p.slug === slug);

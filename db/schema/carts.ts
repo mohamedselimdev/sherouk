@@ -1,24 +1,25 @@
 import { sql } from "drizzle-orm";
-import { check, integer, pgTable, primaryKey, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { NOW_MS, id, timestamp } from "./columns";
 import { customers } from "./identity";
 import { productVariants } from "./catalog";
 
 /** Guest or customer cart. Server-side cart logic and pricing arrive in Phase 4; the shape is fixed now. */
-export const carts = pgTable("carts", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+export const carts = sqliteTable("carts", {
+  id: id(),
+  customerId: text("customer_id").references(() => customers.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").notNull().default(NOW_MS),
+  updatedAt: timestamp("updated_at").notNull().default(NOW_MS),
+  expiresAt: timestamp("expires_at").notNull(),
 });
 
-export const cartLines = pgTable(
+export const cartLines = sqliteTable(
   "cart_lines",
   {
-    cartId: uuid("cart_id")
+    cartId: text("cart_id")
       .notNull()
       .references(() => carts.id, { onDelete: "cascade" }),
-    variantId: uuid("variant_id")
+    variantId: text("variant_id")
       .notNull()
       .references(() => productVariants.id, { onDelete: "cascade" }),
     quantity: integer("quantity").notNull(),

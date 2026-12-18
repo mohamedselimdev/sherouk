@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { Lock, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import type { Route } from "./+types/cart";
-import { colorName } from "~/demo/data";
+import { colorHex, colorName } from "~/demo/data";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { formatEGP } from "~/lib/format";
@@ -17,7 +17,6 @@ import {
   ProductCard,
   ProductImage,
   SectionHeading,
-  TrustStrip,
 } from "~/components/ui";
 import { listStoreProducts } from "../../server/catalog/store";
 import { GOVERNORATES } from "../../server/fulfillment/governorates";
@@ -29,13 +28,13 @@ export function meta({ params }: Route.MetaArgs) {
 }
 
 export async function loader({ context }: Route.LoaderArgs) {
-  const products = await listStoreProducts(getScope(context).catalogDb);
+  const products = await listStoreProducts(getScope(context).db);
   return { suggestions: products.slice(0, 4) };
 }
 
 export default function Cart({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
-  const { lines, setQty, remove, count, prefs, setPrefs } = useCart();
+  const { lines, setQty, remove, chooseColor, count, prefs, setPrefs } = useCart();
   const quote = useQuote(lang, lines, { governorate: prefs.governorate, coupon: prefs.coupon });
   const priced = new Map(quote.quote?.lines.map((l) => [l.variantId, l.unitPricePiasters]));
 
@@ -72,9 +71,33 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
                         {line.name[lang]}
                       </Link>
                     </h2>
-                    <p className="text-sm text-muted">
-                      {p.common.colors}: {colorName(line.colorKey, lang)}
-                    </p>
+                    {line.needsColor && line.colors ? (
+                      <fieldset className="mt-2 rounded-input border border-dashed border-cta p-2">
+                        <legend className="px-1 text-xs font-semibold text-cta">
+                          {p.checkout.pickColor}
+                        </legend>
+                        <div className="flex flex-wrap gap-2">
+                          {line.colors.map((c) => (
+                            <button
+                              key={c.variantId}
+                              type="button"
+                              onClick={() => chooseColor(line.variantId, c)}
+                              className="inline-flex min-h-11 items-center gap-2 rounded-none border border-sand bg-surface px-3 text-sm hover:border-cta"
+                            >
+                              <span
+                                className="block size-4 rounded-none border border-black/20"
+                                style={{ background: colorHex(c.colorKey) }}
+                              />
+                              {colorName(c.colorKey, lang)}
+                            </button>
+                          ))}
+                        </div>
+                      </fieldset>
+                    ) : (
+                      <p className="text-sm text-muted">
+                        {p.common.colors}: {colorName(line.colorKey, lang)}
+                      </p>
+                    )}
                     <p className="mt-1 text-sm">{formatEGP(unit, lang)}</p>
                     <div className="mt-3 flex items-center gap-3">
                       <div
@@ -121,7 +144,7 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
               );
             })}
           </ul>
-          <div className="grid h-fit grid-cols-[minmax(0,1fr)] gap-4">
+          <div className="grid h-fit grid-cols-[minmax(0,1fr)] gap-4 lg:sticky lg:top-6">
             <label className="block text-sm font-medium">
               {p.cart.governorateLabel}
               <select
@@ -156,10 +179,9 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
         </div>
       )}
 
-      <TrustStrip className="mt-8" />
       <section className="mt-10">
         <SectionHeading title={p.cart.alsoLike} />
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           {loaderData.suggestions.map((x) => (
             <li key={x.id}>
               <ProductCard product={x} />

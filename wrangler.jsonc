@@ -1,9 +1,9 @@
 /**
  * Cloudflare Worker configuration. Secrets are NOT here: use `.dev.vars` locally and `wrangler secret put` when deployed
- * (SESSION_SECRET, MFA_ENCRYPTION_KEY, later PAYMOB_*, TURNSTILE_SECRET_KEY).
+ * (SESSION_SECRET, later PAYMOB_*, TURNSTILE_SECRET_KEY).
  *
- * Environments: the top level is local development. `env.production` is the only deployed environment (there is no staging).
- * The Hyperdrive/R2 IDs below are placeholders until real resources exist (see docs/deployment.md).
+ * Environments: the top level is local development and `env.production` is the only deployed one (see
+ * docs/deployment.md). The all-zero D1 id below belongs to the local simulator.
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
@@ -20,25 +20,17 @@
 	"observability": { "enabled": true },
 	"upload_source_maps": true,
 
-	// HYPERDRIVE: caching DISABLED. Sessions, permissions, cart, checkout, inventory, payments, admin.
-	// HYPERDRIVE_CATALOG: caching ENABLED. Stale-tolerant public catalog/content reads only.
-	"hyperdrive": [
-		{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000", "localConnectionString": "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev" },
-		{ "binding": "HYPERDRIVE_CATALOG", "id": "00000000000000000000000000000000", "localConnectionString": "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev" }
-	],
+	"d1_databases": [{ "binding": "DB", "database_name": "shrouk-dev", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "db/migrations" }],
 
 	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-dev" }],
 
 	"env": {
 		"production": {
 			"name": "shrouk-eyewear-production",
-			"vars": { "APP_ENV": "production", "SITE_URL": "https://example.invalid", "ENABLE_COD": "false" },
+			"vars": { "APP_ENV": "production", "SITE_URL": "https://shrouk-eyewear-production.mohamedselim.workers.dev", "ENABLE_COD": "true" },
 			"triggers": { "crons": ["*/5 * * * *"] },
-			"hyperdrive": [
-				{ "binding": "HYPERDRIVE", "id": "f578c55b47af4e90b4f1024f92931166" },
-				{ "binding": "HYPERDRIVE_CATALOG", "id": "1e5ce33cdcaa49d685d8303e56fe9145" }
-			],
-			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media" }]
+			"d1_databases": [{ "binding": "DB", "database_name": "shrouk-production", "database_id": "d1cea6ab-9101-4856-a10e-c1ac683f0123", "migrations_dir": "db/migrations" }],
+			"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "shrouk-media-production" }]
 		}
 	}
 }

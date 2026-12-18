@@ -4,19 +4,14 @@ import { auditEntries, invites, sessions, users } from "../../db/schema";
 import {
   acceptInvite,
   AuthError,
-  confirmMfaEnrolment,
   createInvite,
   csrfToken,
   getStaffSession,
   loginWithPassword,
   logoutStaff,
   revokeAllSessions,
-  startMfaEnrolment,
   verifyCsrf,
-  verifyMfa,
 } from "../../server/auth/staff";
-import { decryptSecret } from "../../server/security/crypto";
-import { totpCode } from "../../server/security/totp";
 import { TooManyRequestsError } from "../../server/security/throttle";
 import { CFG, closeDb, db, makeStaff, reset, TEST_PASSWORD } from "./helpers";
 
@@ -28,30 +23,25 @@ const login = (email: string, password = TEST_PASSWORD, ip = "1.1.1.1") =>
 
 async function fullLogin(email: string) {
   const { token } = await login(email);
-  let session = (await getStaffSession(db, token))!;
-  if (!session.user.mfaEnrolled) {
-    const { secret } = await startMfaEnrolment(db, CFG, session);
-    await confirmMfaEnrolment(db, CFG, session, await totpCode(secret, Date.now()));
-  } else {
-    const [u] = await db.select().from(users).where(eq(users.id, session.user.id));
-    await verifyMfa(
-      db,
-      CFG,
-      session,
-      await totpCode(await decryptSecret(u!.mfaSecretEnc!, CFG.mfaKey), Date.now()),
-    );
-  }
-  session = (await getStaffSession(db, token))!;
-  return { token, session };
+  return { token, session: (await getStaffSession(db, token))! };
 }
 
 describe("staff login", () => {
-  it("a password alone yields a session that is NOT mfa-verified", async () => {
+  it("the right password yields a full session at once", async () => {
     await makeStaff("a@shrouk.test", "hq_admin");
     const { token } = await login("a@shrouk.test");
     const s = await getStaffSession(db, token);
     expect(s).not.toBeNull();
-    expect(s!.mfaVerified).toBe(false);
+    const [row] = await db.select().from(sessions).where(eq(sessions.id, s!.sessionId));
+    expect(row!.expiresAt.getTime() - Date.now()).toBeGreaterThan(11 * 3600_000);
+  });
+
+  it("a leftover half-finished session from the old two-step login is rejected", async () => {
+    await makeStaff("a@shrouk.test", "hq_admin");
+    const { token } = await login("a@shrouk.test");
+    const s = (await getStaffSession(db, token))!;
+    await db.update(sessions).set({ mfaVerifiedAt: null }).where(eq(sessions.id, s.sessionId));
+    expect(await getStaffSession(db, token)).toBeNull();
   });
 
   it("wrong password and unknown email fail with the same error", async () => {
@@ -85,45 +75,6 @@ describe("staff login", () => {
     const id = await makeStaff("a@shrouk.test", "hq_admin");
     await db.update(users).set({ status: "disabled" }).where(eq(users.id, id));
     await expect(login("a@shrouk.test")).rejects.toMatchObject({ code: "invalid_credentials" });
-  });
-});
-
-describe("mfa", () => {
-  it("enrols with a valid code and promotes the session", async () => {
-    await makeStaff("a@shrouk.test", "hq_admin");
-    const { session } = await fullLogin("a@shrouk.test");
-    expect(session.mfaVerified).toBe(true);
-    expect(session.user.mfaEnrolled).toBe(true);
-  });
-
-  it("stores the TOTP secret encrypted, never in plaintext", async () => {
-    await makeStaff("a@shrouk.test", "hq_admin");
-    const { token } = await login("a@shrouk.test");
-    const s = (await getStaffSession(db, token))!;
-    const { secret } = await startMfaEnrolment(db, CFG, s);
-    const [u] = await db.select().from(users).where(eq(users.id, s.user.id));
-    expect(u!.mfaSecretEnc).toBeTruthy();
-    expect(u!.mfaSecretEnc).not.toContain(secret);
-  });
-
-  it("rejects a wrong code and does not promote", async () => {
-    await makeStaff("a@shrouk.test", "hq_admin");
-    const { token } = await login("a@shrouk.test");
-    const s = (await getStaffSession(db, token))!;
-    await startMfaEnrolment(db, CFG, s);
-    await expect(confirmMfaEnrolment(db, CFG, s, "000000")).rejects.toMatchObject({ code: "invalid_code" });
-    expect((await getStaffSession(db, token))!.mfaVerified).toBe(false);
-  });
-
-  it("refuses to reuse the same code on the next login", async () => {
-    await makeStaff("a@shrouk.test", "hq_admin");
-    const first = await fullLogin("a@shrouk.test");
-    await logoutStaff(db, first.session);
-    const { token } = await login("a@shrouk.test");
-    const s = (await getStaffSession(db, token))!;
-    const [u] = await db.select().from(users).where(eq(users.id, s.user.id));
-    const code = await totpCode(await decryptSecret(u!.mfaSecretEnc!, CFG.mfaKey), Date.now());
-    await expect(verifyMfa(db, CFG, s, code)).rejects.toMatchObject({ code: "invalid_code" });
   });
 });
 
@@ -227,14 +178,14 @@ describe("invites", () => {
 });
 
 describe("audit", () => {
-  it("records failed logins and successful mfa without secrets", async () => {
+  it("records failed and successful logins without secrets", async () => {
     await makeStaff("a@shrouk.test", "hq_admin");
     await login("a@shrouk.test", "wrong wrong wrong").catch(() => {});
     await fullLogin("a@shrouk.test");
     const entries = await db.select().from(auditEntries);
     const actions = entries.map((e) => e.action);
     expect(actions).toContain("auth.login_failed");
-    expect(actions).toContain("auth.mfa_enrolled");
+    expect(actions).toContain("auth.password_ok");
     expect(JSON.stringify(entries)).not.toContain(TEST_PASSWORD);
   });
 });

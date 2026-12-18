@@ -12,7 +12,7 @@ test("root redirects to Arabic and unknown locale is 404", async ({ page }) => {
   expect((await page.goto("/fr"))?.status()).toBe(404);
 });
 
-test("developer credit is present, links out safely, sits at the right edge in both locales", async ({
+test("developer credit is present, opens in the same tab, sits at the right edge in both locales", async ({
   page,
 }) => {
   for (const lang of ["ar", "en"]) {
@@ -20,7 +20,9 @@ test("developer credit is present, links out safely, sits at the right edge in b
     await page.goto(`/${lang}`);
     const link = page.getByRole("link", { name: "Developed by Mohamed Selim" });
     await expect(link).toHaveAttribute("href", "https://mohamedselim.dev/ar");
-    await expect(link).toHaveAttribute("rel", /noopener/);
+    // Same tab: in-app browsers (Instagram, WhatsApp) often drop new-tab links.
+    await expect(link).not.toHaveAttribute("target", "_blank");
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const box = (await link.boundingBox())!;
     expect(box.x + box.width).toBeGreaterThan(1440 - 80);
     await expect(page.locator("footer")).toHaveCount(1);
@@ -35,8 +37,21 @@ test("theme cookie applies dark and light", async ({ page, context }) => {
   }
 });
 
+test("theme and language controls sit in the header bar on phone and tablet without overflow", async ({
+  page,
+}) => {
+  for (const width of [360, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/ar");
+    const bar = page.locator("header > div").first();
+    await expect(bar.getByRole("button", { name: /^(داكن|فاتح)$/ })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "English" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
 test("skip link is the first tab stop", async ({ page }) => {
-  await page.goto("/en");
+  await open(page, "/en");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 });
@@ -73,7 +88,7 @@ test("checkout shows the cash-on-delivery option only when the server flag is on
   page,
 }) => {
   await page.goto("/en/checkout");
-  await expect(page.getByRole("heading", { name: "Your cart has no items." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your cart is empty" })).toBeVisible();
   const cart = await demoCart(["classic-sunglasses"]);
   await page.addInitScript((c) => localStorage.setItem("shrouk-demo-cart-v2", JSON.stringify(c)), cart);
   await page.goto("/en/checkout");
@@ -91,4 +106,12 @@ test("mobile menu opens and closes with Escape", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
+});
+
+test("announcement strip keeps moving even with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/ar");
+  const x = () => page.locator(".announcement-marquee").evaluate((el) => el.getBoundingClientRect().x);
+  const before = await x();
+  await expect.poll(x).not.toBe(before);
 });

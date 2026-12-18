@@ -19,7 +19,7 @@ const input = (over: Record<string, unknown> = {}) => ({
   slugAr: "مقال-تجريبي",
   slugEn: "first-post",
   category: "guide",
-  coverImage: "/assets/hero/hero-desktop-text-free.webp",
+  coverImage: "/assets/hero/hero-desktop-sunrise.webp",
   titleAr: "عنوان",
   titleEn: "Title",
   excerptAr: "ملخص",

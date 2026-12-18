@@ -9,7 +9,7 @@ import { pageMeta, siteOrigin } from "~/lib/seo";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { dictionaries } from "~/i18n/dictionary";
 import { useT } from "~/i18n/context";
-import { btnOutline, btnPrimary, Breadcrumbs, container, DemoBadge, ProductCard } from "~/components/ui";
+import { btnOutline, btnPrimary, Breadcrumbs, container, ProductCard } from "~/components/ui";
 
 const SORTS = ["featured", "price-asc", "price-desc"] as const;
 type Sort = (typeof SORTS)[number];
@@ -26,7 +26,7 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   const lang = url.pathname.split("/")[1];
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const scope = getScope(context);
-  const db = scope.catalogDb;
+  const db = scope.db;
   const [categories, all] = await Promise.all([listStoreCategories(db, locale), listStoreProducts(db)]);
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
   const category = params.category;
@@ -162,7 +162,7 @@ function FilterForm({
                 className="peer sr-only"
               />
               <span
-                className="block size-7 rounded-full border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
+                className="block size-7 rounded-none border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
                 style={{ background: COLORS[c].hex }}
               />
               <span className="sr-only">{COLORS[c].name[lang]}</span>
@@ -244,9 +244,6 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
             ]}
           />
           <h1 className="mt-2 text-3xl font-bold">{title}</h1>
-          <div className="mt-2">
-            <DemoBadge />
-          </div>
         </div>
       </section>
 
@@ -265,7 +262,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
           aria-label={p.shop.filtersTitle}
           className={
             sheet
-              ? "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-soft lg:static lg:z-auto lg:max-h-none lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
+              ? "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-none-2xl bg-surface p-5 shadow-soft lg:static lg:z-auto lg:max-h-none lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
               : "hidden lg:block"
           }
         >
@@ -275,7 +272,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
               type="button"
               onClick={() => setSheet(false)}
               aria-label={p.common.close}
-              className="grid size-9 place-items-center rounded-full hover:bg-panel lg:hidden"
+              className="grid size-9 place-items-center rounded-none hover:bg-panel lg:hidden"
             >
               <X className="size-5" aria-hidden />
             </button>
@@ -357,7 +354,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
           ) : (
             <ul
               className={
-                view === "list" ? "grid gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                view === "list" ? "grid gap-3" : "grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-3"
               }
             >
               {items.map((product) => (

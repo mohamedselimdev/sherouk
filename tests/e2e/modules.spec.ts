@@ -1,14 +1,12 @@
 import { eq, like } from "drizzle-orm";
 import { expect, test } from "@playwright/test";
 import { branches, coupons, posts, rateLimits, supportTickets } from "../../db/schema";
-import { createDb } from "../../server/db";
+import { openLocalDb } from "../../scripts/local-db";
 import { createOrder } from "../../server/orders/service";
 import { cleanup, loginAsStaff, makeStaff, type TestStaff } from "./support";
 import { resetOrdersAndStock, seededProduct } from "./orders-support";
 
 test.describe.configure({ mode: "serial" });
-
-const DEV_URL = "postgres://shrouk:shrouk_local_only@127.0.0.1:54329/shrouk_dev";
 
 let hq: TestStaff;
 let finance: TestStaff;
@@ -20,12 +18,12 @@ let nasr: string;
 test.beforeAll(async () => {
   await cleanup();
   {
-    const { db, close } = createDb(DEV_URL, 1);
+    const { db, close } = await openLocalDb();
     await db.delete(rateLimits).where(like(rateLimits.key, "ticket:%"));
     await close();
   }
   await resetOrdersAndStock();
-  const { db, close } = createDb(DEV_URL, 2);
+  const { db, close } = await openLocalDb();
   try {
     zamalek = (
       await db.select({ id: branches.id }).from(branches).where(eq(branches.slug, "demo-zamalek"))
@@ -54,7 +52,7 @@ test.beforeAll(async () => {
   managerZamalek = await makeStaff("mod-mgr", "branch_manager", zamalek);
 });
 test.afterAll(async () => {
-  const { db, close } = createDb(DEV_URL, 2);
+  const { db, close } = await openLocalDb();
   try {
     await db.delete(posts).where(like(posts.slugEn, "e2e-post-%"));
     await db.delete(supportTickets).where(like(supportTickets.message, "E2E contact%"));
@@ -115,10 +113,46 @@ test("branch edits are saved for the own branch and refused for another", async 
     headers: { origin: "http://localhost:5173" },
   });
   expect(res.status()).toBeLessThan(500);
-  const { db, close } = createDb(DEV_URL, 1);
+  const { db, close } = await openLocalDb();
   try {
     const [b] = await db.select().from(branches).where(eq(branches.id, nasr));
     expect(b!.phone).toBe("+20 10 0000 0002");
+  } finally {
+    await close();
+  }
+});
+
+test("company staff add a branch, it shows on the site, and removing it hides it", async ({ page }) => {
+  const name = `E2E Branch ${Date.now()}`;
+  await loginAsStaff(page, hq);
+  await page.goto("/en/admin/branches");
+  await page.waitForSelector("html[data-hydrated]");
+  await page.locator("summary", { hasText: "Add branch" }).click();
+  for (const [label, value] of [
+    ["Branch name (Arabic)", name],
+    ["Branch name (English)", name],
+    ["City (Arabic)", "Giza"],
+    ["City (English)", "Giza"],
+    ["Address (Arabic)", "Test street"],
+    ["Address (English)", "Test street"],
+  ] as const) {
+    await page.getByLabel(label).fill(value);
+  }
+  await page.getByRole("button", { name: "Add branch" }).click();
+  const card = page.locator("main > div li, main ul > li", { hasText: `Confirm removing ${name}` }).first();
+  await expect(card).toBeAttached();
+  await page.goto("/en/branches");
+  await expect(page.getByRole("heading", { name })).toBeAttached();
+  await page.goto("/en/admin/branches");
+  await page.waitForSelector("html[data-hydrated]");
+  await card.locator("summary", { hasText: "Remove branch" }).click();
+  await page.getByRole("button", { name: `Confirm removing ${name}` }).click();
+  await expect(page.getByRole("button", { name: `Confirm removing ${name}` })).toHaveCount(0);
+  await page.goto("/en/branches");
+  await expect(page.getByText(name)).toHaveCount(0);
+  const { db, close } = await openLocalDb();
+  try {
+    await db.delete(branches).where(like(branches.slug, "branch-%"));
   } finally {
     await close();
   }

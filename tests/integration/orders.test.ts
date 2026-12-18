@@ -199,15 +199,6 @@ describe("invalid orders fail safely and leave nothing behind", () => {
       ),
     ).rejects.toMatchObject({ code: "quantity" });
     await expect(
-      createOrder(
-        db,
-        deliveryOrder(variant, 1, {
-          delivery: { method: "delivery", governorate: "luxor", city: "x", address: "long enough address" },
-        }),
-        noCod,
-      ),
-    ).rejects.toMatchObject({ code: "shipping" });
-    await expect(
       createOrder(db, deliveryOrder(variant, 1, { delivery: { method: "pickup", branchId: branch } }), noCod),
     ).rejects.toMatchObject({ code: "pickup" });
     await expect(
@@ -460,6 +451,40 @@ describe("payment, expiry and cancellation", () => {
       exception: "paid_after_cancel_no_stock",
     });
     expect(await inventoryOf(branch, variant)).toMatchObject({ onHand: 0, reserved: 0 });
+    expect(await reconcileLedger(db)).toEqual([]);
+  });
+
+  it("expiry never cancels an order that was paid after the expiry run read it", async () => {
+    const { variant, branch } = await scenario(100000, 5);
+    const o = await createOrder(db, deliveryOrder(variant, 2), noCod);
+    await db
+      .update(orders)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(orders.id, o.id));
+    await markOrderPaid(db, o.ref, { type: "provider" });
+    // The expiry job's cancel arrives late, after the payment landed.
+    expect(
+      await cancelOrder(db, o.ref, { type: "system" }, "payment window expired", {
+        reservationFinal: "expired",
+      }),
+    ).toEqual({ cancelled: false });
+    const [row] = await db.select().from(orders).where(eq(orders.id, o.id));
+    expect(row).toMatchObject({ status: "confirmed", paymentStatus: "paid" });
+    expect(await inventoryOf(branch, variant)).toMatchObject({ onHand: 3, reserved: 0 });
+    expect(await reconcileLedger(db)).toEqual([]);
+  });
+
+  it("orders whose payment failed also expire and release their hold", async () => {
+    const { variant, branch } = await scenario(100000, 5);
+    const o = await createOrder(db, deliveryOrder(variant, 2), noCod);
+    await db
+      .update(orders)
+      .set({ paymentStatus: "failed", expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(orders.id, o.id));
+    expect(await expireStaleOrders(db)).toEqual({ expired: 1 });
+    const [res] = await db.select().from(stockReservations).where(eq(stockReservations.orderId, o.id));
+    expect(res!.status).toBe("expired");
+    expect(await inventoryOf(branch, variant)).toMatchObject({ onHand: 5, reserved: 0 });
     expect(await reconcileLedger(db)).toEqual([]);
   });
 

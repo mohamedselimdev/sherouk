@@ -23,7 +23,11 @@ export function loader({ request }: Route.LoaderArgs) {
 }
 
 export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
   { rel: "icon", href: "/assets/brand/favicon.svg", type: "image/svg+xml" },
+  { rel: "icon", href: "/assets/brand/favicon-32.png", type: "image/png", sizes: "32x32" },
+  { rel: "apple-touch-icon", href: "/assets/brand/favicon-180.png" },
+  { rel: "manifest", href: "/site.webmanifest" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -40,6 +44,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#171514" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="SHROUK" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Meta />
         <Links />
@@ -57,6 +66,9 @@ export default function App() {
   useEffect(() => {
     // Lets end-to-end tests wait until React handlers are attached.
     document.documentElement.dataset.hydrated = "true";
+    if ("serviceWorker" in navigator && import.meta.env.PROD) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
   }, []);
   return <Outlet />;
 }
@@ -65,6 +77,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
     <main className="mx-auto max-w-xl px-4 py-24 text-center">
+      <title>{notFound ? "404 | SHROUK" : "Error | SHROUK"}</title>
       <h1 className="text-3xl font-bold">{notFound ? "404" : "Error"}</h1>
       <p className="mt-3 text-muted">
         {notFound ? "Page not found | الصفحة غير موجودة" : "Something went wrong | حدث خطأ"}
