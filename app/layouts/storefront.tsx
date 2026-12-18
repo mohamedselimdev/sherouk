@@ -5,6 +5,7 @@ import { LocaleProvider, useT } from "~/i18n/context";
 import { CartProvider } from "~/lib/cart";
 import { SiteProvider } from "~/lib/site";
 import { AnnouncementBar } from "~/components/announcement";
+import { CartToast } from "~/components/cart-toast";
 import { Footer } from "~/components/footer";
 import { Header } from "~/components/header";
 import { getScope } from "../../server/http/session";
@@ -43,6 +44,7 @@ function Shell() {
         <Outlet />
       </main>
       <Footer />
+      <CartToast />
     </div>
   );
 }

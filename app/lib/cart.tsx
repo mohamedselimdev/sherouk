@@ -34,6 +34,9 @@ type CartApi = {
   subtotal: number;
   prefs: CheckoutPrefs;
   ready: boolean;
+  /** The item just added, shown in the confirmation toast; null when dismissed. */
+  lastAdded: { name: L10n; image: string | null; qty: number } | null;
+  dismissAdded: () => void;
   add: (product: StoreProduct, color: StoreColor, qty?: number, picked?: boolean) => void;
   /** Swap a line to another colour (variant) of the same product. */
   chooseColor: (variantId: string, to: { variantId: string; colorKey: string; price: number }) => void;
@@ -85,6 +88,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [prefs, setPrefsState] = useState<CheckoutPrefs>({ governorate: "", coupon: "" });
   const [ready, setReady] = useState(false);
+  const [lastAdded, setLastAdded] = useState<CartApi["lastAdded"]>(null);
+  const dismissAdded = useCallback(() => setLastAdded(null), []);
 
   useEffect(() => {
     // Hydrate from localStorage after mount; reading it during render would mismatch the server HTML.
@@ -106,6 +111,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [lines, prefs, ready]);
 
   const add = useCallback((product: StoreProduct, color: StoreColor, qty = 1, picked = true) => {
+    setLastAdded({ name: product.name, image: product.image, qty: Math.min(MAX_QTY, qty) });
     setLines((prev) => {
       const found = prev.find((l) => l.variantId === color.variantId);
       if (found) return prev.map((l) => (l === found ? { ...l, qty: Math.min(MAX_QTY, l.qty + qty) } : l));
@@ -119,7 +125,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           colorKey: color.colorKey,
           price: color.price,
           qty: Math.min(MAX_QTY, qty),
-          colors: product.colors.map((c) => ({ variantId: c.variantId, colorKey: c.colorKey, price: c.price })),
+          colors: product.colors.map((c) => ({
+            variantId: c.variantId,
+            colorKey: c.colorKey,
+            price: c.price,
+          })),
           needsColor: !picked && product.colors.length > 1,
         },
       ];
@@ -134,10 +144,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (twin) {
           return prev
             .filter((l) => l !== from)
-            .map((l) => (l === twin ? { ...l, qty: Math.min(MAX_QTY, l.qty + from.qty), needsColor: false } : l));
+            .map((l) =>
+              l === twin ? { ...l, qty: Math.min(MAX_QTY, l.qty + from.qty), needsColor: false } : l,
+            );
         }
         return prev.map((l) =>
-          l === from ? { ...l, variantId: to.variantId, colorKey: to.colorKey, price: to.price, needsColor: false } : l,
+          l === from
+            ? { ...l, variantId: to.variantId, colorKey: to.colorKey, price: to.price, needsColor: false }
+            : l,
         );
       });
     },
@@ -164,6 +178,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       subtotal: lines.reduce((n, l) => n + l.price * l.qty, 0),
       prefs,
       ready,
+      lastAdded,
+      dismissAdded,
       add,
       chooseColor,
       setQty,
@@ -171,7 +187,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setPrefs,
       clear,
     }),
-    [lines, prefs, ready, add, chooseColor, setQty, remove, setPrefs, clear],
+    [lines, prefs, ready, lastAdded, dismissAdded, add, chooseColor, setQty, remove, setPrefs, clear],
   );
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
