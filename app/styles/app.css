@@ -11,17 +11,17 @@
   /* Luxury light: warm pearl white, espresso-brown accent. */
   --bg: #fcfaf7;
   --surface: #ffffff;
-  --panel: #f5f0ea;
-  --fg: #1a1613;
-  --muted: #6a5d53;
-  --brand: #8a5a38;
+  --panel: #f1f0ee;
+  --fg: #171514;
+  --muted: #5f5b57;
+  --brand: #ff6a00;
   --gold: #b88a4a;
   /* #7a4a2c keeps 7:1 with white text. */
-  --cta: #7a4a2c;
+  --cta: #171514;
   --cta-fg: #ffffff;
-  --sand: #e6dccf;
-  --brown: #4a2f21;
-  --footer-bg: #14110f;
+  --sand: #dcdad7;
+  --brown: #171514;
+  --footer-bg: #171514;
   --footer-fg: #f5efe8;
   color-scheme: light;
 }

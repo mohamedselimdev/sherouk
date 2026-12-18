@@ -363,19 +363,19 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="relative isolate overflow-hidden bg-[#fff8f0] text-[#191715]">
+    <section className="relative isolate overflow-hidden bg-[#f1f0ee] text-[#171514]">
       <img
         src={image}
         alt=""
         fetchPriority="high"
         className="absolute inset-0 -z-10 size-full object-cover object-right"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0] via-[#fff8f0]/80 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1f0ee] via-[#f1f0ee]/80 to-transparent" />
       <div className={`${container} py-12 sm:py-16 lg:py-20`}>
         <div className="mr-auto max-w-xl">
           {eyebrow ? <p className="text-sm font-semibold text-cta">{eyebrow}</p> : null}
           <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
-          {body ? <p className="mt-3 max-w-md text-base text-[#4b2e23] sm:text-lg">{body}</p> : null}
+          {body ? <p className="mt-3 max-w-md text-base text-[#171514] sm:text-lg">{body}</p> : null}
           {children ? <div className="mt-6 flex flex-wrap gap-3">{children}</div> : null}
         </div>
       </div>
