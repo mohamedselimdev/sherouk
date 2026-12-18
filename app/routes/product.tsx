@@ -143,7 +143,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
             ) : null}
           </div>
           <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${product.inStock ? "text-fg" : "text-muted"}`}>
-            <span aria-hidden className={`size-2 rounded-none ${product.inStock ? "bg-green-600" : "bg-muted"}`} />
+            <span aria-hidden className={`size-2 rounded-full ${product.inStock ? "bg-green-600" : "bg-muted"}`} />
             {product.inStock ? p.product.inStock : p.product.outOfStock}
           </p>
 
@@ -163,7 +163,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                     className="peer sr-only"
                   />
                   <span
-                    className="block size-9 rounded-none border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-bg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
+                    className="block size-9 rounded-full border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-bg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
                     style={{ background: colorHex(c) }}
                   />
                   <span className="sr-only">{colorName(c, lang)}</span>

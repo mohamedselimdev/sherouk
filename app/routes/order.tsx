@@ -152,7 +152,7 @@ function OrderTracker({ order }: { order: TrackedOrder }) {
             <span className="flex w-full items-center">
               <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : reached ? "bg-gold" : "bg-sand"}`} />
               <span
-                className={`grid size-7 shrink-0 place-items-center rounded-none border-2 text-xs font-bold ${
+                className={`grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold ${
                   reached ? "border-gold bg-gold text-[#191715]" : "border-sand bg-surface text-muted"
                 }`}
               >

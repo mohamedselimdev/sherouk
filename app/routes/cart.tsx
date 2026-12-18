@@ -82,10 +82,10 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
                               key={c.variantId}
                               type="button"
                               onClick={() => chooseColor(line.variantId, c)}
-                              className="inline-flex min-h-11 items-center gap-2 rounded-none border border-sand bg-surface px-3 text-sm hover:border-cta"
+                              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sand bg-surface px-3 text-sm hover:border-cta"
                             >
                               <span
-                                className="block size-4 rounded-none border border-black/20"
+                                className="block size-4 rounded-full border border-black/20"
                                 style={{ background: colorHex(c.colorKey) }}
                               />
                               {colorName(c.colorKey, lang)}

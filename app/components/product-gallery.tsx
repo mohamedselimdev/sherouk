@@ -87,7 +87,7 @@ export function ProductGallery({
   };
 
   const arrow =
-    "absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-none border border-sand bg-surface/90 text-fg shadow-soft backdrop-blur hover:bg-panel sm:grid";
+    "absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-sand bg-surface/90 text-fg shadow-soft backdrop-blur hover:bg-panel sm:grid";
 
   return (
     <section aria-label={label(active + 1, shots.length)} className={`grid gap-3 sm:grid-cols-[5rem_1fr] ${className}`}>
