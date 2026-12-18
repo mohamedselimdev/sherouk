@@ -312,10 +312,9 @@ export function ProductCard({
         )}
         {badge ? (
           <span
-            dir={pct ? "ltr" : undefined}
             className={`absolute rounded-none bg-red-600 px-2 py-0.5 text-xs font-bold text-white ${row ? "start-1 top-1" : "start-4 top-4"}`}
           >
-            {badge}
+            <bdi dir={pct ? "ltr" : undefined}>{badge}</bdi>
           </span>
         ) : null}
         {row ? null : <WishlistButton productId={product.id} className="absolute end-4 top-4 z-10" />}
