@@ -81,7 +81,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
   const { add } = useCart();
   const navigate = useNavigate();
-  const [color, setColor] = useState<string>(product.colors[0]?.colorKey ?? "");
+  const [color, setColor] = useState<string>("");
   const [tab, setTab] = useState<"description" | "details" | "reviews">("description");
   const [open, setOpen] = useState<string | null>(null);
   const chosen = product.colors.find((c) => c.colorKey === color) ?? product.colors[0]!;
@@ -149,7 +149,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
 
           <fieldset className="mt-6">
             <legend className="mb-2 font-semibold">
-              {p.product.colorLabel}: <span className="font-normal text-muted">{colorName(color, lang)}</span>
+              {p.product.colorLabel}: <span className="font-normal text-muted">{color ? colorName(color, lang) : p.product.colorAtCheckout}</span>
             </legend>
             <div className="flex gap-3">
               {product.colors.map(({ colorKey: c }) => (

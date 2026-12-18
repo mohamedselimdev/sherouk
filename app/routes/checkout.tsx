@@ -4,7 +4,7 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { ZodError } from "zod";
 import { Banknote, Check, CreditCard, Lock, Store, Truck } from "lucide-react";
 import type { Route } from "./+types/checkout";
-import { colorName } from "~/demo/data";
+import { colorHex, colorName } from "~/demo/data";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { formatEGP } from "~/lib/format";
@@ -177,7 +177,7 @@ function Section({
 
 export default function Checkout({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
-  const { lines, prefs, setPrefs } = useCart();
+  const { lines, prefs, setPrefs, chooseColor } = useCart();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
   const [delivery, setDelivery] = useState<"delivery" | "pickup">("delivery");
@@ -204,10 +204,12 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
   }
 
   const field = `mt-1 w-full rounded-input border border-sand bg-surface px-3 py-3 text-sm`;
+  const missingColor = lines.some((l) => l.needsColor);
   const canPlace =
     ((loaderData.codEnabled && payment === "cod") || (loaderData.onlineEnabled && payment === "online")) &&
     !!key &&
-    !busy;
+    !busy &&
+    !missingColor;
   const priced = new Map(quote.quote?.lines.map((l) => [l.variantId, l.unitPricePiasters]));
 
   return (
@@ -241,9 +243,31 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                   <ProductImage src={l.image} className="!aspect-square w-20 shrink-0 self-center" />
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="font-semibold">{l.name[lang]}</p>
-                    <p className="text-xs text-muted">
-                      {colorName(l.colorKey, lang)} × {l.qty}
-                    </p>
+                    {l.needsColor && l.colors ? (
+                      <fieldset className="my-1">
+                        <legend className="text-xs font-semibold text-cta">{p.checkout.pickColor}</legend>
+                        <div className="flex flex-wrap gap-1">
+                          {l.colors.map((c) => (
+                            <button
+                              key={c.variantId}
+                              type="button"
+                              onClick={() => chooseColor(l.variantId, c)}
+                              aria-label={colorName(c.colorKey, lang)}
+                              className="grid size-11 place-items-center rounded-full"
+                            >
+                              <span
+                                className="block size-8 rounded-full border border-black/20"
+                                style={{ background: colorHex(c.colorKey) }}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </fieldset>
+                    ) : (
+                      <p className="text-xs text-muted">
+                        {colorName(l.colorKey, lang)} × {l.qty}
+                      </p>
+                    )}
                     <p className="font-semibold">
                       {formatEGP((priced.get(l.variantId) ?? l.price) * l.qty, lang)}
                     </p>
@@ -448,7 +472,11 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 <Lock className="size-4" aria-hidden />
                 {busy ? p.checkout.placing : p.checkout.placeOrder}
               </button>
-              {!loaderData.codEnabled && !loaderData.onlineEnabled ? (
+              {missingColor ? (
+                <p id="order-off" className="text-center text-xs font-semibold text-cta" role="status">
+                  {p.checkout.pickColor}
+                </p>
+              ) : !loaderData.codEnabled && !loaderData.onlineEnabled ? (
                 <p id="order-off" className="text-xs text-muted">
                   {p.checkout.placeOrderOff}
                 </p>

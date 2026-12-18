@@ -73,7 +73,7 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
                       </Link>
                     </h2>
                     <p className="text-sm text-muted">
-                      {p.common.colors}: {colorName(line.colorKey, lang)}
+                      {p.common.colors}: {line.needsColor ? p.product.colorAtCheckout : colorName(line.colorKey, lang)}
                     </p>
                     <p className="mt-1 text-sm">{formatEGP(unit, lang)}</p>
                     <div className="mt-3 flex items-center gap-3">

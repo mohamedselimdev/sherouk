@@ -193,7 +193,7 @@ export function AddToCartButton({
       aria-label={compact ? `${p.common.addToCart}: ${product.name[lang]}` : undefined}
       onClick={() => {
         if (!chosen) return;
-        add(product, chosen);
+        add(product, chosen, 1, !!colorKey);
         setFlash(true);
         window.setTimeout(() => setFlash(false), 1600);
       }}
