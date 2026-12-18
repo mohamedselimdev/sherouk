@@ -52,7 +52,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
           setTheme(next);
           applyTheme(next);
         }}
-        className="grid size-10 place-items-center rounded-full hover:bg-panel"
+        className="grid size-10 place-items-center rounded-none hover:bg-panel"
       >
         <Icon className="size-5" aria-hidden />
       </button>
@@ -60,7 +60,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div role="group" aria-label={t.actions.theme} className="flex h-10 items-center gap-0.5 rounded-full border border-sand p-1">
+    <div role="group" aria-label={t.actions.theme} className="flex h-10 items-center gap-0.5 rounded-none border border-sand p-1">
       {THEMES.filter((v): v is "light" | "dark" => v !== "system").map((value) => {
         const Icon = ICONS[value];
         const active = current === value;
@@ -75,7 +75,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
               setTheme(value);
               applyTheme(value);
             }}
-            className={`grid size-8 place-items-center rounded-full transition ${
+            className={`grid size-8 place-items-center rounded-none transition ${
               active ? "bg-brown text-surface" : "text-muted hover:bg-panel hover:text-current"
             }`}
           >

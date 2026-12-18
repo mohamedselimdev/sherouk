@@ -107,7 +107,7 @@ export default function Branches({ loaderData }: Route.ComponentProps) {
                         <span className="flex flex-wrap items-center gap-2 font-semibold">
                           {b.name}
                           {b.id === branches[0]?.id && branches.length > 1 ? (
-                            <span className="rounded bg-cta px-2 py-0.5 text-xs font-medium text-cta-fg">
+                            <span className="rounded-none bg-cta px-2 py-0.5 text-xs font-medium text-cta-fg">
                               {p.branches.mainBranch}
                             </span>
                           ) : null}

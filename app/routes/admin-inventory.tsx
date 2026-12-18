@@ -67,7 +67,7 @@ export default function AdminInventory({ loaderData }: Route.ComponentProps) {
                   {a.inventory.onHand}: <strong>{r.onHand}</strong> · {a.inventory.reserved}:{" "}
                   <strong>{r.reserved}</strong> · {a.inventory.available}: <strong>{r.available}</strong>
                   {r.low ? (
-                    <span className="ms-2 rounded bg-cta/15 px-2 py-0.5 text-xs text-cta">
+                    <span className="ms-2 rounded-none bg-cta/15 px-2 py-0.5 text-xs text-cta">
                       {a.inventory.low}
                     </span>
                   ) : null}
