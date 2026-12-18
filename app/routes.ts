@@ -43,6 +43,7 @@ export default [
       route("c/:category", "routes/shop.tsx", { id: "category" }),
       route("p/:slug", "routes/product.tsx"),
       route("cart", "routes/cart.tsx"),
+      route("favorites", "routes/favorites.tsx"),
       route("checkout", "routes/checkout.tsx"),
       route("order/:ref?", "routes/order.tsx"),
       route("checkout/result/:ref", "routes/order-result.tsx"),

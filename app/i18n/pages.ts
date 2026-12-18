@@ -7,6 +7,9 @@ const ar = {
     viewAll: "عرض جميع المنتجات",
     discount: "خصم",
     bestSeller: "الأكثر مبيعًا",
+    favorites: "المفضلة",
+    favoritesEmpty: "لا توجد منتجات في المفضلة",
+    favoritesEmptyBody: "اضغط على القلب في أي منتج لحفظه هنا.",
     wishlistAdd: "أضف إلى المفضلة",
     wishlistRemove: "أزل من المفضلة",
     search: "بحث",
@@ -44,7 +47,11 @@ const ar = {
       previous: "الإعلان السابق",
       next: "الإعلان التالي",
       slide: (n: number) => `الإعلان ${n}`,
-      slides: ["أناقتك في كل إطلالة، تسوق الآن", "ستايلك بيكمل بإطلالتك، تسوق الآن", "نظارات تجمع بين الأناقة والحماية، تسوق الآن"],
+      slides: [
+        "أناقتك في كل إطلالة، تسوق الآن",
+        "ستايلك بيكمل بإطلالتك، تسوق الآن",
+        "نظارات تجمع بين الأناقة والحماية، تسوق الآن",
+      ],
     },
     bestSellers: "المنتجات الأكثر طلبًا",
     storyTitle: "قصتنا",
@@ -108,7 +115,8 @@ const ar = {
       "الضمان والإرجاع حسب السياسة المعتمدة",
     ],
     shipReturn: "الشحن والإرجاع",
-    shipReturnBody: "رسوم التوصيل ومدته تظهر عند إتمام الطلب. للاستبدال أو الإرجاع تواصل مع خدمة العملاء أو زُر أقرب فرع.",
+    shipReturnBody:
+      "رسوم التوصيل ومدته تظهر عند إتمام الطلب. للاستبدال أو الإرجاع تواصل مع خدمة العملاء أو زُر أقرب فرع.",
   },
   cart: {
     title: "السلة",
@@ -264,7 +272,8 @@ const ar = {
     heroTitle: "نظرة أوسع لحياة أكثر إشراقًا",
     heroBody: "في شروق، نؤمن أن كل نظارة هي بداية لقصة جديدة. نصمم تجربة تجمع الثقة والأسلوب والوضوح.",
     storyTitle: "رحلة بدأت من شغف بالرؤية",
-    storyBody: "بدأت شروق بفكرة بسيطة: نظارة تحمي عينك وتكمّل إطلالتك. نختار إطاراتنا وعدساتنا بعناية، ونقدّم في فروعنا تجربة شخصية تساعدك تلاقي النظارة اللي تناسبك.",
+    storyBody:
+      "بدأت شروق بفكرة بسيطة: نظارة تحمي عينك وتكمّل إطلالتك. نختار إطاراتنا وعدساتنا بعناية، ونقدّم في فروعنا تجربة شخصية تساعدك تلاقي النظارة اللي تناسبك.",
     values: [
       { title: "قيمنا", body: "الأصالة، الجودة، الابتكار، والاهتمام بالعملاء." },
       { title: "رؤيتنا", body: "أن نكون العلامة الرائدة في نظارات الشرق الأوسط." },
@@ -313,6 +322,9 @@ const en: PagesDict = {
     viewAll: "View all products",
     discount: "off",
     bestSeller: "Best seller",
+    favorites: "Favourites",
+    favoritesEmpty: "No favourites yet",
+    favoritesEmptyBody: "Tap the heart on any product to save it here.",
     wishlistAdd: "Add to wishlist",
     wishlistRemove: "Remove from wishlist",
     search: "Search",
@@ -350,7 +362,11 @@ const en: PagesDict = {
       previous: "Previous banner",
       next: "Next banner",
       slide: (n: number) => `Banner ${n}`,
-      slides: ["Elegance in every look, shop now", "Style that completes your look, shop now", "Eyewear that combines elegance and protection, shop now"],
+      slides: [
+        "Elegance in every look, shop now",
+        "Style that completes your look, shop now",
+        "Eyewear that combines elegance and protection, shop now",
+      ],
     },
     bestSellers: "Best sellers",
     storyTitle: "Our story",
@@ -414,7 +430,8 @@ const en: PagesDict = {
       "Warranty and returns follow the approved policy",
     ],
     shipReturn: "Shipping & returns",
-    shipReturnBody: "Delivery fees and times are shown at checkout. For exchanges or returns, contact customer service or visit your nearest branch.",
+    shipReturnBody:
+      "Delivery fees and times are shown at checkout. For exchanges or returns, contact customer service or visit your nearest branch.",
   },
   cart: {
     title: "Cart",
@@ -479,8 +496,7 @@ const en: PagesDict = {
     notes: "Notes (optional)",
     payment: "Payment method",
     paymentHint: "Payment methods appear here once the merchant account is approved",
-    paymentPending:
-      "Online payment is not available right now.",
+    paymentPending: "Online payment is not available right now.",
     placeOrder: "Place order",
     afterNote: "After you place it, we will contact you to review the order details.",
     placeOrderOff: "Placing orders is not available right now",
@@ -574,7 +590,8 @@ const en: PagesDict = {
     heroBody:
       "At Shrouk every pair is the start of a new story. We shape an experience of confidence, style and clarity.",
     storyTitle: "A journey that began with a passion for sight",
-    storyBody: "SHROUK started with a simple idea: eyewear that protects your eyes and completes your look. We choose our frames and lenses with care, and our branches offer a personal fitting to help you find the pair that suits you.",
+    storyBody:
+      "SHROUK started with a simple idea: eyewear that protects your eyes and completes your look. We choose our frames and lenses with care, and our branches offer a personal fitting to help you find the pair that suits you.",
     values: [
       { title: "Our values", body: "Authenticity, quality, innovation and care for customers." },
       { title: "Our vision", body: "To be the leading eyewear brand in the Middle East." },

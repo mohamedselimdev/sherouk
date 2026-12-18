@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { Globe, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Globe, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { switchLocalePath } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { useCart } from "~/lib/cart";
 import { ThemeToggle } from "./theme-toggle";
-import { headerContainer } from "./ui";
+import { headerContainer, readWish, WISH_EVENT } from "./ui";
 
 const NAV = [
   { key: "sunglasses", to: "c/sunglasses" },
@@ -22,7 +22,11 @@ const NAV = [
 function Logo() {
   const { lang, t } = useT();
   return (
-    <Link to={`/${lang}`} aria-label={`${t.brandEn} ${t.brand}`} className="inline-block shrink-0 justify-self-center">
+    <Link
+      to={`/${lang}`}
+      aria-label={`${t.brandEn} ${t.brand}`}
+      className="inline-block shrink-0 justify-self-center"
+    >
       <img
         src="/assets/brand/shrouk-logo-horizontal-light.svg"
         alt=""
@@ -122,6 +126,34 @@ export function Header() {
       {t.actions.language}
     </Link>
   );
+  const [wishCount, setWishCount] = useState(0);
+  useEffect(() => {
+    const sync = () => setWishCount(readWish().length);
+    sync();
+    window.addEventListener(WISH_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(WISH_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  const wishLink = (
+    <Link
+      to={`/${lang}/favorites`}
+      aria-label={`${p.common.favorites}${wishCount ? ` (${wishCount})` : ""}`}
+      className="relative grid size-10 place-items-center rounded-full hover:bg-panel"
+    >
+      <Heart className="size-6" aria-hidden />
+      {wishCount > 0 ? (
+        <span
+          aria-hidden
+          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] font-bold text-cta-fg"
+        >
+          {wishCount}
+        </span>
+      ) : null}
+    </Link>
+  );
   const cartLink = (
     <Link
       to={`/${lang}/cart`}
@@ -189,6 +221,7 @@ export function Header() {
             <ThemeToggle />
             {langLink}
           </div>
+          {wishLink}
           {cartLink}
         </div>
       </div>

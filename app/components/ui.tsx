@@ -96,7 +96,10 @@ export function TrustStrip({ className = "" }: { className?: string }) {
       {p.trust.map((item, i) => {
         const Icon = TRUST_ICONS[i] ?? Headset;
         return (
-          <li key={item.title} className="flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-3 sm:text-start">
+          <li
+            key={item.title}
+            className="flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-3 sm:text-start"
+          >
             <Icon className="size-6 shrink-0 text-brown sm:size-7" aria-hidden />
             <span className="text-[0.7rem] leading-tight sm:text-sm">
               <span className="block font-semibold">{item.title}</span>
@@ -129,8 +132,9 @@ export function Swatches({ colors, size = "sm" }: { colors: readonly string[]; s
 }
 
 const WISH_KEY = "shrouk-demo-wishlist";
+export const WISH_EVENT = "shrouk-wishlist-change";
 
-function readWish(): string[] {
+export function readWish(): string[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(WISH_KEY) ?? "[]");
     return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
@@ -159,6 +163,7 @@ export function WishlistButton({ productId, className = "" }: { productId: strin
         } catch {
           /* storage unavailable: toggle still reflects for this view */
         }
+        window.dispatchEvent(new Event(WISH_EVENT));
         setOn(!on);
       }}
       className={`grid size-9 place-items-center rounded-full bg-surface/90 text-fg shadow-soft hover:text-cta ${className}`}
