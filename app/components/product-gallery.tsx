@@ -87,7 +87,7 @@ export function ProductGallery({
   };
 
   const arrow =
-    "absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-sand bg-surface/90 text-fg shadow-soft backdrop-blur hover:bg-panel sm:grid";
+    "absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-none border border-sand bg-surface/90 text-fg shadow-soft backdrop-blur hover:bg-panel sm:grid";
 
   return (
     <section aria-label={label(active + 1, shots.length)} className={`grid gap-3 sm:grid-cols-[5rem_1fr] ${className}`}>
@@ -148,7 +148,7 @@ export function ProductGallery({
             <button type="button" className={`${arrow} end-3`} aria-label={nextLabel} onClick={() => setActive((c) => (c + 1) % shots.length)}>
               <ChevronRight className="size-5 rtl:rotate-180" aria-hidden />
             </button>
-            <span dir="ltr" className="absolute start-3 top-3 rounded bg-surface/90 px-2 py-1 text-xs">
+            <span dir="ltr" className="absolute start-3 top-3 rounded-none bg-surface/90 px-2 py-1 text-xs">
               {active + 1} / {shots.length}
             </span>
           </>

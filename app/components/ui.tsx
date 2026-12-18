@@ -19,7 +19,7 @@ import { formatEGP } from "~/lib/format";
 import { useCart } from "~/lib/cart";
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-input bg-cta px-5 py-3 text-sm font-semibold text-cta-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-input border border-gold bg-cta px-5 py-3 text-sm font-semibold text-cta-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 export const btnOutline =
   "inline-flex items-center justify-center gap-2 rounded-input border border-cta px-5 py-3 text-sm font-semibold text-cta transition hover:bg-cta hover:text-cta-fg";
 export const headerContainer = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
@@ -120,7 +120,7 @@ export function Swatches({ colors, size = "sm" }: { colors: readonly string[]; s
         <li key={c}>
           <span
             title={colorName(c, lang)}
-            className={`block rounded-full border border-black/15 ${size === "sm" ? "size-3.5" : "size-5"}`}
+            className={`block rounded-none border border-black/15 ${size === "sm" ? "size-3.5" : "size-5"}`}
             style={{ background: colorHex(c) }}
           >
             <span className="sr-only">{colorName(c, lang)}</span>
@@ -166,7 +166,7 @@ export function WishlistButton({ productId, className = "" }: { productId: strin
         window.dispatchEvent(new Event(WISH_EVENT));
         setOn(!on);
       }}
-      className={`grid size-9 place-items-center rounded-full bg-surface/90 text-fg shadow-soft hover:text-cta ${className}`}
+      className={`grid size-9 place-items-center rounded-none bg-surface/90 text-fg shadow-soft hover:text-cta ${className}`}
     >
       <Heart className={`size-5 ${on ? "fill-cta text-cta" : ""}`} aria-hidden />
     </button>
@@ -261,7 +261,7 @@ export function ProductImage({ src, className = "" }: { src: string | null; clas
 /** Round card button: adds a single-colour product at once, otherwise opens the product page to pick a colour. */
 function QuickAdd({ product, href }: { product: StoreProduct; href: string }) {
   const { lang, p } = useT();
-  const className = `${btnPrimary} size-11 shrink-0 !rounded-full !p-0`;
+  const className = `${btnPrimary} size-11 shrink-0 !rounded-none !p-0`;
   if (product.inStock && product.colors.length > 1) {
     return (
       <Link to={href} aria-label={`${p.common.chooseColor}: ${product.name[lang]}`} className={className}>
@@ -313,7 +313,7 @@ export function ProductCard({
         {badge ? (
           <span
             dir={pct ? "ltr" : undefined}
-            className={`absolute rounded-full bg-cta px-2 py-0.5 text-xs font-bold text-cta-fg ${row ? "start-1 top-1" : "start-4 top-4"}`}
+            className={`absolute rounded-none bg-cta px-2 py-0.5 text-xs font-bold text-cta-fg ${row ? "start-1 top-1" : "start-4 top-4"}`}
           >
             {badge}
           </span>

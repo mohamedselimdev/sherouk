@@ -166,7 +166,7 @@ function BranchForm({ branch: b }: { branch: Route.ComponentProps["loaderData"][
       <input type="hidden" name="branchId" value={b.id} />
       <p className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-lg font-bold">{b.name}</span>
-        <span className="rounded bg-panel px-2 py-0.5 text-xs text-muted">
+        <span className="rounded-none bg-panel px-2 py-0.5 text-xs text-muted">
           {b.verified ? m.verified : m.unverified}
         </span>
       </p>

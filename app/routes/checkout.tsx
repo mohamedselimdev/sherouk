@@ -158,7 +158,7 @@ function Section({
     <section className="space-y-4 rounded-card bg-panel p-4 sm:p-5" aria-labelledby={`step-${n}`}>
       <div className="flex items-start gap-3">
         <span
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-cta text-sm font-bold text-cta-fg"
+          className="grid size-8 shrink-0 place-items-center rounded-none bg-cta text-sm font-bold text-cta-fg"
           aria-hidden
         >
           {n}
@@ -249,10 +249,10 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                               type="button"
                               onClick={() => chooseColor(l.variantId, c)}
                               aria-label={colorName(c.colorKey, lang)}
-                              className="grid size-11 place-items-center rounded-full"
+                              className="grid size-11 place-items-center rounded-none"
                             >
                               <span
-                                className="block size-8 rounded-full border border-black/20"
+                                className="block size-8 rounded-none border border-black/20"
                                 style={{ background: colorHex(c.colorKey) }}
                               />
                             </button>

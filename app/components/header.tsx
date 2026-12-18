@@ -62,7 +62,7 @@ function SearchForm({
       action={`/${lang}/shop`}
       method="get"
       role="search"
-      className={`flex overflow-hidden rounded-full border border-sand bg-panel ${className}`}
+      className={`flex overflow-hidden rounded-none border border-sand bg-panel ${className}`}
     >
       <label className="sr-only" htmlFor={`q-${focusOnMount ? "m" : "d"}`}>
         {p.common.search}
@@ -78,7 +78,7 @@ function SearchForm({
       <button
         type="submit"
         aria-label={p.common.search}
-        className="m-1 grid size-8 place-items-center rounded-full bg-cta text-cta-fg"
+        className="m-1 grid size-8 place-items-center rounded-none bg-cta text-cta-fg"
       >
         <Search className="size-4" aria-hidden />
       </button>
@@ -120,7 +120,7 @@ export function Header() {
       reloadDocument
       hrefLang={otherLang}
       lang={otherLang}
-      className="flex h-10 items-center gap-1.5 rounded-full border border-sand px-4 text-sm font-medium transition hover:bg-panel"
+      className="flex h-10 items-center gap-1.5 rounded-none border border-sand px-4 text-sm font-medium transition hover:bg-panel"
     >
       <Globe className="size-4 text-brown" aria-hidden />
       {t.actions.language}
@@ -141,13 +141,13 @@ export function Header() {
     <Link
       to={`/${lang}/favorites`}
       aria-label={`${p.common.favorites}${wishCount ? ` (${wishCount})` : ""}`}
-      className="relative grid size-10 place-items-center rounded-full hover:bg-panel"
+      className="relative grid size-10 place-items-center rounded-none hover:bg-panel"
     >
       <Heart className="size-6" aria-hidden />
       {wishCount > 0 ? (
         <span
           aria-hidden
-          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] font-bold text-cta-fg"
+          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-none bg-cta px-1 text-[11px] font-bold text-cta-fg"
         >
           {wishCount}
         </span>
@@ -158,13 +158,13 @@ export function Header() {
     <Link
       to={`/${lang}/cart`}
       aria-label={`${p.common.cart}${count ? ` (${count})` : ""}`}
-      className="relative grid size-10 place-items-center rounded-full hover:bg-panel"
+      className="relative grid size-10 place-items-center rounded-none hover:bg-panel"
     >
       <ShoppingBag className="size-6" aria-hidden />
       {count > 0 ? (
         <span
           aria-hidden
-          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-cta px-1 text-[11px] font-bold text-cta-fg"
+          className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-none bg-cta px-1 text-[11px] font-bold text-cta-fg"
         >
           {count}
         </span>
@@ -185,7 +185,7 @@ export function Header() {
             aria-controls="mobile-menu"
             aria-label={menuOpen ? p.common.close : p.common.menu}
             onClick={() => setMenuOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-full hover:bg-panel lg:hidden"
+            className="grid size-10 place-items-center rounded-none hover:bg-panel lg:hidden"
           >
             {menuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
           </button>
@@ -194,7 +194,7 @@ export function Header() {
             aria-expanded={searchOpen}
             aria-label={p.common.search}
             onClick={() => setSearchOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-full hover:bg-panel lg:hidden"
+            className="grid size-10 place-items-center rounded-none hover:bg-panel lg:hidden"
           >
             <Search className="size-6" aria-hidden />
           </button>
@@ -210,7 +210,7 @@ export function Header() {
               hrefLang={otherLang}
               aria-label={t.actions.language}
               title={t.actions.language}
-              className="grid size-10 place-items-center rounded-full hover:bg-panel"
+              className="grid size-10 place-items-center rounded-none hover:bg-panel"
             >
               <span className="text-sm font-bold" aria-hidden>
                 {otherLang === "en" ? "EN" : "ع"}

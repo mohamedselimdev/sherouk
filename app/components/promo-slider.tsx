@@ -131,7 +131,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
             aria-current={i === current}
             onClick={() => go(i)}
           >
-            <span className={`block h-[3px] rounded-full shadow ${i === current ? "w-8 bg-brand" : "w-5 bg-white/80"}`} />
+            <span className={`block h-[3px] rounded-none shadow ${i === current ? "w-8 bg-brand" : "w-5 bg-white/80"}`} />
           </button>
         ))}
       </div>
