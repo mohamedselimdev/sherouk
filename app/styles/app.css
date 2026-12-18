@@ -9,14 +9,14 @@
 :root {
   --bg: #f7f3ee;
   --surface: #ffffff;
-  --panel: #f1e8df;
+  --panel: #f1f0ee;
   --fg: #171514;
-  --muted: #6b5a50;
+  --muted: #5f5b57;
   --brand: #ff6a00;
-  --cta: #a8431c;
+  --cta: #171514;
   --cta-fg: #ffffff;
-  --sand: #dfd0c5;
-  --brown: #4b2e23;
+  --sand: #dcdad7;
+  --brown: #171514;
   --footer-bg: #171514;
   --footer-fg: #f7f3ee;
   color-scheme: light;
@@ -25,13 +25,13 @@
 :root[data-theme="dark"] {
   --bg: #141312;
   --surface: #1d1b19;
-  --panel: #26221f;
+  --panel: #262423;
   --fg: #f7f3ee;
-  --muted: #b8a99d;
-  --cta: #e8723f;
+  --muted: #b3afab;
+  --cta: #f7f3ee;
   --cta-fg: #141312;
-  --sand: #3a2f28;
-  --brown: #e7d3c5;
+  --sand: #3a3835;
+  --brown: #f1f0ee;
   --footer-bg: #0d0c0b;
   --footer-fg: #f7f3ee;
   color-scheme: dark;
@@ -54,7 +54,7 @@
   --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-input: 0.5rem;
   --radius-card: 0.75rem;
-  --shadow-soft: 0 6px 24px -10px rgb(75 46 35 / 0.25);
+  --shadow-soft: 0 6px 24px -10px rgb(23 21 20 / 0.25);
 }
 
 html {

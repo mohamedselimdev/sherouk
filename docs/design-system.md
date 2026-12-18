@@ -7,13 +7,13 @@ Tokens are semantic CSS variables exposed through Tailwind v4 `@theme`. Values b
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--bg` | `#F7F3EE` | `#141312` | Page |
-| `--surface` | `#FFFFFF` / warm panel `#F1E8DF` | `#1D1B19` | Cards, product panels |
+| `--surface` | `#FFFFFF` / panel `#F1F0EE` | `#1D1B19` | Cards, product panels |
 | `--fg` | `#171514` | `#F7F3EE` | Text |
-| `--muted` | `#6B5A50` | `#B8A99D` | Secondary text |
+| `--muted` | `#5F5B57` | `#B3AFAB` | Secondary text |
 | `--brand` | `#FF6A00` (kit primary) | same | Logo mark, accents |
-| `--cta` | `#B94E25` (copper) | `#D8612F` | Buttons, links; verified for AA with white text in Phase 1 |
-| `--sand` | `#DFD0C5` | `#3A2F28` | Borders, chips |
-| `--brown` | `#4B2E23` | `#E7D3C5` | Headings accents |
+| `--cta` | `#171514` (black) | `#F7F3EE` | Buttons, links; verified for AA with white text in Phase 1 |
+| `--sand` | `#DCDAD7` | `#3A3835` | Borders, chips |
+| `--brown` | `#171514` | `#F1F0EE` | Headings accents |
 | `--danger/--success` | defined in Phase 1 | | Status, discount badge |
 
 Open point: the kit lists `#FF6A00` as primary and `#B94E25` as hover, while the boards' buttons look like copper-brown. Decision: use `#B94E25`-range for filled buttons (contrast), `#FF6A00` for brand mark only. Contrast ratios are computed and recorded in Phase 1. Dark mode is designed per surface, not inverted; product images keep their panels.
