@@ -17,7 +17,6 @@ import {
   ProductCard,
   ProductImage,
   SectionHeading,
-  TrustStrip,
 } from "~/components/ui";
 import { listStoreProducts } from "../../server/catalog/store";
 import { GOVERNORATES } from "../../server/fulfillment/governorates";
@@ -73,7 +72,8 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
                       </Link>
                     </h2>
                     <p className="text-sm text-muted">
-                      {p.common.colors}: {line.needsColor ? p.product.colorAtCheckout : colorName(line.colorKey, lang)}
+                      {p.common.colors}:{" "}
+                      {line.needsColor ? p.product.colorAtCheckout : colorName(line.colorKey, lang)}
                     </p>
                     <p className="mt-1 text-sm">{formatEGP(unit, lang)}</p>
                     <div className="mt-3 flex items-center gap-3">
@@ -156,7 +156,6 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
         </div>
       )}
 
-      <TrustStrip className="mt-8" />
       <section className="mt-10">
         <SectionHeading title={p.cart.alsoLike} />
         <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
