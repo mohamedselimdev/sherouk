@@ -180,7 +180,7 @@ export default function AdminOverview({ loaderData }: Route.ComponentProps) {
             <ol className="grid gap-3 text-sm">
               {data.topProducts.map((t, i) => (
                 <li key={t.sku} className="flex items-center gap-3">
-                  <span className="grid size-6 place-items-center rounded-none bg-cta text-xs font-bold text-cta-fg">
+                  <span className="grid size-6 place-items-center rounded-full bg-cta text-xs font-bold text-cta-fg">
                     {i + 1}
                   </span>
                   <span className="flex-1">{t.name}</span>

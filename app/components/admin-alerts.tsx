@@ -124,7 +124,7 @@ export function AdminAlerts({ lang, canOrders, canSupport }: { lang: string; can
     };
   }, [lang, canOrders, canSupport, announce]);
 
-  const btn = "relative grid size-10 place-items-center rounded-none hover:bg-panel focus-visible:outline-2";
+  const btn = "relative grid size-10 place-items-center rounded-full hover:bg-panel focus-visible:outline-2";
   return (
     <>
       <button
@@ -143,7 +143,7 @@ export function AdminAlerts({ lang, canOrders, canSupport }: { lang: string; can
       >
         {perm === "granted" ? <Bell className="size-5" aria-hidden /> : <BellOff className="size-5" aria-hidden />}
         {unseen > 0 ? (
-          <span className="absolute -top-0.5 -end-0.5 grid min-w-4 place-items-center rounded-none bg-cta px-1 text-[10px] font-bold text-cta-fg">
+          <span className="absolute -top-0.5 -end-0.5 grid min-w-4 place-items-center rounded-full bg-cta px-1 text-[10px] font-bold text-cta-fg">
             {unseen}
           </span>
         ) : null}

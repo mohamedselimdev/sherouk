@@ -170,7 +170,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
             aria-controls="admin-nav"
             aria-label={open ? p.common.close : p.common.menu}
             onClick={() => setOpenFor(open ? null : pathname)}
-            className="grid size-10 place-items-center rounded-none hover:bg-panel lg:hidden"
+            className="grid size-10 place-items-center rounded-full hover:bg-panel lg:hidden"
           >
             {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
           </button>
@@ -187,7 +187,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
                 type="submit"
                 aria-label={a.auth.logout}
                 title={a.auth.logout}
-                className="grid size-10 place-items-center rounded-none hover:bg-panel"
+                className="grid size-10 place-items-center rounded-full hover:bg-panel"
               >
                 <LogOut className="size-5" aria-hidden />
               </button>
