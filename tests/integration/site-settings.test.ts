@@ -29,6 +29,28 @@ describe("site settings", () => {
     expect(s.announcementEn).toBe("");
   });
 
+  it("controls the announcement strip: button, link, speed and hiding", async () => {
+    const ed = await loadPrincipal(db, await makeStaff("ed@shrouk.test", "content_editor"));
+    await saveSiteSettings(
+      db,
+      ed,
+      input({
+        announcementCtaEn: "Shop",
+        announcementLink: "https://shrouk.example/sale",
+        announcementSpeed: "fast",
+        announcementOff: "1",
+      }),
+    );
+    const s = await getSiteSettings(db);
+    expect(s).toMatchObject({ announcementCtaEn: "Shop", announcementSpeed: "fast", announcementOff: "1" });
+    await expect(
+      saveSiteSettings(db, ed, input({ announcementLink: "javascript:alert(1)" })),
+    ).rejects.toBeInstanceOf(ZodError);
+    await expect(saveSiteSettings(db, ed, input({ announcementSpeed: "warp" }))).rejects.toBeInstanceOf(
+      ZodError,
+    );
+  });
+
   it("replaces and resets one banner slot, returning the old key", async () => {
     const ed = await loadPrincipal(db, await makeStaff("ed@shrouk.test", "content_editor"));
     const banner = (n: string) => ({ key: `products/${n.repeat(36)}.webp`, altAr: "", altEn: "Sale" });

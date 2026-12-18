@@ -125,6 +125,8 @@ body {
 }
 
 .announcement {
+  /* Always lay out left-to-right: in an RTL page the oversized track otherwise starts off-screen and the text takes seconds to arrive. */
+  direction: ltr;
   height: 34px;
   overflow: hidden;
   background: var(--cta);
@@ -138,7 +140,7 @@ body {
   min-width: 200%;
   height: 100%;
   direction: ltr;
-  animation: marquee 14s linear infinite;
+  animation: marquee var(--marquee-duration, 14s) linear infinite;
 }
 [dir="rtl"] .announcement-marquee {
   animation-direction: reverse;

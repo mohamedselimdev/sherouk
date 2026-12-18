@@ -11,18 +11,38 @@ const social = (host: RegExp) =>
     .string()
     .trim()
     .max(200)
-    .refine((v) => v === "" || (URL.canParse(v) && /^https:\/\//.test(v) && host.test(new URL(v).hostname)), "invalid");
+    .refine(
+      (v) => v === "" || (URL.canParse(v) && /^https:\/\//.test(v) && host.test(new URL(v).hostname)),
+      "invalid",
+    );
 const text = z.string().trim().max(160);
 
 /** An empty value means "use the built-in default", so the owner can always reset a field. */
 export const siteInput = z.object({
-  whatsapp: z.string().trim().regex(/^(\d{8,15})?$/),
-  phone: z.string().trim().regex(/^(\+?[0-9 ]{7,20})?$/),
+  whatsapp: z
+    .string()
+    .trim()
+    .regex(/^(\d{8,15})?$/),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(\+?[0-9 ]{7,20})?$/),
   instagram: social(/(^|\.)instagram\.com$/),
   facebook: social(/(^|\.)(facebook|fb)\.com$/),
   tiktok: social(/(^|\.)tiktok\.com$/),
   announcementAr: text,
   announcementEn: text,
+  announcementCtaAr: text.default(""),
+  announcementCtaEn: text.default(""),
+  announcementLink: z
+    .string()
+    .trim()
+    .max(200)
+    .refine((v) => v === "" || (URL.canParse(v) && /^https:\/\//.test(v)), "invalid")
+    .default(""),
+  announcementSpeed: z.enum(["", "slow", "fast"]).default(""),
+  /** "1" hides the whole strip. */
+  announcementOff: z.enum(["", "1"]).default(""),
 });
 export type SiteSettings = z.infer<typeof siteInput>;
 

@@ -89,6 +89,37 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
           <legend className="mb-1 font-semibold">{m.announcementTitle}</legend>
           {field("announcementAr", m.arabicVersion, "rtl")}
           {field("announcementEn", m.englishVersion, "ltr")}
+          {field("announcementCtaAr", m.announcementCtaAr, "rtl")}
+          {field("announcementCtaEn", m.announcementCtaEn, "ltr")}
+          <label className="grid gap-1 text-sm sm:col-span-2">
+            {m.announcementLink}
+            <input
+              name="announcementLink"
+              defaultValue={s.announcementLink}
+              dir="ltr"
+              maxLength={200}
+              placeholder="https://"
+              className={inputCls}
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {m.announcementSpeed}
+            <select name="announcementSpeed" defaultValue={s.announcementSpeed} className={inputCls}>
+              <option value="slow">{m.speedSlow}</option>
+              <option value="">{m.speedNormal}</option>
+              <option value="fast">{m.speedFast}</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm sm:self-end sm:pb-2.5">
+            <input
+              type="checkbox"
+              name="announcementOff"
+              value="1"
+              defaultChecked={s.announcementOff === "1"}
+              className="size-4"
+            />
+            {m.announcementOff}
+          </label>
         </fieldset>
         <div>
           <button type="submit" disabled={busy} className={btnPrimary}>
