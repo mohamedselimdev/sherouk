@@ -194,7 +194,7 @@ export function AddToCartButton({
     <button
       type="button"
       disabled={disabled || !chosen}
-      className={className}
+      className={`${className} !border-[#ff6a00] !bg-[#ff6a00] !text-white`}
       aria-label={compact ? `${p.common.addToCart}: ${product.name[lang]}` : undefined}
       onClick={() => {
         if (!chosen) return;

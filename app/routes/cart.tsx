@@ -62,9 +62,9 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
               return (
                 <li
                   key={line.variantId}
-                  className="grid grid-cols-[6rem_1fr] gap-4 rounded-card bg-panel p-3 sm:grid-cols-[8rem_1fr_auto]"
+                  className="grid grid-cols-[7rem_1fr] gap-4 rounded-card bg-panel p-3 sm:grid-cols-[8rem_1fr_auto]"
                 >
-                  <ProductImage src={line.image} />
+                  <ProductImage src={line.image} className="!aspect-square [&_img]:!p-2" />
                   <div className="min-w-0">
                     <h2 className="font-semibold">
                       <Link to={`/${lang}/p/${line.slug[lang]}`} className="hover:underline">
