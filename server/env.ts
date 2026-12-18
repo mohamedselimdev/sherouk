@@ -17,6 +17,8 @@ const envSchema = z.object({
   PAYMOB_API_KEY: z.string().min(8).optional(),
   /** Only for local development against a stub; any other environment uses the real Paymob host. */
   PAYMOB_BASE_URL: z.url().optional(),
+  /** Shared secret for signed stock events from the client's management system. Unset = endpoint disabled (503). */
+  INVENTORY_WEBHOOK_SECRET: z.string().min(16).optional(),
   SESSION_SECRET: z.string().min(32),
   DB: z.custom<D1Database>(
     (v) => typeof v === "object" && v !== null && typeof (v as D1Database).prepare === "function",

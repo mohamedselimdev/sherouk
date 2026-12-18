@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { data, Form, Link, NavLink, Outlet, useLocation } from "react-router";
+import { data, Form, redirect, NavLink, Outlet, useLocation } from "react-router";
 import {
   Banknote,
   Boxes,
@@ -20,14 +20,20 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import type { Route } from "./+types/admin";
-import { isLocale, switchLocalePath } from "~/i18n/config";
+import { isLocale } from "~/i18n/config";
 import { LocaleProvider, useT } from "~/i18n/context";
 import { ThemeToggle } from "~/components/theme-toggle";
+import { AdminAlerts } from "~/components/admin-alerts";
 import { can, canAny } from "../../server/auth/rbac";
 import { requireStaff } from "../../server/http/session";
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   if (!isLocale(params.lang)) throw data(null, { status: 404 });
+  // Admin is Arabic only.
+  if (params.lang !== "ar") {
+    const u = new URL(request.url);
+    throw redirect(`/ar${u.pathname.slice(3)}${u.search}`);
+  }
   const { session, principal, csrf } = await requireStaff(request, context, { lang: params.lang });
   return {
     lang: params.lang,
@@ -169,14 +175,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
           </p>
           <div className="ms-auto flex items-center gap-2 md:ms-0">
             <ThemeToggle />
-            <Link
-              to={switchLocalePath(pathname, lang === "ar" ? "en" : "ar")}
-              reloadDocument
-              hrefLang={lang === "ar" ? "en" : "ar"}
-              className="rounded-input border border-sand px-3 py-2 text-sm font-medium hover:bg-panel"
-            >
-              {t.actions.language}
-            </Link>
+            <AdminAlerts lang={lang} canOrders={data.caps.ordersRead} canSupport={data.caps.supportManage} />
             <Form method="post" action={`/${lang}/admin/logout`}>
               <input type="hidden" name="_csrf" value={data.csrf} />
               <button

@@ -6,6 +6,7 @@ export default [
   route("sitemap.xml", "routes/sitemap.tsx"),
   route("robots.txt", "routes/robots.tsx"),
   route("webhooks/paymob", "routes/webhook-paymob.tsx"),
+  route("webhooks/inventory", "routes/webhook-inventory.tsx"),
   // Fixed locales, not :lang, so /media/products/* never matches this alias.
   route("ar/products/:slug", "routes/product-alias.tsx", { id: "product-alias-ar" }),
   route("en/products/:slug", "routes/product-alias.tsx", { id: "product-alias-en" }),
@@ -16,6 +17,7 @@ export default [
     ]),
     route("admin/logout", "routes/admin-logout.tsx"),
     route("admin/finance.csv", "routes/admin-finance-csv.tsx"),
+    route("admin/pulse", "routes/admin-pulse.tsx"),
     route("api/quote", "routes/api-quote.tsx"),
     layout("layouts/admin.tsx", [
       route("admin", "routes/admin-overview.tsx"),

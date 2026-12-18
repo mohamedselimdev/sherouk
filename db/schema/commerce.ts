@@ -274,3 +274,27 @@ export const couponRedemptions = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.couponId, t.orderId] })],
 );
+
+/**
+ * Stock events received from the client's management system. `(source, event_id)` is unique, so a replayed event
+ * cannot apply twice; rejected events stay listed for a human to resolve.
+ */
+export const inventorySyncEvents = sqliteTable(
+  "inventory_sync_events",
+  {
+    id: id(),
+    source: text("source").notNull(),
+    eventId: text("event_id").notNull(),
+    branchCode: text("branch_code").notNull(),
+    sku: text("sku").notNull(),
+    /** Target on-hand reported by the external system. */
+    quantity: integer("quantity").notNull(),
+    status: text("status", { enum: ["applied", "rejected"] }).notNull(),
+    reason: text("reason"),
+    createdAt: timestamp("created_at").notNull().default(NOW_MS),
+  },
+  (t) => [
+    uniqueIndex("inventory_sync_event_uq").on(t.source, t.eventId),
+    index("inventory_sync_status_idx").on(t.status, t.createdAt),
+  ],
+);

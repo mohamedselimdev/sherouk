@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { data, useNavigate } from "react-router";
-import { ChevronDown, Maximize2, ScanFace, ShieldCheck, Sun, Weight } from "lucide-react";
+import { ChevronDown, ScanFace, ShieldCheck, Sun, Weight } from "lucide-react";
 import type { Route } from "./+types/product";
 import { colorHex, colorName } from "~/demo/data";
 import { getStoreProduct, listStoreCategories, listStoreProducts } from "../../server/catalog/store";
@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { formatEGP } from "~/lib/format";
 import { useCart } from "~/lib/cart";
+import { ProductGallery } from "~/components/product-gallery";
 import {
   AddToCartButton,
   Breadcrumbs,
@@ -20,7 +21,6 @@ import {
   Price,
   ProductCard,
   SectionHeading,
-  TrustStrip,
   WishlistButton,
 } from "~/components/ui";
 
@@ -82,7 +82,6 @@ export default function Product({ loaderData }: Route.ComponentProps) {
   const { add } = useCart();
   const navigate = useNavigate();
   const [color, setColor] = useState<string>(product.colors[0]?.colorKey ?? "");
-  const [shot, setShot] = useState(0);
   const [tab, setTab] = useState<"description" | "details" | "reviews">("description");
   const [open, setOpen] = useState<string | null>(null);
   const chosen = product.colors.find((c) => c.colorKey === color) ?? product.colors[0]!;
@@ -118,54 +117,14 @@ export default function Product({ loaderData }: Route.ComponentProps) {
       <div
         className={`${container} grid grid-cols-[minmax(0,1fr)] gap-8 py-6 lg:grid-cols-[1fr_26rem] xl:grid-cols-[1fr_30rem] rtl:lg:grid-cols-[26rem_1fr] rtl:xl:grid-cols-[30rem_1fr]`}
       >
-        <section
-          aria-label={p.product.gallery(shot + 1, shots.length)}
-          className="grid gap-3 sm:grid-cols-[5rem_1fr] rtl:lg:order-2"
-        >
-          <ul className="order-2 flex gap-2 sm:order-1 sm:flex-col">
-            {shots.map((s, i) => (
-              <li key={i} className="flex-1 sm:flex-none">
-                <button
-                  type="button"
-                  onClick={() => setShot(i)}
-                  aria-label={p.product.gallery(i + 1, shots.length)}
-                  aria-current={shot === i}
-                  className={`block w-full overflow-hidden rounded-input border-2 ${shot === i ? "border-cta" : "border-transparent"}`}
-                >
-                  <span className="block aspect-square overflow-hidden bg-white">
-                    <img
-                      src={s.src}
-                      alt=""
-                      loading="lazy"
-                      className="size-full object-contain"
-                      style={{ objectPosition: s.pos, transform: `scale(${s.scale})` }}
-                    />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="relative order-1 self-start overflow-hidden rounded-card bg-white sm:order-2">
-            <div className="aspect-[4/3] overflow-hidden">
-              <img
-                src={shots[shot]!.src}
-                alt={product.name[lang]}
-                fetchPriority="high"
-                width={800}
-                height={600}
-                className="size-full object-contain p-3 transition-transform duration-300"
-                style={{ objectPosition: shots[shot]!.pos, transform: `scale(${shots[shot]!.scale})` }}
-              />
-            </div>
-            <span dir="ltr" className="absolute end-3 top-3 rounded bg-surface/90 px-2 py-1 text-xs">
-              {shot + 1} / {shots.length}
-            </span>
-            <Maximize2
-              className="pointer-events-none absolute bottom-3 end-3 size-5 text-muted"
-              aria-hidden
-            />
-          </div>
-        </section>
+        <ProductGallery
+          shots={shots}
+          alt={product.name[lang]}
+          label={p.product.gallery}
+          prevLabel={lang === "ar" ? "الصورة السابقة" : "Previous image"}
+          nextLabel={lang === "ar" ? "الصورة التالية" : "Next image"}
+          className="rtl:lg:order-2"
+        />
 
         <section className="rtl:lg:order-1">
           {product.featured ? (
@@ -237,7 +196,6 @@ export default function Product({ loaderData }: Route.ComponentProps) {
               <WishlistButton productId={product.id} className="!size-14 !rounded-input border border-cta" />
             </div>
           </div>
-          <TrustStrip className="mt-6 !grid-cols-2" />
         </section>
       </div>
 

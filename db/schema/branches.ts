@@ -6,6 +6,8 @@ import { NOW_MS, bool, id, timestamp } from "./columns";
 export const branches = sqliteTable("branches", {
   id: id(),
   slug: text("slug").notNull().unique(),
+  /** Branch code in the client's management system; inbound stock events are matched on it. */
+  externalCode: text("external_code").unique(),
   /** Public pages and structured data only show branches whose details a human has verified. */
   verified: bool("verified").notNull().default(false),
   offersExams: bool("offers_exams").notNull().default(false),

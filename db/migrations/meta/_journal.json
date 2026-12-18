@@ -15,6 +15,13 @@
       "when": 1796187947861,
       "tag": "0001_chilly_wraith",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797569502543,
+      "tag": "0002_inventory_external_sync",
+      "breakpoints": true
     }
   ]
 }

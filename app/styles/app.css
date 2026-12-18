@@ -7,36 +7,39 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #fff8f0;
+  /* Luxury light: warm pearl white, espresso-brown accent. */
+  --bg: #fcfaf7;
   --surface: #ffffff;
-  --panel: #fbf3ea;
-  --fg: #191715;
-  --muted: #6b5a50;
-  --brand: #ff6b00;
-  --gold: #ffb400;
-  /* #bd4812 keeps 5.1:1 with white text; the brand orange alone fails AA. */
-  --cta: #bd4812;
+  --panel: #f5f0ea;
+  --fg: #1a1613;
+  --muted: #6a5d53;
+  --brand: #8a5a38;
+  --gold: #b88a4a;
+  /* #7a4a2c keeps 7:1 with white text. */
+  --cta: #7a4a2c;
   --cta-fg: #ffffff;
-  --sand: #e8d8c6;
-  --brown: #4b2e23;
-  --footer-bg: #191715;
-  --footer-fg: #fff8f0;
+  --sand: #e6dccf;
+  --brown: #4a2f21;
+  --footer-bg: #14110f;
+  --footer-fg: #f5efe8;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #141312;
-  --surface: #1d1b19;
-  --panel: #26221f;
-  --fg: #f7f3ee;
-  --muted: #b8a99d;
-  --gold: #ffc233;
-  --cta: #ff9a4a;
-  --cta-fg: #141312;
-  --sand: #3a2f28;
-  --brown: #e7d3c5;
-  --footer-bg: #0d0c0b;
-  --footer-fg: #f7f3ee;
+  /* Luxury dark: layered near-blacks with a bronze accent. */
+  --bg: #0c0b0a;
+  --surface: #151311;
+  --panel: #1d1a17;
+  --fg: #f4eee7;
+  --muted: #b3a597;
+  --brand: #d2a374;
+  --gold: #d9b26f;
+  --cta: #d2a374;
+  --cta-fg: #14100d;
+  --sand: #2e2822;
+  --brown: #e5d2c0;
+  --footer-bg: #070605;
+  --footer-fg: #f4eee7;
   color-scheme: dark;
 }
 
@@ -58,7 +61,7 @@
   --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-input: 0.5rem;
   --radius-card: 0.75rem;
-  --shadow-soft: 0 6px 24px -10px rgb(75 46 35 / 0.25);
+  --shadow-soft: 0 6px 24px -10px rgb(40 24 14 / 0.22);
 }
 
 html {
@@ -105,8 +108,8 @@ body {
 .announcement {
   height: 34px;
   overflow: hidden;
-  background: var(--brand);
-  color: #191715;
+  background: var(--cta);
+  color: var(--cta-fg);
   font-size: 12px;
   font-weight: 700;
 }
@@ -216,4 +219,23 @@ body {
   .announcement-marquee {
     animation-duration: 40s !important;
   }
+}
+
+/* Product photo track: snap-scroll like a native carousel. */
+.product-track {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.product-track::-webkit-scrollbar {
+  display: none;
+}
+.product-slide {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.product-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
 }
