@@ -23,6 +23,7 @@ export const PERMISSIONS = {
   "customers:read": "View customers",
   "content:write": "Edit CMS content",
   "coupons:manage": "Create, enable and disable coupons",
+  "shipping:manage": "Edit delivery fees per governorate",
   "support:manage": "Read and close contact-form tickets",
   "finance:read": "View finance reports",
 } as const;
@@ -50,6 +51,7 @@ export const ROLE_DEFS: Record<string, RoleDef> = {
       "inventory:write",
       "customers:read",
       "support:manage",
+      "shipping:manage",
       "audit:read",
     ],
   },

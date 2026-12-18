@@ -11,6 +11,7 @@ import {
   ShoppingCart,
   Store,
   Ticket,
+  Truck,
   UserCog,
   LifeBuoy,
   Newspaper,
@@ -54,6 +55,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
       auditRead: can(principal, "audit:read"),
       customersRead: can(principal, "customers:read"),
       couponsManage: can(principal, "coupons:manage"),
+      shippingManage: can(principal, "shipping:manage"),
       contentWrite: can(principal, "content:write"),
       supportManage: can(principal, "support:manage"),
       branchesRead: canAny(principal, "branches:read"),
@@ -100,6 +102,9 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
       : []),
     ...(data.caps.couponsManage
       ? [{ label: a.modules.coupons, to: `/${lang}/admin/coupons`, icon: Ticket }]
+      : []),
+    ...(data.caps.shippingManage
+      ? [{ label: a.modules.shipping, to: `/${lang}/admin/shipping`, icon: Truck }]
       : []),
     ...(data.caps.contentWrite
       ? [

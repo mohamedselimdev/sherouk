@@ -32,6 +32,7 @@ export default [
       route("admin/customers", "routes/admin-customers.tsx"),
       route("admin/branches", "routes/admin-branches.tsx"),
       route("admin/coupons", "routes/admin-coupons.tsx"),
+      route("admin/shipping", "routes/admin-shipping.tsx"),
       route("admin/posts", "routes/admin-posts.tsx"),
       route("admin/content", "routes/admin-content.tsx"),
       route("admin/support", "routes/admin-support.tsx"),
