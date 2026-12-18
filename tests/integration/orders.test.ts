@@ -199,15 +199,6 @@ describe("invalid orders fail safely and leave nothing behind", () => {
       ),
     ).rejects.toMatchObject({ code: "quantity" });
     await expect(
-      createOrder(
-        db,
-        deliveryOrder(variant, 1, {
-          delivery: { method: "delivery", governorate: "luxor", city: "x", address: "long enough address" },
-        }),
-        noCod,
-      ),
-    ).rejects.toMatchObject({ code: "shipping" });
-    await expect(
       createOrder(db, deliveryOrder(variant, 1, { delivery: { method: "pickup", branchId: branch } }), noCod),
     ).rejects.toMatchObject({ code: "pickup" });
     await expect(
@@ -473,7 +464,9 @@ describe("payment, expiry and cancellation", () => {
     await markOrderPaid(db, o.ref, { type: "provider" });
     // The expiry job's cancel arrives late, after the payment landed.
     expect(
-      await cancelOrder(db, o.ref, { type: "system" }, "payment window expired", { reservationFinal: "expired" }),
+      await cancelOrder(db, o.ref, { type: "system" }, "payment window expired", {
+        reservationFinal: "expired",
+      }),
     ).toEqual({ cancelled: false });
     const [row] = await db.select().from(orders).where(eq(orders.id, o.id));
     expect(row).toMatchObject({ status: "confirmed", paymentStatus: "paid" });

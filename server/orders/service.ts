@@ -186,7 +186,8 @@ export async function shippingFee(db: Db, governorate: string, subtotal: number)
     .from(shippingRates)
     .where(and(eq(shippingRates.governorate, governorate), eq(shippingRates.active, true)))
     .limit(1);
-  if (!rate) throw new InvalidOrder("shipping", "no delivery to this governorate");
+  // No configured rate yet: the store agrees the delivery fee with the customer by phone.
+  if (!rate) return 0;
   return rate.freeOverPiasters !== null && subtotal >= rate.freeOverPiasters ? 0 : rate.feePiasters;
 }
 
@@ -526,9 +527,7 @@ export async function planOrderPaid(
     } else {
       // The hold is gone (expired or cancelled): take the stock again, for all lines or none.
       const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, o.id));
-      const short = o.branchId
-        ? await shortAtBranch(db, o.branchId, lines)
-        : lines.map((l) => l.variantId);
+      const short = o.branchId ? await shortAtBranch(db, o.branchId, lines) : lines.map((l) => l.variantId);
       if (o.branchId && short.length === 0) {
         statements.push(...reserveStatements(db, o.branchId, lines));
         for (const l of lines)

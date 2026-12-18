@@ -225,7 +225,10 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
         </p>
       ) : null}
 
-      <Form method="post" className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
+      <Form
+        method="post"
+        className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6"
+      >
         <input type="hidden" name="idempotencyKey" value={key} />
         <input
           type="hidden"
@@ -275,7 +278,10 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 </li>
               ))}
             </ul>
-            <Link to={`/${lang}/cart`} className="inline-flex min-h-11 items-center text-sm font-semibold text-cta underline">
+            <Link
+              to={`/${lang}/cart`}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-cta underline"
+            >
               {p.checkout.editCart}
             </Link>
           </Section>
@@ -283,7 +289,14 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
           <Section n={2} title={p.checkout.customer} hint={p.checkout.customerHint}>
             <label className="block text-sm">
               {p.checkout.firstName} *
-              <input name="name" autoComplete="name" required minLength={2} maxLength={100} className={field} />
+              <input
+                name="name"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={100}
+                className={field}
+              />
             </label>
             <label className="block text-sm">
               {p.checkout.phone} *
@@ -360,7 +373,13 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 </label>
                 <label className="block text-sm">
                   {p.checkout.city} *
-                  <input name="city" autoComplete="address-level2" required maxLength={80} className={field} />
+                  <input
+                    name="city"
+                    autoComplete="address-level2"
+                    required
+                    maxLength={80}
+                    className={field}
+                  />
                 </label>
                 <label className="block text-sm">
                   {p.checkout.addressLine} *
@@ -449,12 +468,14 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 </div>
               </>
             ) : null}
-            <p className="flex items-start gap-2 rounded-card bg-surface p-3 text-xs text-muted">
-              <Check className="mt-0.5 size-4 shrink-0 text-cta" aria-hidden />
-              {lang === "ar"
-                ? "بيانات البطاقة لا تُدخل في موقعنا؛ تتم على صفحة الدفع المؤمّنة لدى مزوّد الدفع."
-                : "Card details are never entered on our site; they are taken on the payment provider's secure page."}
-            </p>
+            {loaderData.onlineEnabled ? (
+              <p className="flex items-start gap-2 rounded-card bg-surface p-3 text-xs text-muted">
+                <Check className="mt-0.5 size-4 shrink-0 text-cta" aria-hidden />
+                {lang === "ar"
+                  ? "بيانات البطاقة لا تُدخل في موقعنا؛ تتم على صفحة الدفع المؤمّنة لدى مزوّد الدفع."
+                  : "Card details are never entered on our site; they are taken on the payment provider's secure page."}
+              </p>
+            ) : null}
           </Section>
         </div>
 
