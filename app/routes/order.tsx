@@ -121,7 +121,10 @@ function OrderTracker({ order }: { order: TrackedOrder }) {
   const { p } = useT();
   if (order.status === "cancelled" || order.fulfillmentStatus === "returned") {
     return (
-      <p role="status" className="mt-4 rounded-card border border-red-500/40 bg-red-500/10 p-4 text-sm font-semibold">
+      <p
+        role="status"
+        className="mt-4 rounded-card border border-red-500/40 bg-red-500/10 p-4 text-sm font-semibold"
+      >
         {order.status === "cancelled" ? p.order.status.cancelled : p.order.fulfillment.returned}
       </p>
     );
@@ -141,7 +144,11 @@ function OrderTracker({ order }: { order: TrackedOrder }) {
       {steps.map((label, i) => {
         const reached = i <= done;
         return (
-          <li key={label} aria-current={i === done ? "step" : undefined} className="flex flex-col items-center gap-2">
+          <li
+            key={label}
+            aria-current={i === done ? "step" : undefined}
+            className="flex flex-col items-center gap-2"
+          >
             <span className="flex w-full items-center">
               <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : reached ? "bg-gold" : "bg-sand"}`} />
               <span
@@ -249,6 +256,10 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
               </dd>
             </div>
             <div className="flex justify-between gap-4">
+              <dt className="text-muted">{p.cart.shipping}</dt>
+              <dd>{formatEGP(order.shippingPiasters, lang)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
               <dt className="text-muted">{p.cart.grandTotal}</dt>
               <dd className="font-bold">{formatEGP(order.totalPiasters, lang)}</dd>
             </div>
@@ -274,7 +285,9 @@ export default function OrderPage({ loaderData }: Route.ComponentProps) {
         </span>
       </h1>
       <OrderTracker order={order} />
-      <p className="mt-4 rounded-card bg-panel p-4 text-sm font-semibold">{p.order.payment[order.paymentStatus]}</p>
+      <p className="mt-4 rounded-card bg-panel p-4 text-sm font-semibold">
+        {p.order.payment[order.paymentStatus]}
+      </p>
       {waiting ? (
         <p role="status" className="mt-3 rounded-input border border-sand bg-surface p-3 text-sm">
           {p.order.verifying}
