@@ -137,7 +137,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
           <div className="mt-4 flex flex-wrap items-center gap-3 text-lg">
             <Price product={product} />
             {pct ? (
-              <span className="rounded-none bg-cta px-2 py-0.5 text-xs font-medium text-cta-fg">
+              <span className="rounded-none bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
                 {pct}% {p.common.discount}
               </span>
             ) : null}
