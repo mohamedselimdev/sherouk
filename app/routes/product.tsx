@@ -128,7 +128,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
 
         <section className="rtl:lg:order-1">
           {product.featured ? (
-            <span className="rounded-none bg-cta px-2 py-1 text-xs font-medium text-cta-fg">
+            <span className="rounded-none bg-red-600 px-2 py-1 text-xs font-medium text-white">
               {p.common.bestSeller}
             </span>
           ) : null}
