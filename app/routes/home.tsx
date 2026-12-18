@@ -138,17 +138,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <section className="relative isolate overflow-hidden rounded-card bg-[#fff8f0] p-6 text-[#191715] sm:p-8">
+          <section className="relative isolate overflow-hidden rounded-card bg-[#f1f0ee] p-6 text-[#171514] sm:p-8">
             <img
               src="/assets/lifestyle/man-tortoiseshell-sunglasses.webp"
               alt=""
               loading="lazy"
               className="absolute inset-0 -z-10 size-full object-cover object-[70%_25%]"
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0] via-[#fff8f0]/80 to-transparent" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1f0ee] via-[#f1f0ee]/80 to-transparent" />
             <div className="mr-auto max-w-xs">
               <h2 className="text-2xl font-bold">{p.home.storyTitle}</h2>
-              <p className="mt-2 text-sm text-[#4b2e23]">{p.home.storyBody}</p>
+              <p className="mt-2 text-sm text-[#171514]">{p.home.storyBody}</p>
               <Link
                 to={`/${lang}/about`}
                 className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-cta hover:underline"
@@ -158,7 +158,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </Link>
             </div>
           </section>
-          <section className="relative isolate overflow-hidden rounded-card bg-[#3a2418] p-6 text-white sm:p-8">
+          <section className="relative isolate overflow-hidden rounded-card bg-[#171514] p-6 text-white sm:p-8">
             <img
               src="/assets/branches/shrouk-storefront-concept.webp"
               alt=""
