@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Form, Link, redirect, useActionData, useNavigation } from "react-router";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { ZodError } from "zod";
-import { Banknote, Check, CreditCard, Lock, Store, Truck } from "lucide-react";
+import { Lock, Store, Truck } from "lucide-react";
 import type { Route } from "./+types/checkout";
 import { colorHex, colorName } from "~/demo/data";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
@@ -181,9 +181,6 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
   const [delivery, setDelivery] = useState<"delivery" | "pickup">("delivery");
-  const [payment, setPayment] = useState<"cod" | "online" | "">(
-    loaderData.onlineEnabled ? "online" : loaderData.codEnabled ? "cod" : "",
-  );
   const [key, setKey] = useState("");
   useEffect(() => {
     // One key per checkout page view: a double click or a retry after a network error cannot create a second order.
@@ -205,11 +202,7 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
 
   const field = `mt-1 w-full rounded-input border border-sand bg-surface px-3 py-3 text-sm`;
   const missingColor = lines.some((l) => l.needsColor);
-  const canPlace =
-    ((loaderData.codEnabled && payment === "cod") || (loaderData.onlineEnabled && payment === "online")) &&
-    !!key &&
-    !busy &&
-    !missingColor;
+  const canPlace = loaderData.codEnabled && !!key && !busy && !missingColor;
   const priced = new Map(quote.quote?.lines.map((l) => [l.variantId, l.unitPricePiasters]));
 
   return (
@@ -418,65 +411,7 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
             </label>
           </Section>
 
-          <Section n={4} title={p.checkout.payment}>
-            {loaderData.onlineEnabled ? (
-              <label className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="online"
-                  checked={payment === "online"}
-                  onChange={() => setPayment("online")}
-                  className="peer sr-only"
-                />
-                <span className="flex items-center gap-3 rounded-card border-2 border-sand bg-surface p-3 peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
-                  <CreditCard className="size-7 text-brown" aria-hidden />
-                  <span>
-                    <span className="block text-sm font-semibold">{p.checkout.cardLabel}</span>
-                    <span className="block text-xs text-muted">{p.checkout.cardBody}</span>
-                  </span>
-                </span>
-              </label>
-            ) : null}
-            {loaderData.codEnabled ? (
-              <label className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="cod"
-                  checked={payment === "cod"}
-                  onChange={() => setPayment("cod")}
-                  className="peer sr-only"
-                />
-                <span className="flex items-center gap-3 rounded-card border-2 border-sand bg-surface p-3 peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
-                  <Banknote className="size-7 text-brown" aria-hidden />
-                  <span>
-                    <span className="block text-sm font-semibold">{p.checkout.codLabel}</span>
-                    <span className="block text-xs text-muted">{p.checkout.codBody}</span>
-                  </span>
-                </span>
-              </label>
-            ) : null}
-            {!loaderData.codEnabled && !loaderData.onlineEnabled ? (
-              <>
-                <p className="text-sm text-muted">{p.checkout.paymentHint}</p>
-                <div
-                  className="rounded-card border border-dashed border-sand bg-surface p-4 text-sm"
-                  role="status"
-                >
-                  {p.checkout.paymentPending}
-                </div>
-              </>
-            ) : null}
-            {loaderData.onlineEnabled ? (
-              <p className="flex items-start gap-2 rounded-card bg-surface p-3 text-xs text-muted">
-                <Check className="mt-0.5 size-4 shrink-0 text-cta" aria-hidden />
-                {lang === "ar"
-                  ? "بيانات البطاقة لا تُدخل في موقعنا؛ تتم على صفحة الدفع المؤمّنة لدى مزوّد الدفع."
-                  : "Card details are never entered on our site; they are taken on the payment provider's secure page."}
-              </p>
-            ) : null}
-          </Section>
+          <input type="hidden" name="paymentMethod" value="cod" />
         </div>
 
         <OrderSummary
@@ -497,7 +432,7 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 <p id="order-off" className="text-center text-xs font-semibold text-cta" role="status">
                   {p.checkout.pickColor}
                 </p>
-              ) : !loaderData.codEnabled && !loaderData.onlineEnabled ? (
+              ) : !loaderData.codEnabled ? (
                 <p id="order-off" className="text-xs text-muted">
                   {p.checkout.placeOrderOff}
                 </p>

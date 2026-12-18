@@ -119,7 +119,7 @@ body {
   min-width: 200%;
   height: 100%;
   direction: ltr;
-  animation: marquee 30s linear infinite;
+  animation: marquee 14s linear infinite;
 }
 [dir="rtl"] .announcement-marquee {
   animation-direction: reverse;
@@ -217,7 +217,7 @@ body {
   }
   /* The owner wants the strip moving on every device; hover, press or focus pauses it. */
   .announcement-marquee {
-    animation-duration: 40s !important;
+    animation-duration: 14s !important;
   }
 }
 
