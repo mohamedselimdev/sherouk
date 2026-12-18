@@ -261,7 +261,7 @@ export function ProductImage({ src, className = "" }: { src: string | null; clas
 /** Round card button: adds a single-colour product at once, otherwise opens the product page to pick a colour. */
 function QuickAdd({ product, href }: { product: StoreProduct; href: string }) {
   const { lang, p } = useT();
-  const className = `${btnPrimary} size-11 shrink-0 !rounded-none !p-0`;
+  const className = `${btnPrimary} size-11 shrink-0 !rounded-none !border-[#ff6a00] !bg-[#ff6a00] !p-0 !text-white`;
   if (product.inStock && product.colors.length > 1) {
     return (
       <Link to={href} aria-label={`${p.common.chooseColor}: ${product.name[lang]}`} className={className}>
