@@ -57,6 +57,7 @@
   --color-footer-bg: var(--footer-bg);
   --color-footer-fg: var(--footer-fg);
   --font-sans: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-input: 0;
   --radius-card: 0;
@@ -74,6 +75,23 @@ html[lang="ar"] body {
 html[lang="en"] body {
   font-family: var(--font-sans);
   line-height: 1.5;
+}
+html[lang="en"] :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+html[lang="en"] :is(button, a)[class*="bg-cta"],
+html[lang="en"] a[class*="border-cta"] {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+h1,
+h2 {
+  position: relative;
+}
+main section + section {
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
 }
 body {
   min-height: 100dvh;

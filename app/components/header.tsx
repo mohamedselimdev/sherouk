@@ -173,7 +173,7 @@ export function Header() {
   );
 
   return (
-    <header className="relative z-30 border-b border-sand bg-surface">
+    <header className="relative z-30 border-b border-gold/50 bg-surface">
       <div
         className={`${headerContainer} grid grid-cols-[auto_1fr_auto] items-center gap-1 py-3 sm:gap-3 lg:grid-cols-[1fr_auto_1fr]`}
       >
