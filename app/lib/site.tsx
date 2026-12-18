@@ -15,5 +15,11 @@ export function useSite() {
     facebook: s?.facebook || SOCIAL.facebook,
     tiktok: s?.tiktok || SOCIAL.tiktok,
     announcement: (lang: "ar" | "en") => (lang === "ar" ? s?.announcementAr : s?.announcementEn) || null,
+    announcementCta: (lang: "ar" | "en") =>
+      (lang === "ar" ? s?.announcementCtaAr : s?.announcementCtaEn) || null,
+    announcementLink: s?.announcementLink || null,
+    announcementOff: s?.announcementOff === "1",
+    /** Seconds per loop. */
+    announcementSeconds: s?.announcementSpeed === "slow" ? 26 : s?.announcementSpeed === "fast" ? 8 : 14,
   };
 }
