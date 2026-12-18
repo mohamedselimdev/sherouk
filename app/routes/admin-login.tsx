@@ -21,8 +21,7 @@ const credentials = z.object({
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   const { session } = await peekStaff(request, context);
-  if (session?.mfaVerified) throw redirect(`/${params.lang}/admin`);
-  if (session) throw redirect(`/${params.lang}/admin/mfa`);
+  if (session) throw redirect(`/${params.lang}/admin`);
   return null;
 }
 
@@ -37,9 +36,8 @@ export async function action({ request, context, params }: Route.ActionArgs) {
       ip: clientIp(request),
       userAgent: request.headers.get("user-agent") ?? undefined,
     });
-    // Pending session: valid for 10 minutes and grants nothing until the second factor is verified.
-    return redirect(`/${params.lang}/admin/mfa`, {
-      headers: { "Set-Cookie": sessionCookie(scope, STAFF_COOKIE, token, 600, "Strict") },
+    return redirect(`/${params.lang}/admin`, {
+      headers: { "Set-Cookie": sessionCookie(scope, STAFF_COOKIE, token, 12 * 3600, "Strict") },
     });
   } catch (error) {
     if (error instanceof TooManyRequestsError) return { error: "tooMany" as const };

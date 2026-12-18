@@ -16,7 +16,7 @@ Tokens are semantic CSS variables exposed through Tailwind v4 `@theme`. Values b
 | `--brown` | `#171514` | `#F1F0EE` | Headings accents |
 | `--danger/--success` | defined in Phase 1 | | Status, discount badge |
 
-Open point: the kit lists `#FF6A00` as primary and `#B94E25` as hover, while the boards' buttons look like copper-brown. Decision: use `#B94E25`-range for filled buttons (contrast), `#FF6A00` for brand mark only. Contrast ratios are computed and recorded in Phase 1. Dark mode is designed per surface, not inverted; product images keep their panels.
+Decision: filled buttons are black (`#171514`, off-white in dark mode); `#FF6A00` is the brand orange used for the announcement strip and brand accents.
 
 ## Typography
 

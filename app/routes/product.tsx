@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { data, useNavigate } from "react-router";
-import { ChevronDown, Maximize2, ScanFace, ShieldCheck, Sun, Weight } from "lucide-react";
+import { ChevronDown, ScanFace, ShieldCheck, Sun, Weight } from "lucide-react";
 import type { Route } from "./+types/product";
 import { colorHex, colorName } from "~/demo/data";
 import { getStoreProduct, listStoreCategories, listStoreProducts } from "../../server/catalog/store";
@@ -10,25 +10,24 @@ import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { formatEGP } from "~/lib/format";
 import { useCart } from "~/lib/cart";
+import { ProductGallery } from "~/components/product-gallery";
 import {
   AddToCartButton,
   Breadcrumbs,
   btnOutline,
   btnPrimary,
   container,
-  DemoBadge,
   discountPct,
   Price,
   ProductCard,
   SectionHeading,
-  TrustStrip,
   WishlistButton,
 } from "~/components/ui";
 
 export async function loader({ params, context }: Route.LoaderArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
   const scope = getScope(context);
-  const db = scope.catalogDb;
+  const db = scope.db;
   const product = await getStoreProduct(db, lang, params.slug);
   if (!product) throw data(null, { status: 404 });
   const [categories, all] = await Promise.all([listStoreCategories(db, lang), listStoreProducts(db)]);
@@ -82,19 +81,18 @@ export default function Product({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
   const { add } = useCart();
   const navigate = useNavigate();
-  const [color, setColor] = useState<string>(product.colors[0]?.colorKey ?? "");
-  const [shot, setShot] = useState(0);
+  const [color, setColor] = useState<string>("");
   const [tab, setTab] = useState<"description" | "details" | "reviews">("description");
   const [open, setOpen] = useState<string | null>(null);
   const chosen = product.colors.find((c) => c.colorKey === color) ?? product.colors[0]!;
   const pct = discountPct(product);
-  // Real photos when there are several; with a single image (demo art) show crops of it until photography exists.
+  // All photos when there are several; with a single photo show detail crops of it.
   const FALLBACK = "/assets/brand/app-icon-512.png";
   const shots =
     product.images.length > 1
-      ? product.images.map((src) => ({ src, pos: "center", scale: 1.05 }))
+      ? product.images.map((src) => ({ src, pos: "center", scale: 1 }))
       : [
-          { src: product.image ?? FALLBACK, pos: "center", scale: 1.05 },
+          { src: product.image ?? FALLBACK, pos: "center", scale: 1 },
           ...(product.image
             ? [
                 { src: product.image, pos: "30% 50%", scale: 1.8 },
@@ -119,57 +117,14 @@ export default function Product({ loaderData }: Route.ComponentProps) {
       <div
         className={`${container} grid grid-cols-[minmax(0,1fr)] gap-8 py-6 lg:grid-cols-[1fr_26rem] xl:grid-cols-[1fr_30rem] rtl:lg:grid-cols-[26rem_1fr] rtl:xl:grid-cols-[30rem_1fr]`}
       >
-        <section
-          aria-label={p.product.gallery(shot + 1, shots.length)}
-          className="grid gap-3 sm:grid-cols-[5rem_1fr] rtl:lg:order-2"
-        >
-          <ul className="order-2 flex gap-2 sm:order-1 sm:flex-col">
-            {shots.map((s, i) => (
-              <li key={i} className="flex-1 sm:flex-none">
-                <button
-                  type="button"
-                  onClick={() => setShot(i)}
-                  aria-label={p.product.gallery(i + 1, shots.length)}
-                  aria-current={shot === i}
-                  className={`block w-full overflow-hidden rounded-input border-2 ${shot === i ? "border-cta" : "border-transparent"}`}
-                >
-                  <span className="block aspect-[800/490] overflow-hidden bg-panel">
-                    <img
-                      src={s.src}
-                      alt=""
-                      loading="lazy"
-                      className="size-full object-cover"
-                      style={{ objectPosition: s.pos, transform: `scale(${s.scale})` }}
-                    />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="relative order-1 overflow-hidden rounded-card bg-panel sm:order-2">
-            <div className="aspect-[800/490] overflow-hidden">
-              <img
-                src={shots[shot]!.src}
-                alt={product.name[lang]}
-                fetchPriority="high"
-                width={800}
-                height={490}
-                className="size-full object-cover transition-transform duration-300"
-                style={{ objectPosition: shots[shot]!.pos, transform: `scale(${shots[shot]!.scale})` }}
-              />
-            </div>
-            <p className="absolute bottom-2 start-3 rounded bg-surface/80 px-2 py-0.5 text-xs text-muted">
-              {p.product.imageNote}
-            </p>
-            <span dir="ltr" className="absolute end-3 top-3 rounded bg-surface/90 px-2 py-1 text-xs">
-              {shot + 1} / {shots.length}
-            </span>
-            <Maximize2
-              className="pointer-events-none absolute bottom-3 end-3 size-5 text-muted"
-              aria-hidden
-            />
-          </div>
-        </section>
+        <ProductGallery
+          shots={shots}
+          alt={product.name[lang]}
+          label={p.product.gallery}
+          prevLabel={lang === "ar" ? "الصورة السابقة" : "Previous image"}
+          nextLabel={lang === "ar" ? "الصورة التالية" : "Next image"}
+          className="rtl:lg:order-2"
+        />
 
         <section className="rtl:lg:order-1">
           {product.featured ? (
@@ -187,10 +142,14 @@ export default function Product({ loaderData }: Route.ComponentProps) {
               </span>
             ) : null}
           </div>
+          <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${product.inStock ? "text-fg" : "text-muted"}`}>
+            <span aria-hidden className={`size-2 rounded-full ${product.inStock ? "bg-green-600" : "bg-muted"}`} />
+            {product.inStock ? p.product.inStock : p.product.outOfStock}
+          </p>
 
           <fieldset className="mt-6">
             <legend className="mb-2 font-semibold">
-              {p.product.colorLabel}: <span className="font-normal text-muted">{colorName(color, lang)}</span>
+              {p.product.colorLabel}: <span className="font-normal text-muted">{color ? colorName(color, lang) : p.product.colorAtCheckout}</span>
             </legend>
             <div className="flex gap-3">
               {product.colors.map(({ colorKey: c }) => (
@@ -236,10 +195,6 @@ export default function Product({ loaderData }: Route.ComponentProps) {
               </button>
               <WishlistButton productId={product.id} className="!size-14 !rounded-input border border-cta" />
             </div>
-          </div>
-          <TrustStrip className="mt-6 !grid-cols-2" />
-          <div className="mt-3">
-            <DemoBadge />
           </div>
         </section>
       </div>
@@ -298,7 +253,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
 
         <section>
           <SectionHeading title={p.product.related} href={`/${lang}/shop`} linkLabel={p.common.viewAll} />
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
             {related.map((r) => (
               <li key={r.id}>
                 <ProductCard product={r} />
@@ -308,7 +263,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
         </section>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-sand bg-surface p-3 shadow-soft md:hidden">
+      <div className="mobile-buy-bar fixed inset-x-0 bottom-0 z-20 border-t border-sand bg-surface p-3 shadow-soft md:hidden">
         <div className="mx-auto flex max-w-md items-center gap-3">
           <p className="leading-tight">
             <span className="block font-bold">{formatEGP(product.price, lang)}</span>

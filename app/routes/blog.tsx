@@ -8,13 +8,13 @@ import { btnPrimary, container, EndArrow, PageHero, SectionHeading } from "~/com
 import { listPublishedPosts } from "../../server/content/posts";
 import { getScope } from "../../server/http/session";
 
-const FALLBACK_IMAGE = "/assets/hero/hero-desktop-text-free.webp";
+const FALLBACK_IMAGE = "/assets/categories/women-fashion.webp";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const scope = getScope(context);
   const c = new URL(request.url).searchParams.get("c");
   const category = POST_CATEGORIES.find((x) => x.key === c)?.key ?? null;
-  const all = await listPublishedPosts(scope.catalogDb);
+  const all = await listPublishedPosts(scope.db);
   return {
     siteUrl: siteOrigin(scope.env.SITE_URL),
     index: scope.env.APP_ENV === "production" && all.length > 0,

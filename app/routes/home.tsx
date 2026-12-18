@@ -1,6 +1,6 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import { motion, useReducedMotion } from "motion/react";
-import { MapPin } from "lucide-react";
+import { Eye, Glasses, MapPin } from "lucide-react";
 import type { Route } from "./+types/home";
 import { dictionaries } from "~/i18n/dictionary";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
@@ -8,13 +8,13 @@ import { useT } from "~/i18n/context";
 import { listStoreCategories, listStoreProducts } from "../../server/catalog/store";
 import { getScope } from "../../server/http/session";
 import { pageMeta, siteOrigin } from "~/lib/seo";
+import { PromoSlider } from "~/components/promo-slider";
+import { getBanners } from "../../server/settings/banners";
 import {
   btnPrimary,
   container,
-  DemoBadge,
   EndArrow,
   ProductCard,
-  ProductImage,
   SectionHeading,
   TrustStrip,
 } from "~/components/ui";
@@ -30,15 +30,21 @@ export function meta({ loaderData: d, params }: Route.MetaArgs) {
   });
 }
 
-const CATEGORY_FALLBACK_IMAGE: Record<string, string> = {
-  lenses: "/assets/lifestyle/contact-lens-scene.webp",
+const CATEGORY_IMAGE: Record<string, string> = {
+  sunglasses: "/assets/categories/sunglasses-cut.webp",
+  prescription: "/assets/categories/optical-cut.webp",
+  kids: "/assets/categories/kids-cut.webp",
 };
 
 export async function loader({ context, params }: Route.LoaderArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
   const scope = getScope(context);
-  const db = scope.catalogDb;
-  const [categories, products] = await Promise.all([listStoreCategories(db, lang), listStoreProducts(db)]);
+  const db = scope.db;
+  const [categories, products, banners] = await Promise.all([
+    listStoreCategories(db, lang),
+    listStoreProducts(db),
+    getBanners(db),
+  ]);
   const bestSellers = [...products]
     .sort((a, b) => Number(b.featured) - Number(a.featured) || Number(!!b.oldPrice) - Number(!!a.oldPrice))
     .slice(0, 4);
@@ -46,78 +52,83 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     siteUrl: siteOrigin(scope.env.SITE_URL),
     index: scope.env.APP_ENV === "production",
     bestSellers,
+    banners,
     categories: categories.map((c) => ({
       ...c,
-      image: products.find((x) => x.category === c.key)?.image ?? CATEGORY_FALLBACK_IMAGE[c.key] ?? null,
+      image: CATEGORY_IMAGE[c.key] ?? products.find((x) => x.category === c.key)?.image ?? null,
     })),
   };
 }
 
+type StripCategory = { key: string; name: string; image: string | null };
+
+/** Transparent category strip: advances one tile every 2 s and loops; pauses on touch or hover. */
+function CategoryStrip({ lang, categories }: { lang: string; categories: StripCategory[] }) {
+  const track = useRef<HTMLUListElement>(null);
+  const paused = useRef(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      const el = track.current;
+      if (!el || paused.current || el.scrollWidth <= el.clientWidth + 2) return;
+      const tile = el.firstElementChild as HTMLElement | null;
+      if (!tile) return;
+      const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 2;
+      if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: (lang === "ar" ? -1 : 1) * tile.offsetWidth, behavior: "smooth" });
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [lang]);
+  return (
+    <ul
+      ref={track}
+      aria-label={lang === "ar" ? "أنواع النظارات" : "Eyewear types"}
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+      onTouchStart={() => (paused.current = true)}
+      onTouchEnd={() => window.setTimeout(() => (paused.current = false), 3000)}
+      className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {categories.map((c) => (
+        <li key={c.key} className="w-[40%] shrink-0 snap-start sm:w-1/4">
+          <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
+            <span className="grid h-24 w-full place-items-center transition duration-300 group-hover:-translate-y-1 sm:h-32">
+              {c.key === "lenses" ? (
+                <Eye className="size-14 text-brown drop-shadow-[0_8px_8px_rgba(0,0,0,0.35)]" aria-hidden />
+              ) : c.image ? (
+                <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_10px_10px_rgba(0,0,0,0.4)]" />
+              ) : (
+                <Glasses className="size-14 text-brown drop-shadow-[0_8px_8px_rgba(0,0,0,0.35)]" aria-hidden />
+              )}
+            </span>
+            <span className="mt-2 block text-sm font-semibold leading-tight sm:text-base">{c.name}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
-  const reduce = useReducedMotion();
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[#f1f0ee] text-[#171514]">
-        <picture>
-          <source media="(min-width: 640px)" srcSet="/assets/hero/hero-desktop-text-free.webp" />
-          <img
-            src="/assets/hero/hero-mobile-text-free.webp"
-            alt=""
-            fetchPriority="high"
-            width={840}
-            height={1160}
-            className="absolute inset-0 -z-10 size-full object-cover object-[75%_20%] sm:object-right"
+      <PromoSlider banners={loaderData.banners} />
+
+      <h1 className="sr-only">{p.home.heroTitle}</h1>
+
+      <div className={`${container} space-y-8 py-3`}>
+        <div className="space-y-3">
+          <TrustStrip />
+          <CategoryStrip
+            lang={lang}
+            categories={loaderData.categories}
           />
-        </picture>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1f0ee]/95 via-[#f1f0ee]/60 to-transparent sm:from-[#f1f0ee] sm:via-[#f1f0ee]/70" />
-        <div
-          className={`${container} flex min-h-[26rem] items-center py-12 sm:min-h-[30rem] lg:min-h-[34rem]`}
-        >
-          <motion.div
-            className="mr-auto max-w-md"
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          >
-            <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">{p.home.heroTitle}</h1>
-            <p className="mt-4 text-base text-[#171514] sm:text-lg">{p.home.heroBody}</p>
-            <Link to={`/${lang}/shop`} className={`${btnPrimary} mt-6`}>
-              {p.home.heroCta}
-              <EndArrow className="size-4" />
-            </Link>
-          </motion.div>
         </div>
-      </section>
-
-      <div className={`${container} space-y-12 py-8 sm:py-10`}>
-        <DemoBadge />
-
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {loaderData.categories.map((c) => (
-            <li key={c.key}>
-              <Link
-                to={`/${lang}/c/${c.key}`}
-                className="group flex h-full flex-col rounded-card bg-panel p-3 transition hover:shadow-soft"
-              >
-                <ProductImage src={c.image} />
-                <span className="mt-3 flex items-center justify-between gap-2">
-                  <span>
-                    <span className="block font-semibold">{c.name}</span>
-                    <span className="block text-xs text-muted">{c.blurb}</span>
-                  </span>
-                  <EndArrow className="size-5 shrink-0 text-cta transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <TrustStrip />
 
         <section>
           <SectionHeading title={p.home.bestSellers} href={`/${lang}/shop`} linkLabel={p.common.viewAll} />
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
             {loaderData.bestSellers.map((product) => (
               <li key={product.id}>
                 <ProductCard product={product} />
@@ -127,14 +138,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <section className="relative isolate overflow-hidden rounded-card bg-[#f1f0ee] p-6 text-[#171514] sm:p-8">
+          <section className="relative isolate overflow-hidden rounded-card bg-[#fff8f0] p-6 text-[#191715] sm:p-8">
             <img
-              src="/assets/lifestyle/portrait-man-editorial.webp"
+              src="/assets/lifestyle/man-tortoiseshell-sunglasses.webp"
               alt=""
               loading="lazy"
-              className="absolute inset-0 -z-10 size-full object-cover object-right"
+              className="absolute inset-0 -z-10 size-full object-cover object-[70%_25%]"
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1f0ee] via-[#f1f0ee]/80 to-transparent" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff8f0] via-[#fff8f0]/80 to-transparent" />
             <div className="mr-auto max-w-xs">
               <h2 className="text-2xl font-bold">{p.home.storyTitle}</h2>
               <p className="mt-2 text-sm text-[#171514]">{p.home.storyBody}</p>
@@ -149,7 +160,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </section>
           <section className="relative isolate overflow-hidden rounded-card bg-[#171514] p-6 text-white sm:p-8">
             <img
-              src="/assets/backgrounds/cairo-skyline-sunset.webp"
+              src="/assets/branches/shrouk-storefront-concept.webp"
               alt=""
               loading="lazy"
               className="absolute inset-0 -z-10 size-full object-cover"

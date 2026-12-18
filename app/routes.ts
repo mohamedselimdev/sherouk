@@ -6,14 +6,18 @@ export default [
   route("sitemap.xml", "routes/sitemap.tsx"),
   route("robots.txt", "routes/robots.tsx"),
   route("webhooks/paymob", "routes/webhook-paymob.tsx"),
+  route("webhooks/inventory", "routes/webhook-inventory.tsx"),
+  // Fixed locales, not :lang, so /media/products/* never matches this alias.
+  route("ar/products/:slug", "routes/product-alias.tsx", { id: "product-alias-ar" }),
+  route("en/products/:slug", "routes/product-alias.tsx", { id: "product-alias-en" }),
   ...prefix(":lang", [
     layout("layouts/admin-public.tsx", [
       route("admin/login", "routes/admin-login.tsx"),
-      route("admin/mfa", "routes/admin-mfa.tsx"),
       route("admin/accept-invite", "routes/admin-accept-invite.tsx"),
     ]),
     route("admin/logout", "routes/admin-logout.tsx"),
     route("admin/finance.csv", "routes/admin-finance-csv.tsx"),
+    route("admin/pulse", "routes/admin-pulse.tsx"),
     route("api/quote", "routes/api-quote.tsx"),
     layout("layouts/admin.tsx", [
       route("admin", "routes/admin-overview.tsx"),
@@ -28,7 +32,9 @@ export default [
       route("admin/customers", "routes/admin-customers.tsx"),
       route("admin/branches", "routes/admin-branches.tsx"),
       route("admin/coupons", "routes/admin-coupons.tsx"),
+      route("admin/shipping", "routes/admin-shipping.tsx"),
       route("admin/posts", "routes/admin-posts.tsx"),
+      route("admin/content", "routes/admin-content.tsx"),
       route("admin/support", "routes/admin-support.tsx"),
       route("admin/posts/:id", "routes/admin-post.tsx"),
     ]),
@@ -38,6 +44,7 @@ export default [
       route("c/:category", "routes/shop.tsx", { id: "category" }),
       route("p/:slug", "routes/product.tsx"),
       route("cart", "routes/cart.tsx"),
+      route("favorites", "routes/favorites.tsx"),
       route("checkout", "routes/checkout.tsx"),
       route("order/:ref?", "routes/order.tsx"),
       route("checkout/result/:ref", "routes/order-result.tsx"),

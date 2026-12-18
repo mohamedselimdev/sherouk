@@ -15,6 +15,10 @@ export type CartLine = {
   /** Piasters when it was added (display fallback only). */
   price: number;
   qty: number;
+  /** Colour options of the product, so the shopper can pick one at checkout. */
+  colors?: { variantId: string; colorKey: string; price: number }[];
+  /** True until the shopper picks a colour (required before paying). */
+  needsColor?: boolean;
 };
 
 export type CheckoutPrefs = { governorate: string; coupon: string };
@@ -30,7 +34,12 @@ type CartApi = {
   subtotal: number;
   prefs: CheckoutPrefs;
   ready: boolean;
-  add: (product: StoreProduct, color: StoreColor, qty?: number) => void;
+  /** The item just added, shown in the confirmation toast; null when dismissed. */
+  lastAdded: { name: L10n; image: string | null; qty: number } | null;
+  dismissAdded: () => void;
+  add: (product: StoreProduct, color: StoreColor, qty?: number, picked?: boolean) => void;
+  /** Swap a line to another colour (variant) of the same product. */
+  chooseColor: (variantId: string, to: { variantId: string; colorKey: string; price: number }) => void;
   setQty: (variantId: string, qty: number) => void;
   remove: (variantId: string) => void;
   setPrefs: (patch: Partial<CheckoutPrefs>) => void;
@@ -79,6 +88,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [prefs, setPrefsState] = useState<CheckoutPrefs>({ governorate: "", coupon: "" });
   const [ready, setReady] = useState(false);
+  const [lastAdded, setLastAdded] = useState<CartApi["lastAdded"]>(null);
+  const dismissAdded = useCallback(() => setLastAdded(null), []);
 
   useEffect(() => {
     // Hydrate from localStorage after mount; reading it during render would mismatch the server HTML.
@@ -99,7 +110,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lines, prefs, ready]);
 
-  const add = useCallback((product: StoreProduct, color: StoreColor, qty = 1) => {
+  const add = useCallback((product: StoreProduct, color: StoreColor, qty = 1, picked = true) => {
+    setLastAdded({ name: product.name, image: product.image, qty: Math.min(MAX_QTY, qty) });
     setLines((prev) => {
       const found = prev.find((l) => l.variantId === color.variantId);
       if (found) return prev.map((l) => (l === found ? { ...l, qty: Math.min(MAX_QTY, l.qty + qty) } : l));
@@ -113,10 +125,38 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           colorKey: color.colorKey,
           price: color.price,
           qty: Math.min(MAX_QTY, qty),
+          colors: product.colors.map((c) => ({
+            variantId: c.variantId,
+            colorKey: c.colorKey,
+            price: c.price,
+          })),
+          needsColor: !picked && product.colors.length > 1,
         },
       ];
     });
   }, []);
+  const chooseColor = useCallback(
+    (variantId: string, to: { variantId: string; colorKey: string; price: number }) => {
+      setLines((prev) => {
+        const from = prev.find((l) => l.variantId === variantId);
+        if (!from) return prev;
+        const twin = to.variantId !== variantId ? prev.find((l) => l.variantId === to.variantId) : undefined;
+        if (twin) {
+          return prev
+            .filter((l) => l !== from)
+            .map((l) =>
+              l === twin ? { ...l, qty: Math.min(MAX_QTY, l.qty + from.qty), needsColor: false } : l,
+            );
+        }
+        return prev.map((l) =>
+          l === from
+            ? { ...l, variantId: to.variantId, colorKey: to.colorKey, price: to.price, needsColor: false }
+            : l,
+        );
+      });
+    },
+    [],
+  );
   const setQty = useCallback((variantId: string, qty: number) => {
     setLines((prev) =>
       prev.map((l) => (l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l)),
@@ -138,13 +178,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       subtotal: lines.reduce((n, l) => n + l.price * l.qty, 0),
       prefs,
       ready,
+      lastAdded,
+      dismissAdded,
       add,
+      chooseColor,
       setQty,
       remove,
       setPrefs,
       clear,
     }),
-    [lines, prefs, ready, add, setQty, remove, setPrefs, clear],
+    [lines, prefs, ready, lastAdded, dismissAdded, add, chooseColor, setQty, remove, setPrefs, clear],
   );
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

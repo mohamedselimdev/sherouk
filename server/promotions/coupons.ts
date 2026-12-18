@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db";
+import { isUniqueViolation } from "../atomic";
 import { coupons } from "../../db/schema";
 import { audit } from "../audit";
 import { requirePermission, type Principal } from "../auth/rbac";
@@ -42,11 +43,6 @@ const couponInput = z
   });
 
 const toPiasters = (egp: number) => Math.round(egp * 100);
-
-function isUniqueViolation(e: unknown): boolean {
-  const err = e as { code?: string; cause?: { code?: string } };
-  return err.code === "23505" || err.cause?.code === "23505";
-}
 
 export async function listCoupons(db: Db, principal: Principal) {
   requirePermission(principal, "coupons:manage", null);

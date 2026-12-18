@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { data, Form, Link, NavLink, Outlet, useLocation } from "react-router";
+import { data, Form, redirect, NavLink, Outlet, useLocation } from "react-router";
 import {
   Banknote,
   Boxes,
@@ -11,22 +11,30 @@ import {
   ShoppingCart,
   Store,
   Ticket,
+  Truck,
   UserCog,
   LifeBuoy,
   Newspaper,
   Users,
   X,
   type LucideIcon,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { Route } from "./+types/admin";
-import { isLocale, switchLocalePath } from "~/i18n/config";
+import { isLocale } from "~/i18n/config";
 import { LocaleProvider, useT } from "~/i18n/context";
 import { ThemeToggle } from "~/components/theme-toggle";
+import { AdminAlerts } from "~/components/admin-alerts";
 import { can, canAny } from "../../server/auth/rbac";
 import { requireStaff } from "../../server/http/session";
 
 export async function loader({ request, context, params }: Route.LoaderArgs) {
   if (!isLocale(params.lang)) throw data(null, { status: 404 });
+  // Admin is Arabic only.
+  if (params.lang !== "ar") {
+    const u = new URL(request.url);
+    throw redirect(`/ar${u.pathname.slice(3)}${u.search}`);
+  }
   const { session, principal, csrf } = await requireStaff(request, context, { lang: params.lang });
   return {
     lang: params.lang,
@@ -47,6 +55,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
       auditRead: can(principal, "audit:read"),
       customersRead: can(principal, "customers:read"),
       couponsManage: can(principal, "coupons:manage"),
+      shippingManage: can(principal, "shipping:manage"),
       contentWrite: can(principal, "content:write"),
       supportManage: can(principal, "support:manage"),
       branchesRead: canAny(principal, "branches:read"),
@@ -94,8 +103,14 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
     ...(data.caps.couponsManage
       ? [{ label: a.modules.coupons, to: `/${lang}/admin/coupons`, icon: Ticket }]
       : []),
+    ...(data.caps.shippingManage
+      ? [{ label: a.modules.shipping, to: `/${lang}/admin/shipping`, icon: Truck }]
+      : []),
     ...(data.caps.contentWrite
-      ? [{ label: a.modules.posts, to: `/${lang}/admin/posts`, icon: Newspaper }]
+      ? [
+          { label: a.modules.posts, to: `/${lang}/admin/posts`, icon: Newspaper },
+          { label: a.modules.siteContent, to: `/${lang}/admin/content`, icon: SlidersHorizontal },
+        ]
       : []),
     ...(data.caps.supportManage
       ? [{ label: a.modules.support, to: `/${lang}/admin/support`, icon: LifeBuoy }]
@@ -132,16 +147,16 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
     <div className="min-h-dvh bg-bg text-fg lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="hidden border-e border-sand bg-surface p-4 lg:block" aria-label="Admin">
         <img
-          src="/assets/brand/logo-horizontal-light-outlined.svg"
+          src="/assets/brand/shrouk-logo-horizontal-light.svg"
           alt="SHROUK"
-          width={152}
+          width={208}
           height={42}
           className="mb-6 h-12 w-auto dark:hidden"
         />
         <img
-          src="/assets/brand/logo-horizontal-dark-outlined.svg"
+          src="/assets/brand/shrouk-logo-horizontal-dark.svg"
           alt="SHROUK"
-          width={152}
+          width={208}
           height={42}
           className="mb-6 hidden h-12 w-auto dark:block"
         />
@@ -165,14 +180,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
           </p>
           <div className="ms-auto flex items-center gap-2 md:ms-0">
             <ThemeToggle />
-            <Link
-              to={switchLocalePath(pathname, lang === "ar" ? "en" : "ar")}
-              reloadDocument
-              hrefLang={lang === "ar" ? "en" : "ar"}
-              className="rounded-input border border-sand px-3 py-2 text-sm font-medium hover:bg-panel"
-            >
-              {t.actions.language}
-            </Link>
+            <AdminAlerts lang={lang} canOrders={data.caps.ordersRead} canSupport={data.caps.supportManage} />
             <Form method="post" action={`/${lang}/admin/logout`}>
               <input type="hidden" name="_csrf" value={data.csrf} />
               <button

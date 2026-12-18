@@ -7,33 +7,38 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg: #f7f3ee;
+  /* Luxury light: pearl white, black accent. */
+  --bg: #fcfaf7;
   --surface: #ffffff;
-  --panel: #f1f0ee;
+  --panel: #f3f2f0;
   --fg: #171514;
   --muted: #5f5b57;
   --brand: #ff6a00;
+  --gold: #b88a4a;
   --cta: #171514;
   --cta-fg: #ffffff;
   --sand: #dcdad7;
   --brown: #171514;
-  --footer-bg: #171514;
-  --footer-fg: #f7f3ee;
+  --footer-bg: #111111;
+  --footer-fg: #f5f3f0;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #141312;
-  --surface: #1d1b19;
-  --panel: #262423;
-  --fg: #f7f3ee;
-  --muted: #b3afab;
-  --cta: #f7f3ee;
+  /* Luxury dark: layered near-blacks. */
+  --bg: #0c0b0a;
+  --surface: #151515;
+  --panel: #1d1c1b;
+  --fg: #f4f2ef;
+  --muted: #b0aca8;
+  --brand: #ff6a00;
+  --gold: #d9b26f;
+  --cta: #f4f2ef;
   --cta-fg: #141312;
-  --sand: #3a3835;
-  --brown: #f1f0ee;
-  --footer-bg: #0d0c0b;
-  --footer-fg: #f7f3ee;
+  --sand: #2e2c2a;
+  --brown: #e8e6e3;
+  --footer-bg: #070707;
+  --footer-fg: #f4f2ef;
   color-scheme: dark;
 }
 
@@ -44,6 +49,7 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
+  --color-gold: var(--gold);
   --color-cta: var(--cta);
   --color-cta-fg: var(--cta-fg);
   --color-sand: var(--sand);
@@ -54,7 +60,7 @@
   --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-input: 0.5rem;
   --radius-card: 0.75rem;
-  --shadow-soft: 0 6px 24px -10px rgb(23 21 20 / 0.25);
+  --shadow-soft: 0 6px 24px -10px rgb(23 21 20 / 0.22);
 }
 
 html {
@@ -75,8 +81,125 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cta);
+  outline: 3px solid var(--cta);
   outline-offset: 2px;
+}
+
+.ms-logo {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: url("/assets/brand/MS-logo-96.png") center / contain no-repeat;
+  mask: url("/assets/brand/MS-logo-96.png") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .ms-logo {
+    background-color: CanvasText;
+  }
+}
+
+/* Keep the footer (and the developer credit) clear of the product page's fixed mobile buy bar. */
+@media (max-width: 767px) {
+  body:has(.mobile-buy-bar) footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+.announcement {
+  height: 34px;
+  overflow: hidden;
+  background: #ff6a00;
+  color: #171514;
+  font-size: 12px;
+  font-weight: 700;
+}
+.announcement-marquee {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  height: 100%;
+  direction: ltr;
+  animation: marquee 14s linear infinite;
+}
+[dir="rtl"] .announcement-marquee {
+  animation-direction: reverse;
+}
+.announcement:hover .announcement-marquee,
+.announcement:active .announcement-marquee,
+.announcement:focus-within .announcement-marquee {
+  animation-play-state: paused;
+}
+.announcement-message {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 50vw;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 28px;
+  white-space: nowrap;
+}
+[dir="rtl"] .announcement-message {
+  direction: rtl;
+}
+.announcement-message a {
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.announcement :focus-visible {
+  outline-color: #191715;
+  outline-offset: 0;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.wa-float {
+  position: fixed;
+  z-index: 30;
+  inset-inline-end: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom) + var(--wa-lift, 0px));
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.28);
+  transition: bottom 0.2s ease-out;
+}
+.wa-float::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #25d366;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: wa-ping 2.6s ease-out 3s infinite;
+}
+@keyframes wa-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  60%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@media (max-width: 767px) {
+  body:has(.mobile-buy-bar) .wa-float {
+    bottom: calc(6.25rem + env(safe-area-inset-bottom) + var(--wa-lift, 0px));
+  }
+}
+@media print {
+  .wa-float {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -87,4 +210,31 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* A near-zero duration on a looping animation flickers; stop the loop instead. */
+  .wa-float::after {
+    animation: none !important;
+  }
+  /* The owner wants the strip moving on every device; hover, press or focus pauses it. */
+  .announcement-marquee {
+    animation-duration: 14s !important;
+  }
+}
+
+/* Product photo track: snap-scroll like a native carousel. */
+.product-track {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.product-track::-webkit-scrollbar {
+  display: none;
+}
+.product-slide {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.product-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
 }

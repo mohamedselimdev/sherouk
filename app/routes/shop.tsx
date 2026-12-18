@@ -9,7 +9,7 @@ import { pageMeta, siteOrigin } from "~/lib/seo";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { dictionaries } from "~/i18n/dictionary";
 import { useT } from "~/i18n/context";
-import { btnOutline, btnPrimary, Breadcrumbs, container, DemoBadge, ProductCard } from "~/components/ui";
+import { btnOutline, btnPrimary, Breadcrumbs, container, ProductCard } from "~/components/ui";
 
 const SORTS = ["featured", "price-asc", "price-desc"] as const;
 type Sort = (typeof SORTS)[number];
@@ -26,7 +26,7 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   const lang = url.pathname.split("/")[1];
   const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   const scope = getScope(context);
-  const db = scope.catalogDb;
+  const db = scope.db;
   const [categories, all] = await Promise.all([listStoreCategories(db, locale), listStoreProducts(db)]);
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
   const category = params.category;
@@ -244,9 +244,6 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
             ]}
           />
           <h1 className="mt-2 text-3xl font-bold">{title}</h1>
-          <div className="mt-2">
-            <DemoBadge />
-          </div>
         </div>
       </section>
 
@@ -357,7 +354,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
           ) : (
             <ul
               className={
-                view === "list" ? "grid gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                view === "list" ? "grid gap-3" : "grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-3"
               }
             >
               {items.map((product) => (

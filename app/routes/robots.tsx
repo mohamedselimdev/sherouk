@@ -25,7 +25,7 @@ export function loader({ context }: Route.LoaderArgs) {
           "Allow: /media/",
           `Sitemap: ${site}/sitemap.xml`,
         ]
-      : ["User-agent: *", "Disallow: /"]; // staging and local are never indexed
+      : ["User-agent: *", "Disallow: /"]; // local is never indexed
   return new Response(body.join("\n") + "\n", {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
