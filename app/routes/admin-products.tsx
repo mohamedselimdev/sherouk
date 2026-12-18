@@ -64,7 +64,7 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
                   <td className="py-3 font-medium">{lang === "ar" ? p.nameAr : p.nameEn}</td>
                   <td>{p.category}</td>
                   <td>
-                    <span className={`rounded px-2 py-0.5 text-xs ${statusCls[p.status]}`}>
+                    <span className={`rounded-none px-2 py-0.5 text-xs ${statusCls[p.status]}`}>
                       {a.products.statuses[p.status]}
                     </span>
                   </td>
@@ -84,7 +84,7 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
               <li key={p.id} className="rounded-card border border-sand bg-surface p-4 text-sm">
                 <p className="flex items-start justify-between gap-2 font-semibold">
                   <span>{lang === "ar" ? p.nameAr : p.nameEn}</span>
-                  <span className={`rounded px-2 py-0.5 text-xs ${statusCls[p.status]}`}>
+                  <span className={`rounded-none px-2 py-0.5 text-xs ${statusCls[p.status]}`}>
                     {a.products.statuses[p.status]}
                   </span>
                 </p>

@@ -162,7 +162,7 @@ function FilterForm({
                 className="peer sr-only"
               />
               <span
-                className="block size-7 rounded-full border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
+                className="block size-7 rounded-none border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
                 style={{ background: COLORS[c].hex }}
               />
               <span className="sr-only">{COLORS[c].name[lang]}</span>
@@ -262,7 +262,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
           aria-label={p.shop.filtersTitle}
           className={
             sheet
-              ? "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-soft lg:static lg:z-auto lg:max-h-none lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
+              ? "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-none-2xl bg-surface p-5 shadow-soft lg:static lg:z-auto lg:max-h-none lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none"
               : "hidden lg:block"
           }
         >
@@ -272,7 +272,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
               type="button"
               onClick={() => setSheet(false)}
               aria-label={p.common.close}
-              className="grid size-9 place-items-center rounded-full hover:bg-panel lg:hidden"
+              className="grid size-9 place-items-center rounded-none hover:bg-panel lg:hidden"
             >
               <X className="size-5" aria-hidden />
             </button>

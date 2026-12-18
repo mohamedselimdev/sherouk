@@ -59,9 +59,9 @@
   --color-footer-fg: var(--footer-fg);
   --font-sans: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --radius-input: 0.5rem;
-  --radius-card: 0.75rem;
-  --shadow-soft: 0 6px 24px -10px rgb(40 24 14 / 0.22);
+  --radius-input: 0;
+  --radius-card: 0;
+  --shadow-soft: 0 12px 32px -14px rgb(23 21 20 / 0.35);
 }
 
 html {
@@ -166,7 +166,7 @@ body {
   place-items: center;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: #25d366;
   color: #fff;
   box-shadow: 0 10px 26px rgb(0 0 0 / 0.28);

@@ -97,7 +97,7 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
                         loading="lazy"
                         className="aspect-[4/3] w-full rounded-input object-cover"
                       />
-                      <span className="absolute start-2 top-2 rounded bg-surface/90 px-2 py-0.5 text-xs font-medium text-cta">
+                      <span className="absolute start-2 top-2 rounded-none bg-surface/90 px-2 py-0.5 text-xs font-medium text-cta">
                         {catName(post.category)}
                       </span>
                     </div>

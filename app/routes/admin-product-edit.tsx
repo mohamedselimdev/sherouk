@@ -397,7 +397,7 @@ export default function AdminProductEdit({ loaderData }: Route.ComponentProps) {
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {product.images.map((m) => (
                 <li key={m.id} className="rounded-input border border-sand p-2">
-                  <img src={m.url} alt="" className="aspect-[4/3] w-full rounded object-cover" />
+                  <img src={m.url} alt="" className="aspect-[4/3] w-full rounded-none object-cover" />
                   <Form method="post" className="mt-2">
                     {hidden(csrf, "media-delete")}
                     <input type="hidden" name="mediaId" value={m.id} />
