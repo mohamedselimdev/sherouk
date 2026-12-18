@@ -25,6 +25,13 @@ There is one deployed environment, production (https://shrouk-eyewear-production
 
 Later phases add Paymob keys and HMAC secret, Turnstile secret, email provider key.
 
+## Automatic release from GitHub
+
+Every merge to `main` runs the checks in `.github/workflows/ci.yml` and, when they pass, the `deploy` job applies the D1 migrations and deploys `shrouk-eyewear-production`. One-time setup:
+
+1. GitHub repo, Settings, Secrets and variables, Actions: add `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts edit, D1 edit, R2 edit) and `CLOUDFLARE_ACCOUNT_ID`.
+2. Set the Worker secrets once, for example `npx wrangler secret put SESSION_SECRET --env production`.
+
 ## Release
 
 1. Run the checks locally (typecheck, lint, tests).
