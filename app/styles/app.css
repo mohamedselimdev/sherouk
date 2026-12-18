@@ -129,8 +129,8 @@ body {
   direction: ltr;
   height: 34px;
   overflow: hidden;
-  background: var(--cta);
-  color: var(--cta-fg);
+  background: #ff6a00;
+  color: #171514;
   font-size: 12px;
   font-weight: 700;
 }
