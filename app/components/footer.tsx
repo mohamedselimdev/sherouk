@@ -61,7 +61,7 @@ export function Footer() {
   const phone = site.phone ?? BRANCHES[0]!.phone;
   const link = "hover:underline";
   return (
-    <footer className="bg-footer-bg text-footer-fg">
+    <footer className="border-t-2 border-gold bg-footer-bg text-footer-fg">
       <div className={`${container} grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-4`}>
         <div className="col-span-2 lg:col-span-1">
           <img
