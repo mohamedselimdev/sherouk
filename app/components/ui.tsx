@@ -300,7 +300,7 @@ export function ProductCard({
           <ProductImage src={product.image} className="!aspect-square" />
         ) : (
           <div
-            className={`relative overflow-hidden rounded-input bg-white ${compact ? "aspect-[4/3] sm:aspect-auto sm:h-40" : "aspect-[1/1.02] sm:aspect-auto sm:h-56"}`}
+            className={`relative overflow-hidden rounded-input bg-white ${compact ? "aspect-[4/3] sm:aspect-auto sm:h-40" : "aspect-[3/2] sm:aspect-auto sm:h-56"}`}
           >
             {product.image ? (
               <img
@@ -309,7 +309,7 @@ export function ProductCard({
                 loading="lazy"
                 width={480}
                 height={480}
-                className="absolute inset-0 size-full object-contain p-2 transition duration-300 group-hover:scale-[1.035] sm:p-4"
+                className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-[1.035]"
               />
             ) : (
               <div className="grid size-full place-items-center text-neutral-500">
