@@ -28,17 +28,17 @@ function Frame() {
       <main className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
           <img
-            src="/assets/brand/shrouk-logo-horizontal-light.svg"
+            src="/assets/brand/shrouk-logo-light.webp"
             alt="SHROUK"
-            width={208}
-            height={42}
+            width={1834}
+            height={400}
             className="h-12 w-auto dark:hidden"
           />
           <img
-            src="/assets/brand/shrouk-logo-horizontal-dark.svg"
+            src="/assets/brand/shrouk-logo-dark.webp"
             alt="SHROUK"
-            width={208}
-            height={42}
+            width={1834}
+            height={400}
             className="hidden h-12 w-auto dark:block"
           />
           <ThemeToggle />

@@ -65,10 +65,10 @@ export function Footer() {
       <div className={`${container} grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-4`}>
         <div className="col-span-2 lg:col-span-1">
           <img
-            src="/assets/brand/shrouk-logo-horizontal-dark.svg"
+            src="/assets/brand/shrouk-logo-dark.webp"
             alt=""
-            width={208}
-            height={42}
+            width={1834}
+            height={400}
             className="h-11 w-auto"
           />
           <p className="mt-3 text-sm opacity-80">{t.tagline}</p>

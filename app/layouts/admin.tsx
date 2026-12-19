@@ -147,17 +147,17 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
     <div className="min-h-dvh bg-bg text-fg lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="hidden border-e border-sand bg-surface p-4 lg:block" aria-label="Admin">
         <img
-          src="/assets/brand/shrouk-logo-horizontal-light.svg"
+          src="/assets/brand/shrouk-logo-light.webp"
           alt="SHROUK"
-          width={208}
-          height={42}
+          width={1834}
+          height={400}
           className="mb-6 h-12 w-auto dark:hidden"
         />
         <img
-          src="/assets/brand/shrouk-logo-horizontal-dark.svg"
+          src="/assets/brand/shrouk-logo-dark.webp"
           alt="SHROUK"
-          width={208}
-          height={42}
+          width={1834}
+          height={400}
           className="mb-6 hidden h-12 w-auto dark:block"
         />
         {nav}
