@@ -115,12 +115,12 @@ export function TrustStrip({ className = "" }: { className?: string }) {
 export function Swatches({ colors, size = "sm" }: { colors: readonly string[]; size?: "sm" | "md" }) {
   const { lang } = useT();
   return (
-    <ul className="flex items-center gap-1.5" aria-label={lang === "ar" ? "الألوان" : "Colours"}>
+    <ul className="flex items-center gap-1" aria-label={lang === "ar" ? "الألوان" : "Colours"}>
       {colors.map((c) => (
         <li key={c}>
           <span
             title={colorName(c, lang)}
-            className={`block rounded-none border border-black/15 ${size === "sm" ? "size-3.5" : "size-5"}`}
+            className={`block rounded-none border border-black/15 ${size === "sm" ? "size-2.5" : "size-5"}`}
             style={{ background: colorHex(c) }}
           >
             <span className="sr-only">{colorName(c, lang)}</span>
