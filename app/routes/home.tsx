@@ -47,7 +47,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   ]);
   const bestSellers = [...products]
     .sort((a, b) => Number(b.featured) - Number(a.featured) || Number(!!b.oldPrice) - Number(!!a.oldPrice))
-    .slice(0, 4);
+    .slice(0, 26);
   return {
     siteUrl: siteOrigin(scope.env.SITE_URL),
     index: scope.env.APP_ENV === "production",
@@ -130,8 +130,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <SectionHeading title={p.home.bestSellers} href={`/${lang}/shop`} linkLabel={p.common.viewAll} />
           <ul className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
             {loaderData.bestSellers.map((product) => (
-              <li key={product.id}>
-                <ProductCard product={product} />
+              <li key={product.id} className="lg:[&:nth-child(n+25)]:hidden">
+                <ProductCard product={product} compact />
               </li>
             ))}
           </ul>
