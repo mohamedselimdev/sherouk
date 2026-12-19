@@ -179,9 +179,12 @@ export function AddToCartButton({
   className = btnPrimary,
   compact = false,
   disabled = false,
+  onMissingColor,
 }: {
   product: StoreProduct;
   colorKey?: string;
+  /** Set on the product page: adding without a colour is refused and this runs instead. */
+  onMissingColor?: () => void;
   className?: string;
   compact?: boolean;
   disabled?: boolean;
@@ -198,6 +201,7 @@ export function AddToCartButton({
       aria-label={compact ? `${p.common.addToCart}: ${product.name[lang]}` : undefined}
       onClick={() => {
         if (!chosen) return;
+        if (onMissingColor && product.colors.length > 1 && !colorKey) return onMissingColor();
         add(product, chosen, 1, !!colorKey);
         setFlash(true);
         window.setTimeout(() => setFlash(false), 1600);
