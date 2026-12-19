@@ -158,7 +158,7 @@ export function Footer() {
           className={`w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 py-3 text-xs`}
         >
           <span dir={DIRECTION[lang]} className="min-w-0">
-            © {new Date().getFullYear()} {t.brand}. {t.footer.rights}
+            {t.footer.rights} {new Date().getFullYear().toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { useGrouping: false })}
           </span>
           <a
             href="https://mohamedselim.dev/ar"

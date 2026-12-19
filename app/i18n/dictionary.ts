@@ -18,7 +18,7 @@ const ar = {
   },
   actions: { language: "English", theme: "المظهر" },
   theme: { light: "فاتح", dark: "داكن", system: "حسب الجهاز" },
-  footer: { rights: "جميع الحقوق محفوظة" },
+  footer: { rights: "جميع الحقوق محفوظة لدى بصريات شروق" },
   home: {
     title: "شروق | نظارات لكل يوم مشرق",
   },
@@ -45,7 +45,7 @@ const en: Dictionary = {
   },
   actions: { language: "العربية", theme: "Theme" },
   theme: { light: "Light", dark: "Dark", system: "System" },
-  footer: { rights: "All rights reserved" },
+  footer: { rights: "All rights reserved to Shrouk Eyewear" },
   home: {
     title: "SHROUK | Eyewear for a brighter day",
   },
