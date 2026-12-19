@@ -94,11 +94,11 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
           <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
             <span className="grid h-24 w-full place-items-center transition duration-300 group-hover:-translate-y-1 sm:h-32">
               {c.key === "lenses" ? (
-                <Eye className="size-14 text-brown drop-shadow-[0_8px_10px_rgba(255,106,0,0.45)]" aria-hidden />
+                <Eye className="size-14 text-brown" aria-hidden />
               ) : c.image ? (
-                <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain drop-shadow-[0_10px_10px_rgba(255,106,0,0.45)]" />
+                <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
               ) : (
-                <Glasses className="size-14 text-brown drop-shadow-[0_8px_10px_rgba(255,106,0,0.45)]" aria-hidden />
+                <Glasses className="size-14 text-brown" aria-hidden />
               )}
             </span>
             <span className="mt-2 block text-sm font-semibold leading-tight sm:text-base">{c.name}</span>
