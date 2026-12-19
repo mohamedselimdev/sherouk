@@ -285,29 +285,29 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
             <p className="text-sm text-muted" aria-live="polite">
               {p.shop.results(items.length)}
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <button
                 ref={opener}
                 type="button"
                 onClick={() => setSheet(true)}
-                className={`${btnOutline} !py-2 lg:hidden`}
+                className={`${btnOutline} shrink-0 !px-3 !py-2 lg:hidden`}
               >
                 <SlidersHorizontal className="size-4" aria-hidden />
                 {p.shop.filters}
               </button>
-              <Form method="get" className="flex items-center gap-2">
+              <Form method="get" className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
                 {[...params.entries()]
                   .filter(([k]) => k !== "sort")
                   .map(([k, v], i) => (
                     <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
                   ))}
-                <label className="flex items-center gap-2 text-sm">
-                  <span className="text-muted">{p.shop.sort}</span>
+                <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+                  <span className="hidden text-muted sm:inline">{p.shop.sort}</span>
                   <select
                     name="sort"
                     defaultValue={sort}
                     onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                    className="rounded-input border border-sand bg-surface px-2 py-2 text-sm"
+                    className="w-full min-w-0 rounded-input border border-sand bg-surface px-2 py-2 text-sm"
                   >
                     {SORTS.map((s) => (
                       <option key={s} value={s}>
@@ -320,7 +320,7 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
                   <button type="submit">{p.shop.apply}</button>
                 </noscript>
               </Form>
-              <div className="flex overflow-hidden rounded-input border border-sand">
+              <div className="flex shrink-0 overflow-hidden rounded-input border border-sand">
                 <Link
                   to={withParam("view", "grid")}
                   aria-label={p.shop.gridView}
