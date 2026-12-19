@@ -166,9 +166,9 @@ export function WishlistButton({ productId, className = "" }: { productId: strin
         window.dispatchEvent(new Event(WISH_EVENT));
         setOn(!on);
       }}
-      className={`grid size-9 place-items-center rounded-full bg-[#ff6a00] text-white shadow-soft hover:opacity-90 ${className}`}
+      className={`grid size-9 place-items-center text-[#ff6a00] hover:scale-110 ${className}`}
     >
-      <Heart className={`size-5 ${on ? "fill-white" : ""}`} aria-hidden />
+      <Heart className={`size-6 ${on ? "fill-[#ff6a00]" : ""}`} aria-hidden />
     </button>
   );
 }
