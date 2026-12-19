@@ -167,7 +167,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="absolute inset-0 -z-10 bg-black/45" />
             <h2 className="text-2xl font-bold">{p.home.branchesTitle}</h2>
             <p className="mt-2 max-w-xs text-sm opacity-90">{p.home.branchesBody}</p>
-            <Link to={`/${lang}/branches`} className={`${btnPrimary} mt-4`}>
+            <Link to={`/${lang}/branches`} className={`${btnPrimary} mt-4 rounded-lg!`}>
               <MapPin className="size-4" aria-hidden />
               {p.home.branchesCta}
             </Link>
