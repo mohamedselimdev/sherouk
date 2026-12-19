@@ -13,7 +13,7 @@
   --fg: #171514;
   --muted: #5f5b57;
   --brand: #ff6a00;
-  --gold: #b88a4a;
+  --gold: #ff6a00;
   /* #7a4a2c keeps 7:1 with white text. */
   --cta: #171514;
   --cta-fg: #ffffff;
@@ -31,12 +31,12 @@
   --panel: #1d1a17;
   --fg: #f4eee7;
   --muted: #b3a597;
-  --brand: #d2a374;
-  --gold: #d9b26f;
-  --cta: #d2a374;
+  --brand: #ff6a00;
+  --gold: #ff6a00;
+  --cta: #ff6a00;
   --cta-fg: #14100d;
   --sand: #2e2822;
-  --brown: #e5d2c0;
+  --brown: #ff6a00;
   --footer-bg: #070605;
   --footer-fg: #f4eee7;
   color-scheme: dark;
