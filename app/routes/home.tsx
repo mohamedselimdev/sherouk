@@ -31,10 +31,10 @@ export function meta({ loaderData: d, params }: Route.MetaArgs) {
 }
 
 const CATEGORY_IMAGE: Record<string, string> = {
-  sunglasses: "/assets/categories/sunglasses-cut.webp",
-  prescription: "/assets/categories/optical-cut.webp",
-  kids: "/assets/categories/kids-cut.webp",
-  lenses: "/assets/categories/lenses-cut.webp",
+  sunglasses: "/assets/categories/sunglasses-photo.webp",
+  prescription: "/assets/categories/optical-photo.webp",
+  kids: "/assets/categories/kids-photo.webp",
+  lenses: "/assets/categories/lenses-photo.webp",
 };
 
 export async function loader({ context, params }: Route.LoaderArgs) {
@@ -93,9 +93,9 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
       {categories.map((c) => (
         <li key={c.key} className="w-[40%] shrink-0 snap-start sm:w-1/4">
           <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
-            <span className="block h-24 w-full overflow-hidden transition duration-300 group-hover:-translate-y-1 sm:h-32">
+            <span className="block aspect-square w-full overflow-hidden rounded-xl transition duration-300 group-hover:-translate-y-1">
               {c.image ? (
-                <img src={c.image} alt="" loading="lazy" className="size-full object-contain object-bottom" />
+                <img src={c.image} alt="" loading="lazy" className="size-full object-cover" />
               ) : (
                 <Glasses className="size-14 text-brown" aria-hidden />
               )}
