@@ -100,7 +100,7 @@ export function TrustStrip({ className = "" }: { className?: string }) {
             key={item.title}
             className="flex flex-col items-center justify-center gap-1.5 text-center sm:flex-row sm:gap-3 sm:text-start"
           >
-            <Icon className="size-6 shrink-0 text-brown sm:size-7" aria-hidden />
+            <Icon className="size-7 shrink-0 text-brown sm:size-8" strokeWidth={1.4} aria-hidden />
             <span className="text-[0.7rem] leading-tight sm:text-sm">
               <span className="block font-semibold">{item.title}</span>
               <span className="block text-muted">{item.body}</span>
