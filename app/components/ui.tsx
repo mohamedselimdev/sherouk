@@ -49,8 +49,8 @@ export function SectionHeading({
   linkLabel?: string;
 }) {
   return (
-    <div className="mb-5 flex items-end justify-between gap-4">
-      <h2 className="text-2xl font-bold text-fg">{title}</h2>
+    <div className="mb-3 sm:mb-5 flex items-end justify-between gap-4">
+      <h2 className="text-lg font-bold sm:text-2xl text-fg">{title}</h2>
       {href && linkLabel ? (
         <Link
           to={href}
