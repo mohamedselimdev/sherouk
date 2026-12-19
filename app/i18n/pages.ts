@@ -24,7 +24,7 @@ const ar = {
     chooseColor: "اختر اللون",
     save: (pct: number) => `وفّر ${pct}%`,
     announcement: "الحق عروض رأس السنة",
-    announcementCta: "تواصل واتساب",
+    announcementCta: "تسوق الآن",
   },
   trust: [
     { title: "دعم متواصل", body: "خدمة عملاء \u202A24\u2060/\u20607\u202C" },
@@ -341,7 +341,7 @@ const en: PagesDict = {
     chooseColor: "Choose a colour",
     save: (pct: number) => `Save ${pct}%`,
     announcement: "Catch our New Year offers",
-    announcementCta: "WhatsApp us",
+    announcementCta: "Shop now",
   },
   trust: [
     { title: "Always here", body: "Customer care 24/7" },

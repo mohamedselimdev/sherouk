@@ -16,7 +16,7 @@ export function AnnouncementBar() {
           <div key={copy} className="announcement-message" aria-hidden={copy ? true : undefined}>
             <Truck size={15} aria-hidden />
             <span>{site.announcement(lang) ?? p.common.announcement}</span>
-            <a href={site.announcementLink ?? site.whatsapp} tabIndex={copy ? -1 : undefined}>
+            <a href={site.announcementLink ?? `/${lang}/shop`} tabIndex={copy ? -1 : undefined}>
               {site.announcementCta(lang) ?? p.common.announcementCta}
             </a>
           </div>
