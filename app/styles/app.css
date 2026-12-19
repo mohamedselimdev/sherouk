@@ -1,9 +1,7 @@
 @import "tailwindcss" source("..");
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/playfair-display";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource-variable/alexandria";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -58,9 +56,9 @@
   --color-brown: var(--brown);
   --color-footer-bg: var(--footer-bg);
   --color-footer-fg: var(--footer-fg);
-  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Alexandria Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Playfair Display Variable", "Playfair Display", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Alexandria Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-input: 0;
   --radius-card: 0;
   --shadow-soft: 0 12px 32px -14px rgb(23 21 20 / 0.35);
