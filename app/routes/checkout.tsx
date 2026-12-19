@@ -177,7 +177,7 @@ function Section({
 
 export default function Checkout({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
-  const { lines, prefs, setPrefs, chooseColor } = useCart();
+  const { lines, prefs, setPrefs, chooseColor, ready } = useCart();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
   const [delivery, setDelivery] = useState<"delivery" | "pickup">("delivery");
@@ -188,6 +188,14 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
     setKey(crypto.randomUUID());
   }, []);
   const quote = useQuote(lang, lines, { governorate: prefs.governorate, coupon: prefs.coupon, delivery });
+
+  if (!ready) {
+    return (
+      <div className={`${container} py-16 text-center`} role="status" aria-live="polite">
+        <p className="text-muted">{p.checkout.loading}</p>
+      </div>
+    );
+  }
 
   if (lines.length === 0) {
     return (
