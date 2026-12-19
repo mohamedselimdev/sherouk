@@ -320,7 +320,7 @@ export function ProductCard({
         )}
         {badge ? (
           <span
-            className={`absolute rounded-none bg-red-600 px-2 py-0.5 text-xs font-bold text-white ${row ? "start-1 top-1" : "start-4 top-4"}`}
+            className={`absolute rounded-none bg-red-600 px-2 py-0.5 text-xs font-bold text-white start-0 top-0`}
           >
             <bdi dir={pct ? "ltr" : undefined}>{badge}</bdi>
           </span>
