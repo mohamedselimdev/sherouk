@@ -198,6 +198,7 @@ export function Header() {
           >
             <Search className="size-6" aria-hidden />
           </button>
+          <div className="lg:hidden">{wishLink}</div>
           <SearchForm className="hidden w-full max-w-sm lg:flex" />
         </div>
         <Logo />
@@ -221,7 +222,7 @@ export function Header() {
             <ThemeToggle />
             {langLink}
           </div>
-          {wishLink}
+          <div className="hidden lg:block">{wishLink}</div>
           {cartLink}
         </div>
       </div>
