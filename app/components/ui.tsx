@@ -265,11 +265,11 @@ export function ProductImage({ src, className = "" }: { src: string | null; clas
 /** Round card button: adds a single-colour product at once, otherwise opens the product page to pick a colour. */
 function QuickAdd({ product, href }: { product: StoreProduct; href: string }) {
   const { lang, p } = useT();
-  const className = `${btnPrimary} size-11 shrink-0 !rounded-none !border-[#ff6a00] !bg-[#ff6a00] !p-0 !text-white`;
+  const className = `${btnPrimary} size-9 shrink-0 !rounded-none !border-[#ff6a00] !bg-[#ff6a00] !p-0 !text-white`;
   if (product.inStock && product.colors.length > 1) {
     return (
       <Link to={href} aria-label={`${p.common.chooseColor}: ${product.name[lang]}`} className={className}>
-        <ShoppingBag className="size-5" aria-hidden />
+        <ShoppingBag className="size-4" aria-hidden />
       </Link>
     );
   }
@@ -325,7 +325,7 @@ export function ProductCard({
             <bdi dir={pct ? "ltr" : undefined}>{badge}</bdi>
           </span>
         ) : null}
-        {row ? null : <WishlistButton productId={product.id} className="absolute end-4 top-4 z-10" />}
+        {row ? null : <WishlistButton productId={product.id} className="absolute end-3 top-2 z-10" />}
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-2 sm:p-3">
         <h3 className="line-clamp-2 text-sm font-semibold sm:text-base">
