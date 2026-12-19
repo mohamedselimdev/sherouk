@@ -339,7 +339,7 @@ export function ProductCard({
           <Price product={product} />
         </div>
         <div className="mt-2 flex items-center justify-between gap-2">
-          {product.inStock ? <span /> : <p className="text-xs font-semibold text-fg">{p.product.outOfStock}</p>}
+          <span />
           <div className="relative z-10 flex items-center gap-2">
             {row ? <WishlistButton productId={product.id} /> : null}
             <QuickAdd product={product} href={href} />
