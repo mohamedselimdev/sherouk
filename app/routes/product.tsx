@@ -210,7 +210,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
               >
                 {p.product.buyNow}
               </button>
-              <WishlistButton productId={product.id} className="!size-14 !rounded-input border border-cta" />
+              <WishlistButton productId={product.id} className="!size-14" />
             </div>
           </div>
         </section>
