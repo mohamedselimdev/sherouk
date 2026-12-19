@@ -279,9 +279,11 @@ function QuickAdd({ product, href }: { product: StoreProduct; href: string }) {
 export function ProductCard({
   product,
   layout = "card",
+  compact = false,
 }: {
   product: StoreProduct;
   layout?: "card" | "row";
+  compact?: boolean;
 }) {
   const { lang, p } = useT();
   const pct = discountPct(product);
@@ -297,7 +299,9 @@ export function ProductCard({
         {row ? (
           <ProductImage src={product.image} className="!aspect-square" />
         ) : (
-          <div className="relative aspect-[1/1.02] overflow-hidden rounded-input bg-white sm:aspect-auto sm:h-56">
+          <div
+            className={`relative overflow-hidden rounded-input bg-white ${compact ? "aspect-[4/3] sm:aspect-auto sm:h-40" : "aspect-[1/1.02] sm:aspect-auto sm:h-56"}`}
+          >
             {product.image ? (
               <img
                 src={product.image}
@@ -330,7 +334,7 @@ export function ProductCard({
           </Link>
         </h3>
         <p className="line-clamp-1 text-xs text-muted">{product.sub[lang]}</p>
-        <p className="mt-1 line-clamp-2 text-xs text-muted">{product.description[lang]}</p>
+        {compact ? null : <p className="mt-1 line-clamp-2 text-xs text-muted">{product.description[lang]}</p>}
         <div className="mt-2">
           <Swatches colors={colors} />
         </div>
