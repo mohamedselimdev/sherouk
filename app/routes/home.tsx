@@ -93,7 +93,7 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
       {categories.map((c) => (
         <li key={c.key} className="w-[40%] shrink-0 snap-start sm:w-1/4">
           <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
-            <span className="grid h-24 w-full place-items-center transition duration-300 group-hover:-translate-y-1 sm:h-32">
+            <span className="flex h-24 w-full items-end justify-center transition duration-300 group-hover:-translate-y-1 sm:h-32">
               {c.image ? (
                 <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
               ) : (
