@@ -28,18 +28,18 @@ function Logo() {
       className="inline-block shrink-0 justify-self-center"
     >
       <img
-        src="/assets/brand/shrouk-logo-horizontal-light.svg"
+        src="/assets/brand/shrouk-wordmark-light.webp"
         alt=""
-        width={208}
-        height={42}
-        className="h-6 w-auto min-[400px]:h-8 sm:h-10 lg:h-14 dark:hidden"
+        width={900}
+        height={128}
+        className="h-5 w-auto min-[400px]:h-6 sm:h-8 lg:h-10 dark:hidden"
       />
       <img
-        src="/assets/brand/shrouk-logo-horizontal-dark.svg"
+        src="/assets/brand/shrouk-wordmark-dark.webp"
         alt=""
-        width={208}
-        height={42}
-        className="hidden h-6 w-auto min-[400px]:h-8 sm:h-10 lg:h-14 dark:block"
+        width={900}
+        height={128}
+        className="hidden h-5 w-auto min-[400px]:h-6 sm:h-8 lg:h-10 dark:block"
       />
     </Link>
   );
