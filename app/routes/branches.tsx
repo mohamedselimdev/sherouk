@@ -17,6 +17,11 @@ export function meta({ params }: Route.MetaArgs) {
 
 const IMAGE = "/assets/branches/shrouk-storefront-concept.webp";
 
+// Hand-picked Google Maps links, keyed by branch id.
+const MAP_LINKS: Record<string, string> = {
+  "2a3581e122e289675cf783f6f7f5c434": "https://maps.app.goo.gl/6FVD4oK2f6dQfg9i8",
+};
+
 export async function loader({ context, params }: Route.LoaderArgs) {
   const lang = params.lang === "en" ? "en" : "ar";
   return { branches: await listPublicBranches(getScope(context).db, lang) };
@@ -170,7 +175,7 @@ export default function Branches({ loaderData }: Route.ComponentProps) {
                   ) : null}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      href={MAP_LINKS[current.id] ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                         current.latitude && current.longitude
                           ? `${current.latitude},${current.longitude}`
                           : `${current.name}, ${current.address}`,
