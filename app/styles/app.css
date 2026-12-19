@@ -125,11 +125,11 @@ body {
 .announcement {
   /* Always lay out left-to-right: in an RTL page the oversized track otherwise starts off-screen and the text takes seconds to arrive. */
   direction: ltr;
-  height: 34px;
+  height: 40px;
   overflow: hidden;
   background: #ff6a00;
   color: #171514;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 .announcement-marquee {
