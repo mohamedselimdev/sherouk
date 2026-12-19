@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import { Eye, Glasses, MapPin } from "lucide-react";
+import { Glasses, MapPin } from "lucide-react";
 import type { Route } from "./+types/home";
 import { dictionaries } from "~/i18n/dictionary";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
@@ -34,6 +34,7 @@ const CATEGORY_IMAGE: Record<string, string> = {
   sunglasses: "/assets/categories/sunglasses-cut.webp",
   prescription: "/assets/categories/optical-cut.webp",
   kids: "/assets/categories/kids-cut.webp",
+  lenses: "/assets/categories/lenses-cut.webp",
 };
 
 export async function loader({ context, params }: Route.LoaderArgs) {
@@ -93,9 +94,7 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
         <li key={c.key} className="w-[40%] shrink-0 snap-start sm:w-1/4">
           <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
             <span className="grid h-24 w-full place-items-center transition duration-300 group-hover:-translate-y-1 sm:h-32">
-              {c.key === "lenses" ? (
-                <Eye className="size-14 text-brown" aria-hidden />
-              ) : c.image ? (
+              {c.image ? (
                 <img src={c.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
               ) : (
                 <Glasses className="size-14 text-brown" aria-hidden />
