@@ -32,14 +32,14 @@ function Logo() {
         alt=""
         width={900}
         height={128}
-        className="h-5 w-auto min-[400px]:h-6 sm:h-8 lg:h-10 dark:hidden"
+        className="h-4 w-auto min-[400px]:h-5 sm:h-6 lg:h-8 dark:hidden"
       />
       <img
         src="/assets/brand/shrouk-wordmark-dark.webp"
         alt=""
         width={900}
         height={128}
-        className="hidden h-5 w-auto min-[400px]:h-6 sm:h-8 lg:h-10 dark:block"
+        className="hidden h-4 w-auto min-[400px]:h-5 sm:h-6 lg:h-8 dark:block"
       />
     </Link>
   );
