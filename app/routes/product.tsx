@@ -82,10 +82,15 @@ export default function Product({ loaderData }: Route.ComponentProps) {
   const { add } = useCart();
   const navigate = useNavigate();
   const [color, setColor] = useState<string>("");
+  const [colorError, setColorError] = useState(false);
   const [tab, setTab] = useState<"description" | "details" | "reviews">("description");
   const [open, setOpen] = useState<string | null>(null);
   const chosen = product.colors.find((c) => c.colorKey === color) ?? product.colors[0]!;
   const pct = discountPct(product);
+  const missingColor = () => {
+    setColorError(true);
+    document.querySelector("fieldset input[name=color]")?.closest("fieldset")?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
   // All photos when there are several; with a single photo show detail crops of it.
   const FALLBACK = "/assets/brand/app-icon-512.png";
   const shots =
@@ -159,7 +164,10 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                     name="color"
                     value={c}
                     checked={color === c}
-                    onChange={() => setColor(c)}
+                    onChange={() => {
+                      setColor(c);
+                      setColorError(false);
+                    }}
                     className="peer sr-only"
                   />
                   <span
@@ -170,6 +178,11 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                 </label>
               ))}
             </div>
+            {colorError ? (
+              <p role="alert" className="mt-2 text-sm font-semibold text-red-600">
+                {p.product.pickColorFirst}
+              </p>
+            ) : null}
           </fieldset>
 
           <div className="mt-6">
@@ -181,11 +194,15 @@ export default function Product({ loaderData }: Route.ComponentProps) {
           </div>
 
           <div className="mt-6 grid gap-3">
-            <AddToCartButton product={product} colorKey={color} className={`${btnPrimary} w-full !py-4`} />
+            <AddToCartButton product={product} colorKey={color}
+              onMissingColor={missingColor}
+              className={`${btnPrimary} w-full !py-4`}
+            />
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => {
+                  if (product.colors.length > 1 && !color) return missingColor();
                   add(product, chosen);
                   navigate(`/${lang}/cart`);
                 }}
@@ -273,7 +290,10 @@ export default function Product({ loaderData }: Route.ComponentProps) {
               </span>
             ) : null}
           </p>
-          <AddToCartButton product={product} colorKey={color} className={`${btnPrimary} flex-1`} />
+          <AddToCartButton product={product} colorKey={color}
+            onMissingColor={missingColor}
+            className={`${btnPrimary} flex-1`}
+          />
         </div>
       </div>
     </>

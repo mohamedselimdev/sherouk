@@ -164,10 +164,22 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
               quote={quote}
               cta={
                 <>
-                  <Link to={`/${lang}/checkout`} className={btnPrimary}>
-                    <Lock className="size-4" aria-hidden />
-                    {p.cart.checkout}
-                  </Link>
+                  {lines.some((l) => l.needsColor) ? (
+                    <>
+                      <button type="button" disabled className={btnPrimary}>
+                        <Lock className="size-4" aria-hidden />
+                        {p.cart.checkout}
+                      </button>
+                      <p role="alert" className="text-center text-xs font-semibold text-red-600">
+                        {p.product.pickColorFirst}
+                      </p>
+                    </>
+                  ) : (
+                    <Link to={`/${lang}/checkout`} className={btnPrimary}>
+                      <Lock className="size-4" aria-hidden />
+                      {p.cart.checkout}
+                    </Link>
+                  )}
                   <Link to={`/${lang}/shop`} className={btnOutline}>
                     <EndArrow className="size-4 rotate-180" />
                     {p.cart.continue}
