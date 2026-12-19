@@ -134,16 +134,17 @@ export function Footer() {
           <a href={`tel:${phone.replace(/\s/g, "")}`} dir="ltr" className="mt-2 inline-block text-sm hover:underline">
             {phone}
           </a>
-          <ul className="mt-3 flex gap-2">
+          <p className="mt-4 text-sm font-semibold">{p.footer.follow}</p>
+          <ul className="mt-1 flex gap-1">
             {SOCIAL_LINKS.map(({ key, label, path }) => (
               <li key={key}>
                 <a
                   href={site[key]}
                   aria-label={label}
                   title={label}
-                  className="grid size-11 place-items-center text-[#ff7a1a] transition hover:scale-110 hover:text-[#ff9a4d]"
+                  className="grid size-12 place-items-center text-[#ff7a1a] transition hover:scale-110 hover:text-[#ff9a4d]"
                 >
-                  <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden="true">
                     <path d={path} />
                   </svg>
                 </a>

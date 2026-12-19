@@ -37,6 +37,7 @@ const ar = {
     info: "معلومات",
     help: "مساعدة",
     helpBody: "تواصل معنا بالهاتف أو زُر أقرب فرع، وفريقنا جاهز يساعدك.",
+    follow: "تابعنا",
   },
   home: {
     heroTitle: "نظرة جديدة لكل يوم مشرق",
@@ -354,6 +355,7 @@ const en: PagesDict = {
     info: "About",
     help: "Help",
     helpBody: "Call us or visit your nearest branch. Our team is happy to help.",
+    follow: "Follow us",
   },
   home: {
     heroTitle: "A brighter view, every day",
