@@ -6,25 +6,25 @@ export const DEMO_CATEGORIES = [
   {
     key: "sunglasses",
     sortOrder: 1,
-    ar: { name: "النظارات الشمسية", blurb: "للاطلالات المبهرة" },
+    ar: { name: "نظارات شمسية", blurb: "للاطلالات المبهرة" },
     en: { name: "Sunglasses", blurb: "For standout looks" },
   },
   {
     key: "prescription",
     sortOrder: 2,
-    ar: { name: "النظارات الطبية", blurb: "رؤية أوضح وأناقة أفضل" },
+    ar: { name: "نظارات طبية", blurb: "رؤية أوضح وأناقة أفضل" },
     en: { name: "Prescription frames", blurb: "Sharper sight, better style" },
   },
   {
     key: "lenses",
     sortOrder: 3,
-    ar: { name: "العدسات اللاصقة", blurb: "راحة ووضوح طوال اليوم" },
+    ar: { name: "عدسات لاصقة", blurb: "راحة ووضوح طوال اليوم" },
     en: { name: "Contact lenses", blurb: "Comfort and clarity all day" },
   },
   {
     key: "kids",
     sortOrder: 4,
-    ar: { name: "نظارات الأطفال", blurb: "حماية لعيونهم بأناقة" },
+    ar: { name: "للأطفال", blurb: "حماية لعيونهم بأناقة" },
     en: { name: "Kids eyewear", blurb: "Stylish protection for little eyes" },
   },
 ] as const;
