@@ -23,7 +23,7 @@ const ar = {
     colors: "اللون",
     chooseColor: "اختر اللون",
     save: (pct: number) => `وفّر ${pct}%`,
-    announcement: "توصيل للمنزل واستلام من الفرع",
+    announcement: "الحق عروض رأس السنة",
     announcementCta: "تواصل واتساب",
   },
   trust: [
@@ -340,7 +340,7 @@ const en: PagesDict = {
     colors: "Colour",
     chooseColor: "Choose a colour",
     save: (pct: number) => `Save ${pct}%`,
-    announcement: "Home delivery and branch pickup",
+    announcement: "Catch our New Year offers",
     announcementCta: "WhatsApp us",
   },
   trust: [
