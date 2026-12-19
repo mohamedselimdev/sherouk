@@ -338,13 +338,12 @@ export function ProductCard({
         <div className="mt-2">
           <Swatches colors={colors} />
         </div>
-        <div className="mt-auto pt-2">
-          {pct ? <p className="text-xs font-semibold text-cta">{p.common.save(pct)}</p> : null}
-          <Price product={product} />
-        </div>
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <span />
-          <div className="relative z-10 flex items-center gap-2">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+          <div className="min-w-0">
+            {pct ? <p className="text-xs font-semibold text-cta">{p.common.save(pct)}</p> : null}
+            <Price product={product} />
+          </div>
+          <div className="relative z-10 flex shrink-0 items-center gap-2">
             {row ? <WishlistButton productId={product.id} /> : null}
             <QuickAdd product={product} href={href} />
           </div>
