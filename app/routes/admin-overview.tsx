@@ -120,7 +120,7 @@ export default function AdminOverview({ loaderData }: Route.ComponentProps) {
       label: d.netRevenue,
       value: formatEGP(k.netRevenuePiasters, lang),
       icon: Wallet,
-      sub: `${d.gross}: ${formatEGP(k.grossPiasters, lang)} · ${d.refunds}: ${formatEGP(k.refundsPiasters, lang)}`,
+      sub: `${d.gross}: ${formatEGP(k.grossPiasters, lang)} Â· ${d.refunds}: ${formatEGP(k.refundsPiasters, lang)}`,
     },
     { label: d.orders, value: String(k.orders), icon: ShoppingCart, sub: `${d.paidOrders}: ${k.paidOrders}` },
     {
@@ -260,7 +260,7 @@ export default function AdminOverview({ loaderData }: Route.ComponentProps) {
                     </span>
                     <span className="flex-1 font-medium">{t.name}</span>
                     <span className="text-muted">
-                      {t.units} {d.units2} · {formatEGP(t.revenuePiasters, lang)}
+                      {t.units} {d.units2} Â· {formatEGP(t.revenuePiasters, lang)}
                     </span>
                   </div>
                   <div className="h-1.5 rounded-full bg-fg/5">
@@ -284,7 +284,7 @@ export default function AdminOverview({ loaderData }: Route.ComponentProps) {
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{b.name}</span>
                     <span className="text-muted">
-                      {b.orders} · {formatEGP(b.revenuePiasters, lang)}
+                      {b.orders} Â· {formatEGP(b.revenuePiasters, lang)}
                     </span>
                   </div>
                   <div className="h-1.5 rounded-full bg-fg/5">

@@ -209,7 +209,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
           <Outlet context={{ csrf: data.csrf, caps: data.caps, name: data.user.displayName }} />
         </main>
         <footer className="px-4 py-3 text-xs text-muted sm:px-6">
-          © {new Date().getFullYear()} {t.brand}
+          Â© {new Date().getFullYear()} {t.brand}
         </footer>
       </div>
     </div>
