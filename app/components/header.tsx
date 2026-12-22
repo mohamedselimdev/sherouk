@@ -230,14 +230,16 @@ export function Header() {
         </div>
       ) : null}
 
-      <nav aria-label="Main" className="hidden border-t border-sand lg:block">
-        <ul className={`${headerContainer} flex items-center justify-center gap-1 py-1 text-sm`}>
+      <nav aria-label="Main" className="border-t border-sand">
+        <ul
+          className={`${headerContainer} flex items-center gap-2 overflow-x-auto text-sm [scrollbar-width:none] lg:justify-center [&::-webkit-scrollbar]:hidden`}
+        >
           {NAV.map((item) => (
-            <li key={item.key}>
+            <li key={item.key} className="shrink-0">
               <NavLink
                 to={`/${lang}/${item.to}`}
                 className={({ isActive }) =>
-                  `block whitespace-nowrap rounded-input px-3 py-2 hover:bg-panel ${isActive ? "font-semibold text-cta" : ""}`
+                  `block whitespace-nowrap border-b-2 px-3 py-3 font-semibold hover:text-gold ${isActive ? "border-cta text-cta" : "border-transparent"}`
                 }
               >
                 {t.nav[item.key]}
