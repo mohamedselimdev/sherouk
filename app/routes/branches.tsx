@@ -45,7 +45,6 @@ export default function Branches({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <PageHero
-        eyebrow="BRANCH LOCATOR"
         title={p.branches.title}
         body={p.branches.heroBody}
         image="/assets/branches/shrouk-storefront-concept.webp"
