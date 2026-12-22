@@ -72,7 +72,7 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
                       </Link>
                     </h2>
                     {line.needsColor && line.colors ? (
-                      <fieldset className="mt-2 rounded-input border border-dashed border-cta p-2">
+                      <fieldset className="mt-2 rounded-input border border-dashed border-gold p-2">
                         <legend className="px-1 text-xs font-semibold text-cta">
                           {p.checkout.pickColor}
                         </legend>
@@ -82,7 +82,7 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
                               key={c.variantId}
                               type="button"
                               onClick={() => chooseColor(line.variantId, c)}
-                              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sand bg-surface px-3 text-sm hover:border-cta"
+                              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sand bg-surface px-3 text-sm hover:border-gold"
                             >
                               <span
                                 className="block size-4 rounded-full border border-black/20"

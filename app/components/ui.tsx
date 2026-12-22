@@ -21,7 +21,7 @@ import { useCart } from "~/lib/cart";
 export const btnPrimary =
   "inline-flex items-center justify-center gap-2 rounded-input border border-gold bg-gold px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 export const btnOutline =
-  "inline-flex items-center justify-center gap-2 rounded-input border border-cta px-5 py-3 text-sm font-semibold text-cta transition hover:bg-cta hover:text-cta-fg";
+  "inline-flex items-center justify-center gap-2 rounded-input border border-gold px-5 py-3 text-sm font-semibold text-gold transition hover:bg-gold hover:text-white";
 export const headerContainer = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
 /** Page content below the header spans the window; the small gutter keeps text off the screen edge. */
 export const container = "w-full px-2 sm:px-3";

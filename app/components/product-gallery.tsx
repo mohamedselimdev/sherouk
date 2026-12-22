@@ -100,7 +100,7 @@ export function ProductGallery({
                 onClick={() => setActive(i)}
                 aria-label={label(i + 1, shots.length)}
                 aria-current={active === i}
-                className={`block w-full overflow-hidden rounded-input border-2 transition-colors ${active === i ? "border-cta" : "border-transparent"}`}
+                className={`block w-full overflow-hidden rounded-input border-2 transition-colors ${active === i ? "border-gold" : "border-transparent"}`}
               >
                 <span className="block aspect-square overflow-hidden bg-surface">
                   <img

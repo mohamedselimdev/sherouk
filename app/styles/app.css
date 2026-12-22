@@ -82,7 +82,7 @@ html[lang="en"] :is(h1, h2, h3) {
   letter-spacing: 0.01em;
 }
 html[lang="en"] :is(button, a)[class*="bg-cta"],
-html[lang="en"] a[class*="border-cta"] {
+html[lang="en"] a[class*="border-gold"] {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }

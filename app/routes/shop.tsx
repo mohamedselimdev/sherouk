@@ -162,7 +162,7 @@ function FilterForm({
                 className="peer sr-only"
               />
               <span
-                className="block size-7 rounded-full border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
+                className="block size-7 rounded-full border border-black/20 peer-checked:ring-2 peer-checked:ring-gold peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
                 style={{ background: COLORS[c].hex }}
               />
               <span className="sr-only">{COLORS[c].name[lang]}</span>

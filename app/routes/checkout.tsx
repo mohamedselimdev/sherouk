@@ -341,7 +341,7 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                       onChange={() => setDelivery(k)}
                       className="peer sr-only"
                     />
-                    <span className="flex h-full flex-col items-center gap-1 rounded-card border-2 border-sand bg-surface p-3 text-center peer-checked:border-cta peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
+                    <span className="flex h-full flex-col items-center gap-1 rounded-card border-2 border-sand bg-surface p-3 text-center peer-checked:border-gold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta">
                       <Icon className="size-7 text-brown" aria-hidden />
                       <span className="text-sm font-semibold">{title}</span>
                       <span className="text-xs text-muted">{body}</span>

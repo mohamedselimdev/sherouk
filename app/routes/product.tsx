@@ -171,7 +171,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                     className="peer sr-only"
                   />
                   <span
-                    className="block size-9 rounded-full border border-black/20 peer-checked:ring-2 peer-checked:ring-cta peer-checked:ring-offset-2 peer-checked:ring-offset-bg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
+                    className="block size-9 rounded-full border border-black/20 peer-checked:ring-2 peer-checked:ring-gold peer-checked:ring-offset-2 peer-checked:ring-offset-bg peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cta"
                     style={{ background: colorHex(c) }}
                   />
                   <span className="sr-only">{colorName(c, lang)}</span>

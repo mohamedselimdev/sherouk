@@ -100,7 +100,7 @@ export default function Branches({ loaderData }: Route.ComponentProps) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSelected(b.id)}
-                      className={`flex w-full gap-3 rounded-card border-2 p-3 text-start ${active ? "border-cta bg-panel" : "border-transparent bg-panel hover:border-sand"}`}
+                      className={`flex w-full gap-3 rounded-card border-2 p-3 text-start ${active ? "border-gold bg-panel" : "border-transparent bg-panel hover:border-sand"}`}
                     >
                       <img
                         src={IMAGE}
