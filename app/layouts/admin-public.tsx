@@ -2,7 +2,6 @@ import { data, Outlet } from "react-router";
 import type { Route } from "./+types/admin-public";
 import { isLocale } from "~/i18n/config";
 import { LocaleProvider, useT } from "~/i18n/context";
-import { ThemeToggle } from "~/components/theme-toggle";
 
 export function loader({ params }: Route.LoaderArgs) {
   if (!isLocale(params.lang)) throw data(null, { status: 404 });
@@ -41,7 +40,6 @@ function Frame() {
             height={400}
             className="hidden h-12 w-auto dark:block"
           />
-          <ThemeToggle />
         </div>
         <div className="rounded-card border border-sand bg-surface p-6 shadow-soft">
           <Outlet />

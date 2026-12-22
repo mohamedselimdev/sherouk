@@ -23,7 +23,6 @@ import {
 import type { Route } from "./+types/admin";
 import { isLocale } from "~/i18n/config";
 import { LocaleProvider, useT } from "~/i18n/context";
-import { ThemeToggle } from "~/components/theme-toggle";
 import { AdminAlerts } from "~/components/admin-alerts";
 import { can, canAny } from "../../server/auth/rbac";
 import { requireStaff } from "../../server/http/session";
@@ -179,7 +178,6 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
             {data.user.displayName} · {data.user.email}
           </p>
           <div className="ms-auto flex items-center gap-2 md:ms-0">
-            <ThemeToggle />
             <AdminAlerts lang={lang} canOrders={data.caps.ordersRead} canSupport={data.caps.supportManage} />
             <Form method="post" action={`/${lang}/admin/logout`}>
               <input type="hidden" name="_csrf" value={data.csrf} />

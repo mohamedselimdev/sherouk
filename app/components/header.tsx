@@ -5,7 +5,6 @@ import { Globe, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { switchLocalePath } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { useCart } from "~/lib/cart";
-import { ThemeToggle } from "./theme-toggle";
 import { headerContainer, readWish, WISH_EVENT } from "./ui";
 
 const NAV = [
@@ -204,7 +203,6 @@ export function Header() {
         <Logo />
         <div className="flex items-center justify-end sm:gap-2">
           <div className="flex items-center lg:hidden">
-            <ThemeToggle compact />
             <Link
               to={switchLocalePath(pathname, otherLang)}
               reloadDocument
@@ -219,7 +217,6 @@ export function Header() {
             </Link>
           </div>
           <div className="hidden items-center gap-2 lg:flex">
-            <ThemeToggle />
             {langLink}
           </div>
           <div className="hidden lg:block">{wishLink}</div>

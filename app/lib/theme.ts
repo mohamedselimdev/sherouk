@@ -12,5 +12,5 @@ export function parseThemeCookie(cookieHeader: string | null): Theme {
   return isTheme(value) ? value : "system";
 }
 
-/** Runs before first paint: resolves `system` to the OS preference so there is no theme flash. */
-export const THEME_INIT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|;\\s*)${THEME_COOKIE}=([^;]+)/);var t=m?m[1]:"system";if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();`;
+/** Runs before first paint: the site is light-only, so any stale theme is overridden. */
+export const THEME_INIT_SCRIPT = `document.documentElement.dataset.theme="light";`;

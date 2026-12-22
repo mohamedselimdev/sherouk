@@ -32,12 +32,11 @@ export const links: Route.LinksFunction = () => [
 export function Layout({ children }: { children: React.ReactNode }) {
   const data = useRouteLoaderData<typeof loader>("root");
   const lang = data?.lang ?? DEFAULT_LOCALE;
-  const theme = data?.theme ?? "system";
   return (
     <html
       lang={lang}
       dir={DIRECTION[lang]}
-      data-theme={theme === "system" ? undefined : theme}
+      data-theme="light"
       suppressHydrationWarning
     >
       <head>
