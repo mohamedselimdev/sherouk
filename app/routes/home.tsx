@@ -134,6 +134,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </li>
             ))}
           </ul>
+          <div className="mt-6 text-center">
+            <Link to={`/${lang}/shop`} className={`${btnPrimary} px-10`}>
+              {p.common.showMore}
+            </Link>
+          </div>
         </section>
 
         <div className="grid gap-4 md:grid-cols-2">
