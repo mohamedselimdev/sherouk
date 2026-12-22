@@ -35,6 +35,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
           key: upload.key,
           altAr: String(form.get("altAr") ?? ""),
           altEn: String(form.get("altEn") ?? ""),
+          link: String(form.get("link") ?? ""),
         });
       } catch (e) {
         await env.MEDIA.delete(upload.key);
@@ -201,6 +202,17 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
                         dir="ltr"
                         maxLength={160}
                         defaultValue={banner?.altEn}
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className="grid gap-1 text-sm sm:col-span-2">
+                      {m.bannerLink}
+                      <input
+                        name="link"
+                        dir="ltr"
+                        maxLength={200}
+                        placeholder="/ar/c/sunglasses"
+                        defaultValue={banner?.link}
                         className={inputCls}
                       />
                     </label>

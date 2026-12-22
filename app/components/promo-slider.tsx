@@ -8,6 +8,8 @@ import type { Banner } from "../../server/settings/banners";
 
 const AUTOPLAY_MS = 5500;
 const SWIPE_THRESHOLD = 40;
+/** Where each slide goes until an admin sets its own link; {lang} is filled in. */
+const DEFAULT_LINKS = ["/{lang}/shop", "/{lang}/c/sunglasses", "/{lang}/c/prescription"];
 
 /** Full-width ad slider: swipe, arrow keys, dash buttons; autoplay pauses on hover, focus and touch. */
 export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
@@ -28,8 +30,9 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
         src: `/media/${own.key}`,
         srcSet: undefined,
         alt: (ar ? own.altAr : own.altEn) || p.home.banner.slide(i + 1),
+        href: own.link || DEFAULT_LINKS[i],
       };
-    return { src: `${built}.webp`, srcSet: `${built}-900.webp 900w, ${built}.webp 1774w`, alt };
+    return { src: `${built}.webp`, srcSet: `${built}-900.webp 900w, ${built}.webp 1774w`, alt, href: DEFAULT_LINKS[i] };
   });
   const count = slides.length;
   const go = (index: number) => setCurrent((index + count) % count);
@@ -95,7 +98,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
             aria-hidden={i !== current}
           >
             <Link
-              to={`/${lang}/shop`}
+              to={slide.href.replace("{lang}", lang)}
               tabIndex={i === current ? undefined : -1}
               draggable={false}
               className="block aspect-[2/1] w-full focus-visible:-outline-offset-4"

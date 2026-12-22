@@ -12,6 +12,13 @@ export const bannerInput = z.object({
   key: z.string().regex(/^products\/[0-9a-f-]{36}\.(jpg|png|webp)$/),
   altAr: z.string().trim().max(160),
   altEn: z.string().trim().max(160),
+  /** A path on this site or an https address; empty = the slide's default page. */
+  link: z
+    .string()
+    .trim()
+    .max(200)
+    .refine((v) => v === "" || /^\/(?![/\\])/.test(v) || (URL.canParse(v) && /^https:\/\//.test(v)), "invalid")
+    .optional(),
 });
 export type Banner = z.infer<typeof bannerInput>;
 
