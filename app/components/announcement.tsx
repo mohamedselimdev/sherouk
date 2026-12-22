@@ -1,4 +1,3 @@
-import { Truck } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useSite } from "~/lib/site";
 import { useT } from "~/i18n/context";
@@ -14,7 +13,6 @@ export function AnnouncementBar() {
       <div className="announcement-marquee">
         {[0, 1, 2, 3].map((copy) => (
           <div key={copy} className="announcement-message" aria-hidden={copy ? true : undefined}>
-            <Truck size={15} aria-hidden />
             <span>{site.announcement(lang) ?? p.common.announcement}</span>
             <a href={site.announcementLink ?? `/${lang}/shop`} tabIndex={copy ? -1 : undefined}>
               {site.announcementCta(lang) ?? p.common.announcementCta}
