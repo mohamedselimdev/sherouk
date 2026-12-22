@@ -126,7 +126,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
       {site.bannerCtaOff ? null : (
         <Link
           to={site.bannerCtaLink ?? `/${lang}/shop`}
-          className="absolute inset-x-0 bottom-9 mx-auto w-fit rounded-input bg-gold px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:opacity-90 sm:bottom-12 sm:px-7 sm:py-2.5 sm:text-base"
+          className="absolute inset-x-0 bottom-8 mx-auto w-fit rounded-input bg-gold px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:opacity-90 sm:bottom-9 sm:px-6 sm:py-2 sm:text-sm"
         >
           {site.bannerCta(lang) ?? p.common.announcementCta}
         </Link>
