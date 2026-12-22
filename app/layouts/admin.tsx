@@ -122,7 +122,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
       : []),
     ...(data.caps.staff ? [{ label: a.staff.title, to: `/${lang}/admin/staff`, icon: UserCog }] : []),
   ];
-  const base = "flex items-center gap-3 rounded-input px-3 py-3 text-sm";
+  const base = "flex items-center gap-3 rounded-full px-4 py-3 text-sm transition-colors";
   const nav = (
     <ul className="grid gap-1">
       {items.map(({ label, to, icon: Icon, end }) => (
@@ -131,7 +131,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
             to={to!}
             end={end}
             className={({ isActive }) =>
-              `${base} ${isActive ? "bg-cta font-semibold text-cta-fg" : "hover:bg-panel"}`
+              `${base} ${isActive ? "bg-gold font-semibold text-white shadow-sm" : "text-fg hover:bg-fg/5"}`
             }
           >
             <Icon className="size-5" aria-hidden />
@@ -141,71 +141,83 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
       ))}
     </ul>
   );
+  const current =
+    items.find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to!)))?.label ?? t.brand;
+  const initial = (data.user.displayName || data.user.email).trim().charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-dvh bg-bg text-fg lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="hidden border-e border-sand bg-surface p-4 lg:block" aria-label="Admin">
-        <img
-          src="/assets/brand/shrouk-logo-light.webp"
-          alt="SHROUK"
-          width={1834}
-          height={400}
-          className="mb-6 h-12 w-auto dark:hidden"
-        />
-        <img
-          src="/assets/brand/shrouk-logo-dark.webp"
-          alt="SHROUK"
-          width={1834}
-          height={400}
-          className="mb-6 hidden h-12 w-auto dark:block"
-        />
-        {nav}
+    <div className="min-h-dvh bg-[#efe9df] text-fg lg:grid lg:grid-cols-[17rem_1fr]">
+      <aside className="hidden p-4 lg:block" aria-label="Admin">
+        <div className="sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto rounded-[2.5rem_1rem_2.5rem_1rem] bg-surface p-4 shadow-sm">
+          <img
+            src="/assets/brand/shrouk-logo-light.webp"
+            alt="SHROUK"
+            width={1834}
+            height={400}
+            className="mx-auto mb-6 mt-2 h-10 w-auto"
+          />
+          {nav}
+        </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-sand bg-surface px-4 py-3">
+        <header className="sticky top-0 z-20 flex items-center gap-3 bg-[#efe9df]/90 px-4 py-3 backdrop-blur sm:px-6">
           <button
             type="button"
             aria-expanded={open}
             aria-controls="admin-nav"
             aria-label={open ? p.common.close : p.common.menu}
             onClick={() => setOpenFor(open ? null : pathname)}
-            className="grid size-10 place-items-center rounded-full hover:bg-panel lg:hidden"
+            className="grid size-10 place-items-center rounded-full bg-surface shadow-sm lg:hidden"
           >
             {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
           </button>
-          <p className="font-bold lg:hidden">{t.brand}</p>
-          <p className="ms-auto hidden text-sm text-muted md:block" dir="ltr">
-            {data.user.displayName} · {data.user.email}
-          </p>
-          <div className="ms-auto flex items-center gap-2 md:ms-0">
-            <AdminAlerts lang={lang} canOrders={data.caps.ordersRead} canSupport={data.caps.supportManage} />
-            <Form method="post" action={`/${lang}/admin/logout`}>
-              <input type="hidden" name="_csrf" value={data.csrf} />
-              <button
-                type="submit"
-                aria-label={a.auth.logout}
-                title={a.auth.logout}
-                className="grid size-10 place-items-center rounded-full hover:bg-panel"
+          <h1 className="text-xl font-bold">{current}</h1>
+          <div className="ms-auto flex items-center gap-2">
+            <div className="rounded-full bg-surface shadow-sm">
+              <AdminAlerts lang={lang} canOrders={data.caps.ordersRead} canSupport={data.caps.supportManage} />
+            </div>
+            <div className="flex items-center gap-2 rounded-full bg-surface py-1 ps-1 pe-3 shadow-sm">
+              <span
+                aria-hidden
+                className="grid size-8 place-items-center rounded-full bg-gold text-sm font-bold text-white"
               >
-                <LogOut className="size-5" aria-hidden />
-              </button>
-            </Form>
+                {initial}
+              </span>
+              <span className="hidden max-w-40 truncate text-sm font-medium md:block">
+                {data.user.displayName}
+              </span>
+              <Form method="post" action={`/${lang}/admin/logout`}>
+                <input type="hidden" name="_csrf" value={data.csrf} />
+                <button
+                  type="submit"
+                  aria-label={a.auth.logout}
+                  title={a.auth.logout}
+                  className="grid size-8 place-items-center rounded-full hover:bg-fg/5"
+                >
+                  <LogOut className="size-4" aria-hidden />
+                </button>
+              </Form>
+            </div>
           </div>
         </header>
         {open ? (
-          <nav id="admin-nav" aria-label="Admin" className="border-b border-sand bg-surface p-3 lg:hidden">
+          <nav id="admin-nav" aria-label="Admin" className="mx-4 mb-2 rounded-3xl bg-surface p-3 shadow-sm lg:hidden">
             {nav}
           </nav>
         ) : null}
         <main className="p-4 sm:p-6">
-          <Outlet context={{ csrf: data.csrf, caps: data.caps }} />
+          <Outlet context={{ csrf: data.csrf, caps: data.caps, name: data.user.displayName }} />
         </main>
-        <footer className="border-t border-sand px-4 py-3 text-xs text-muted">
-          © {new Date().getFullYear()} {t.brand}
+        <footer className="px-4 py-3 text-xs text-muted sm:px-6">
+          � {new Date().getFullYear()} {t.brand}
         </footer>
       </div>
     </div>
   );
 }
 
-export type AdminOutletContext = { csrf: string; caps: Route.ComponentProps["loaderData"]["caps"] };
+export type AdminOutletContext = {
+  csrf: string;
+  caps: Route.ComponentProps["loaderData"]["caps"];
+  name: string;
+};
