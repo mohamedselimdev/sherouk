@@ -121,6 +121,32 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
             {m.announcementOff}
           </label>
         </fieldset>
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="mb-1 font-semibold">{m.bannerCtaTitle}</legend>
+          {field("bannerCtaAr", m.announcementCtaAr, "rtl")}
+          {field("bannerCtaEn", m.announcementCtaEn, "ltr")}
+          <label className="grid gap-1 text-sm sm:col-span-2">
+            {m.bannerCtaLink}
+            <input
+              name="bannerCtaLink"
+              defaultValue={s.bannerCtaLink}
+              dir="ltr"
+              maxLength={200}
+              placeholder="/ar/shop"
+              className={inputCls}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="bannerCtaOff"
+              value="1"
+              defaultChecked={s.bannerCtaOff === "1"}
+              className="size-4"
+            />
+            {m.bannerCtaOff}
+          </label>
+        </fieldset>
         <div>
           <button type="submit" disabled={busy} className={btnPrimary}>
             {m.save}

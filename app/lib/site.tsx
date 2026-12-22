@@ -19,6 +19,9 @@ export function useSite() {
       (lang === "ar" ? s?.announcementCtaAr : s?.announcementCtaEn) || null,
     announcementLink: s?.announcementLink || null,
     announcementOff: s?.announcementOff === "1",
+    bannerCta: (lang: "ar" | "en") => (lang === "ar" ? s?.bannerCtaAr : s?.bannerCtaEn) || null,
+    bannerCtaLink: s?.bannerCtaLink || null,
+    bannerCtaOff: s?.bannerCtaOff === "1",
     /** Seconds per loop. */
     announcementSeconds: s?.announcementSpeed === "slow" ? 26 : s?.announcementSpeed === "fast" ? 8 : 14,
   };

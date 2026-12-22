@@ -43,6 +43,20 @@ export const siteInput = z.object({
   announcementSpeed: z.enum(["", "slow", "fast"]).default(""),
   /** "1" hides the whole strip. */
   announcementOff: z.enum(["", "1"]).default(""),
+  bannerCtaAr: text.default(""),
+  bannerCtaEn: text.default(""),
+  /** An https address or a path on this site such as /ar/shop; empty = the shop page. */
+  bannerCtaLink: z
+    .string()
+    .trim()
+    .max(200)
+    .refine(
+      (v) => v === "" || /^\/(?![/\\])/.test(v) || (URL.canParse(v) && /^https:\/\//.test(v)),
+      "invalid",
+    )
+    .default(""),
+  /** "1" hides the button. */
+  bannerCtaOff: z.enum(["", "1"]).default(""),
 });
 export type SiteSettings = z.infer<typeof siteInput>;
 

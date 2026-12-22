@@ -63,7 +63,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 
 type StripCategory = { key: string; name: string; image: string | null };
 
-/** Transparent category strip: advances one tile every 2 s and loops; pauses on touch or hover. */
+/** Transparent category strip: advances one tile every 2 s and stops once the last tiles are in view; pauses on touch or hover. */
 function CategoryStrip({ lang, categories }: { lang: string; categories: StripCategory[] }) {
   const track = useRef<HTMLUListElement>(null);
   const paused = useRef(false);
@@ -75,7 +75,7 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
       const tile = el.firstElementChild as HTMLElement | null;
       if (!tile) return;
       const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 2;
-      if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+      if (atEnd) window.clearInterval(timer);
       else el.scrollBy({ left: (lang === "ar" ? -1 : 1) * tile.offsetWidth, behavior: "smooth" });
     }, 2000);
     return () => window.clearInterval(timer);

@@ -284,6 +284,9 @@ const ar = {
     speedNormal: "عادية",
     speedFast: "سريعة",
     announcementOff: "إخفاء الشريط بالكامل",
+    bannerCtaTitle: "زر فوق البانر",
+    bannerCtaLink: "رابط الزر (https أو مسار داخلي مثل /ar/shop، فارغ = التسوق)",
+    bannerCtaOff: "إخفاء الزر",
     bannersTitle: "البانرات الإعلانية",
     bannersHint:
       "مقاس الصورة 2:1 (مثلاً 1774×887)، بصيغة JPG أو PNG أو WebP وحتى 5 ميجابايت. الصورة تظهر في النسختين العربية والإنجليزية.",
@@ -599,6 +602,9 @@ const en: AdminDict = {
     speedNormal: "Normal",
     speedFast: "Fast",
     announcementOff: "Hide the whole strip",
+    bannerCtaTitle: "Banner button",
+    bannerCtaLink: "Button link (https or a site path such as /en/shop, empty = shop)",
+    bannerCtaOff: "Hide the button",
     bannersTitle: "Ad banners",
     bannersHint:
       "Use a 2:1 image (for example 1774x887), JPG, PNG or WebP, up to 5 MB. It shows on both the Arabic and English pages.",

@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "~/i18n/context";
+import { useSite } from "~/lib/site";
 import type { Banner } from "../../server/settings/banners";
 
 const AUTOPLAY_MS = 5500;
@@ -11,6 +12,7 @@ const SWIPE_THRESHOLD = 40;
 /** Full-width ad slider: swipe, arrow keys, dash buttons; autoplay pauses on hover, focus and touch. */
 export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
   const { p, lang } = useT();
+  const site = useSite();
   const reduce = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -121,6 +123,14 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
       <button type="button" className={`${arrow} end-2`} aria-label={p.home.banner.next} onClick={() => go(current + 1)}>
         <NextIcon className="size-7" aria-hidden />
       </button>
+      {site.bannerCtaOff ? null : (
+        <Link
+          to={site.bannerCtaLink ?? `/${lang}/shop`}
+          className="absolute inset-x-0 bottom-9 mx-auto w-fit rounded-input bg-gold px-5 py-2 text-sm font-bold text-white shadow-lg transition hover:opacity-90 sm:bottom-12 sm:px-7 sm:py-2.5 sm:text-base"
+        >
+          {site.bannerCta(lang) ?? p.common.announcementCta}
+        </Link>
+      )}
       <div className="absolute inset-x-0 bottom-0 flex justify-center">
         {slides.map((slide, i) => (
           <button
