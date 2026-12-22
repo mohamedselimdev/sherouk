@@ -59,7 +59,7 @@ export default function AdminPost({ loaderData }: Route.ComponentProps) {
       <FormError>{result && "error" in result && result.error ? m[result.error] : null}</FormError>
       <FormOk>{result && "ok" in result ? m.saved : null}</FormOk>
 
-      <Form method="post" className="grid gap-4 rounded-card border border-sand bg-surface p-4">
+      <Form method="post" className="grid gap-4 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4">
         <input type="hidden" name="_csrf" value={csrf} />
         <PostFields values={post} />
         <div>

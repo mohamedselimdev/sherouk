@@ -18,13 +18,13 @@ export default function AdminCustomers({ loaderData }: Route.ComponentProps) {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{m.customers}</h1>
       {loaderData.customers.length === 0 ? (
-        <p className="rounded-card bg-panel p-6 text-center text-muted">{m.empty}</p>
+        <p className="rounded-2xl bg-panel p-6 text-center text-muted">{m.empty}</p>
       ) : (
         <ul className="grid gap-2 text-sm">
           {loaderData.customers.map((c) => (
             <li
               key={c.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-input border border-sand bg-surface p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand bg-surface p-3"
             >
               <span>
                 <span className="block font-semibold">{c.name}</span>

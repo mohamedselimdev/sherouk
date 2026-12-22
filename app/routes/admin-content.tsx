@@ -76,7 +76,7 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
       <p className="text-sm text-muted">{m.siteContentHint}</p>
       <FormError>{result && "error" in result && result.error ? m[result.error] : null}</FormError>
       <FormOk>{result && "ok" in result ? m.saved : null}</FormOk>
-      <Form method="post" className="grid gap-5 rounded-card border border-sand bg-surface p-4">
+      <Form method="post" className="grid gap-5 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4">
         <input type="hidden" name="_csrf" value={csrf} />
         <fieldset className="grid gap-3 sm:grid-cols-2">
           <legend className="mb-1 font-semibold">{m.contactLinks}</legend>
@@ -155,7 +155,7 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
         </div>
       </Form>
 
-      <section className="grid gap-4 rounded-card border border-sand bg-surface p-4">
+      <section className="grid gap-4 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4">
         <div>
           <h2 className="font-semibold">{m.bannersTitle}</h2>
           <p className="text-sm text-muted">{m.bannersHint}</p>
@@ -167,7 +167,7 @@ export default function AdminContent({ loaderData }: Route.ComponentProps) {
               <img
                 src={banner ? `/media/${banner.key}` : `/assets/banners/slide-${slot}-900.webp`}
                 alt=""
-                className="aspect-[2/1] w-full rounded-input object-cover"
+                className="aspect-[2/1] w-full rounded-xl object-cover"
               />
               <div className="grid content-start gap-2">
                 <Form method="post" encType="multipart/form-data">

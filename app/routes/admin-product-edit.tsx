@@ -193,7 +193,7 @@ export default function AdminProductEdit({ loaderData }: Route.ComponentProps) {
 
       <Form
         method="post"
-        className="grid gap-4 rounded-card border border-sand bg-surface p-5 md:grid-cols-2"
+        className="grid gap-4 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-5 md:grid-cols-2"
       >
         {hidden(csrf, "save")}
         <fieldset disabled={readOnly} className="contents">
@@ -280,7 +280,7 @@ export default function AdminProductEdit({ loaderData }: Route.ComponentProps) {
         <p className="text-sm text-muted">{a.products.createdHint}</p>
       ) : (
         <>
-          <section className="flex flex-wrap items-center gap-3 rounded-card border border-sand bg-surface p-5">
+          <section className="flex flex-wrap items-center gap-3 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-5">
             <p className="text-sm">
               {a.products.status}: <strong>{a.products.statuses[product.status]}</strong>
             </p>
@@ -302,7 +302,7 @@ export default function AdminProductEdit({ loaderData }: Route.ComponentProps) {
           </section>
 
           <section
-            className="space-y-3 rounded-card border border-sand bg-surface p-5"
+            className="space-y-3 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-5"
             aria-labelledby="variants-h"
           >
             <h2 id="variants-h" className="text-lg font-bold">
@@ -312,7 +312,7 @@ export default function AdminProductEdit({ loaderData }: Route.ComponentProps) {
               {product.variants
                 .filter((v) => !v.archivedAt)
                 .map((v) => (
-                  <li key={v.id} className="rounded-input border border-sand p-3">
+                  <li key={v.id} className="rounded-xl border border-sand p-3">
                     <Form
                       method="post"
                       className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:items-end"
@@ -388,7 +388,7 @@ export default function AdminProductEdit({ loaderData }: Route.ComponentProps) {
           </section>
 
           <section
-            className="space-y-3 rounded-card border border-sand bg-surface p-5"
+            className="space-y-3 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-5"
             aria-labelledby="media-h"
           >
             <h2 id="media-h" className="text-lg font-bold">
@@ -396,7 +396,7 @@ export default function AdminProductEdit({ loaderData }: Route.ComponentProps) {
             </h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {product.images.map((m) => (
-                <li key={m.id} className="rounded-input border border-sand p-2">
+                <li key={m.id} className="rounded-xl border border-sand p-2">
                   <img src={m.url} alt="" className="aspect-[4/3] w-full rounded-none object-cover" />
                   <Form method="post" className="mt-2">
                     {hidden(csrf, "media-delete")}

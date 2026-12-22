@@ -82,17 +82,17 @@ export default function AdminBranches({ loaderData }: Route.ComponentProps) {
       <FormError>{result?.error ? m[result.error] : null}</FormError>
       <FormOk>{result?.ok ? m.saved : null}</FormOk>
       {loaderData.canManage ? (
-        <details key={loaderData.branches.length} className="rounded-card border border-sand bg-surface p-4">
+        <details key={loaderData.branches.length} className="rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4">
           <summary className="cursor-pointer font-semibold">{m.addBranch}</summary>
           <AddBranchForm />
         </details>
       ) : null}
       {loaderData.branches.length === 0 ? (
-        <p className="rounded-card bg-panel p-6 text-center text-muted">{m.empty}</p>
+        <p className="rounded-2xl bg-panel p-6 text-center text-muted">{m.empty}</p>
       ) : (
         <ul className="grid gap-4">
           {loaderData.branches.map((b) => (
-            <li key={b.id} className="rounded-card border border-sand bg-surface p-4">
+            <li key={b.id} className="rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4">
               <BranchForm branch={b} />
               {loaderData.canManage ? (
                 <details className="mt-4 border-t border-sand pt-3 text-sm">

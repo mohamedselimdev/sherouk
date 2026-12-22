@@ -41,7 +41,7 @@ export default function AdminPosts({ loaderData }: Route.ComponentProps) {
       <h1 className="text-2xl font-bold">{m.posts}</h1>
       <FormError>{result && "error" in result && result.error ? m[result.error] : null}</FormError>
 
-      <Form method="post" className="grid gap-4 rounded-card border border-sand bg-surface p-4">
+      <Form method="post" className="grid gap-4 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4">
         <input type="hidden" name="_csrf" value={csrf} />
         <PostFields />
         <div>
@@ -52,11 +52,11 @@ export default function AdminPosts({ loaderData }: Route.ComponentProps) {
       </Form>
 
       {loaderData.posts.length === 0 ? (
-        <p className="rounded-card bg-panel p-6 text-center text-muted">{m.empty}</p>
+        <p className="rounded-2xl bg-panel p-6 text-center text-muted">{m.empty}</p>
       ) : (
         <ul className="grid gap-2 text-sm">
           {loaderData.posts.map((p) => (
-            <li key={p.id} className="rounded-input border border-sand bg-surface p-3">
+            <li key={p.id} className="rounded-xl border border-sand bg-surface p-3">
               <Link
                 to={`/${lang}/admin/posts/${p.id}`}
                 className="flex flex-wrap items-center justify-between gap-3"

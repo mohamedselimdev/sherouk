@@ -47,13 +47,13 @@ export default function AdminInventory({ loaderData }: Route.ComponentProps) {
       <FormError>{result?.error ? a.inventory[result.error] : null}</FormError>
       <FormOk>{result?.ok ? a.inventory.saved : null}</FormOk>
       {loaderData.rows.length === 0 ? (
-        <p className="rounded-card bg-panel p-8 text-center text-muted">{a.inventory.none}</p>
+        <p className="rounded-2xl bg-panel p-8 text-center text-muted">{a.inventory.none}</p>
       ) : (
         <ul className="grid gap-3">
           {loaderData.rows.map((r) => (
             <li
               key={`${r.branchId}-${r.variantId}`}
-              className="rounded-card border border-sand bg-surface p-4 text-sm"
+              className="rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4 text-sm"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span>
@@ -67,7 +67,7 @@ export default function AdminInventory({ loaderData }: Route.ComponentProps) {
                   {a.inventory.onHand}: <strong>{r.onHand}</strong> · {a.inventory.reserved}:{" "}
                   <strong>{r.reserved}</strong> · {a.inventory.available}: <strong>{r.available}</strong>
                   {r.low ? (
-                    <span className="ms-2 rounded-none bg-cta/15 px-2 py-0.5 text-xs text-cta">
+                    <span className="ms-2 rounded-none bg-gold/15 px-2 py-0.5 text-xs text-cta">
                       {a.inventory.low}
                     </span>
                   ) : null}

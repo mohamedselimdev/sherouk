@@ -61,7 +61,7 @@ export default function AdminCoupons({ loaderData }: Route.ComponentProps) {
 
       <Form
         method="post"
-        className="grid gap-3 rounded-card border border-sand bg-surface p-4 sm:grid-cols-2"
+        className="grid gap-3 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4 sm:grid-cols-2"
       >
         <input type="hidden" name="_csrf" value={csrf} />
         <label className="grid gap-1 text-sm">
@@ -107,13 +107,13 @@ export default function AdminCoupons({ loaderData }: Route.ComponentProps) {
       </Form>
 
       {loaderData.coupons.length === 0 ? (
-        <p className="rounded-card bg-panel p-6 text-center text-muted">{m.empty}</p>
+        <p className="rounded-2xl bg-panel p-6 text-center text-muted">{m.empty}</p>
       ) : (
         <ul className="grid gap-2 text-sm">
           {loaderData.coupons.map((c) => (
             <li
               key={c.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-input border border-sand bg-surface p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand bg-surface p-3"
             >
               <span>
                 <span className="block font-semibold" dir="ltr">

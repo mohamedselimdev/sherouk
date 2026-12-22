@@ -130,12 +130,12 @@ export default function AdminOrder({ loaderData }: Route.ComponentProps) {
       <FormError>{result?.error ? a.orders[result.error] : null}</FormError>
       <FormOk>{result?.ok ? a.orders.done : null}</FormOk>
       {o.exception || o.needsRefund ? (
-        <p role="alert" className="rounded-input border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm">
           {a.orders.exception}: {o.exception ?? a.orders.needsRefund}
         </p>
       ) : null}
 
-      <section className="grid gap-4 rounded-card border border-sand bg-surface p-5 text-sm sm:grid-cols-2">
+      <section className="grid gap-4 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-5 text-sm sm:grid-cols-2">
         <p>
           {p.order.status[o.status]} · {p.order.payment[o.paymentStatus]} ·{" "}
           {p.order.fulfillment[o.fulfillmentStatus]}
@@ -163,7 +163,7 @@ export default function AdminOrder({ loaderData }: Route.ComponentProps) {
           {lines.map((l) => (
             <li
               key={l.id}
-              className="flex justify-between gap-3 rounded-input border border-sand bg-surface p-3 text-sm"
+              className="flex justify-between gap-3 rounded-xl border border-sand bg-surface p-3 text-sm"
             >
               <span>
                 {lang === "ar" ? l.titleAr : l.titleEn}{" "}
@@ -179,7 +179,7 @@ export default function AdminOrder({ loaderData }: Route.ComponentProps) {
       </section>
 
       {caps.ordersManage && (open || canCollect) ? (
-        <section className="flex flex-wrap items-end gap-3 rounded-card border border-sand bg-surface p-5">
+        <section className="flex flex-wrap items-end gap-3 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-5">
           {(open ? next : []).map((s) => (
             <Form method="post" key={s}>
               {hidden("advance")}
@@ -225,7 +225,7 @@ export default function AdminOrder({ loaderData }: Route.ComponentProps) {
             {payments.attempts.map((at) => (
               <li
                 key={at.id}
-                className="flex justify-between gap-3 rounded-input border border-sand bg-surface p-2"
+                className="flex justify-between gap-3 rounded-xl border border-sand bg-surface p-2"
               >
                 <span dir="ltr" className="font-mono">
                   {at.specialReference}
@@ -242,7 +242,7 @@ export default function AdminOrder({ loaderData }: Route.ComponentProps) {
             {payments.refunds.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-input border border-sand bg-surface p-2"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand bg-surface p-2"
               >
                 <span>
                   {formatEGP(r.amountPiasters, lang)} · {r.reason}

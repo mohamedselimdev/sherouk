@@ -90,7 +90,7 @@ export default function AdminStaff({ loaderData }: Route.ComponentProps) {
       <FormError>{result && "error" in result ? a.products.invalidInput : null}</FormError>
       <FormOk>{result && "done" in result ? a.staff.done : null}</FormOk>
       {result && "invite" in result ? (
-        <div className="rounded-card border border-sand bg-panel p-4 text-sm">
+        <div className="rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm bg-panel p-4 text-sm">
           <p className="font-semibold">{a.staff.linkTitle}</p>
           <p className="mt-1 select-all break-all font-mono" dir="ltr">
             {result.invite}
@@ -102,7 +102,7 @@ export default function AdminStaff({ loaderData }: Route.ComponentProps) {
         {staff.map((s) => (
           <li
             key={s.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-sand bg-surface p-4 text-sm"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4 text-sm"
           >
             <span>
               <span className="block font-semibold">{s.displayName}</span>
@@ -128,7 +128,7 @@ export default function AdminStaff({ loaderData }: Route.ComponentProps) {
       {caps.staffManage ? (
         <Form
           method="post"
-          className="grid gap-4 rounded-card border border-sand bg-surface p-5 md:grid-cols-4 md:items-end"
+          className="grid gap-4 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-5 md:grid-cols-4 md:items-end"
           key={result && "invite" in result ? result.invite : "f"}
         >
           <input type="hidden" name="_csrf" value={csrf} />

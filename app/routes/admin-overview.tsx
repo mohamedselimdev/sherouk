@@ -110,7 +110,7 @@ export default function AdminOverview({ loaderData }: Route.ComponentProps) {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">{d.title}</h1>
-        <p className="rounded-card bg-panel p-6 text-muted">{d.noAccess}</p>
+        <p className="rounded-2xl bg-panel p-6 text-muted">{d.noAccess}</p>
       </div>
     );
   }

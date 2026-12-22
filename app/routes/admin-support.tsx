@@ -45,7 +45,7 @@ export default function AdminSupport({ loaderData }: Route.ComponentProps) {
     <Link
       to={`/${lang}/admin/support?status=${key}`}
       aria-current={loaderData.status === key}
-      className={`rounded-input px-4 py-2 text-sm font-medium ${loaderData.status === key ? "bg-cta text-cta-fg" : "bg-panel hover:bg-sand"}`}
+      className={`rounded-xl px-4 py-2 text-sm font-medium ${loaderData.status === key ? "bg-gold text-white" : "bg-panel hover:bg-sand"}`}
     >
       {label}
     </Link>
@@ -60,11 +60,11 @@ export default function AdminSupport({ loaderData }: Route.ComponentProps) {
         {tab("all", m.ticketsAll)}
       </nav>
       {loaderData.tickets.length === 0 ? (
-        <p className="rounded-card bg-panel p-6 text-center text-muted">{m.empty}</p>
+        <p className="rounded-2xl bg-panel p-6 text-center text-muted">{m.empty}</p>
       ) : (
         <ul className="grid gap-3 text-sm">
           {loaderData.tickets.map((t) => (
-            <li key={t.id} className="grid gap-2 rounded-card border border-sand bg-surface p-4">
+            <li key={t.id} className="grid gap-2 rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold" dir="ltr">
                   {t.ref}

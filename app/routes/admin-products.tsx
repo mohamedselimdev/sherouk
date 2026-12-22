@@ -38,7 +38,7 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
         ) : null}
       </div>
       {products.length === 0 ? (
-        <p className="rounded-card bg-panel p-8 text-center text-muted">{a.products.none}</p>
+        <p className="rounded-2xl bg-panel p-8 text-center text-muted">{a.products.none}</p>
       ) : (
         <>
           <table className="hidden w-full text-sm md:table">
@@ -81,7 +81,7 @@ export default function AdminProducts({ loaderData }: Route.ComponentProps) {
           </table>
           <ul className="grid gap-3 md:hidden">
             {products.map((p) => (
-              <li key={p.id} className="rounded-card border border-sand bg-surface p-4 text-sm">
+              <li key={p.id} className="rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4 text-sm">
                 <p className="flex items-start justify-between gap-2 font-semibold">
                   <span>{lang === "ar" ? p.nameAr : p.nameEn}</span>
                   <span className={`rounded-none px-2 py-0.5 text-xs ${statusCls[p.status]}`}>

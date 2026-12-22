@@ -37,11 +37,11 @@ export default function AdminAudit({ loaderData }: Route.ComponentProps) {
         </button>
       </Form>
       {loaderData.rows.length === 0 ? (
-        <p className="rounded-card bg-panel p-6 text-center text-muted">{m.empty}</p>
+        <p className="rounded-2xl bg-panel p-6 text-center text-muted">{m.empty}</p>
       ) : (
         <ul className="grid gap-2 text-sm">
           {loaderData.rows.map((r) => (
-            <li key={r.id} className="rounded-input border border-sand bg-surface p-3">
+            <li key={r.id} className="rounded-xl border border-sand bg-surface p-3">
               <p className="flex flex-wrap justify-between gap-2">
                 <span className="font-mono font-semibold" dir="ltr">
                   {r.action}

@@ -44,7 +44,7 @@ export default function AdminShipping({ loaderData }: Route.ComponentProps) {
       <FormOk>{result && "ok" in result ? m.saved : null}</FormOk>
       <Form method="post" className="space-y-4">
         <input type="hidden" name="_csrf" value={csrf} />
-        <div className="overflow-x-auto rounded-card border border-sand bg-surface">
+        <div className="overflow-x-auto rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm">
           <table className="w-full min-w-[480px] text-sm">
             <thead className="text-start text-muted">
               <tr>

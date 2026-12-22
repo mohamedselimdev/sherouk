@@ -22,7 +22,7 @@ export default function AdminFinance({ loaderData }: Route.ComponentProps) {
   const { a, lang } = useT();
   const m = a.modules;
   const { summary: s, days } = loaderData;
-  const card = "rounded-card border border-sand bg-surface p-4";
+  const card = "rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4";
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -33,7 +33,7 @@ export default function AdminFinance({ loaderData }: Route.ComponentProps) {
               key={r}
               to={`?days=${r}`}
               aria-current={r === days}
-              className={`rounded-input px-3 py-2 text-sm ${r === days ? "bg-cta text-cta-fg" : "bg-panel hover:bg-sand"}`}
+              className={`rounded-xl px-3 py-2 text-sm ${r === days ? "bg-gold text-white" : "bg-panel hover:bg-sand"}`}
             >
               {a.dashboard.last(r)}
             </Link>

@@ -24,7 +24,7 @@ export default function AdminOrders({ loaderData }: Route.ComponentProps) {
   const [params] = useSearchParams();
   const current = params.get("status");
   const chip = (active: boolean) =>
-    `rounded-input px-3 py-2 text-sm ${active ? "bg-cta text-cta-fg" : "bg-panel hover:bg-sand"}`;
+    `rounded-xl px-3 py-2 text-sm ${active ? "bg-gold text-white" : "bg-panel hover:bg-sand"}`;
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{a.orders.title}</h1>
@@ -39,11 +39,11 @@ export default function AdminOrders({ loaderData }: Route.ComponentProps) {
         ))}
       </nav>
       {loaderData.orders.length === 0 ? (
-        <p className="rounded-card bg-panel p-8 text-center text-muted">{a.orders.none}</p>
+        <p className="rounded-2xl bg-panel p-8 text-center text-muted">{a.orders.none}</p>
       ) : (
         <ul className="grid gap-3">
           {loaderData.orders.map((o) => (
-            <li key={o.id} className="rounded-card border border-sand bg-surface p-4 text-sm">
+            <li key={o.id} className="rounded-[2rem_1rem_2rem_1rem] bg-surface shadow-sm p-4 text-sm">
               <Link
                 to={`/${lang}/admin/orders/${o.ref}`}
                 className="flex flex-wrap items-center justify-between gap-3"
