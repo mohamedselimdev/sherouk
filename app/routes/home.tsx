@@ -74,9 +74,11 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
       if (!el || paused.current || el.scrollWidth <= el.clientWidth + 2) return;
       const tile = el.firstElementChild as HTMLElement | null;
       if (!tile) return;
-      const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 2;
-      if (atEnd) window.clearInterval(timer);
-      else el.scrollBy({ left: (lang === "ar" ? -1 : 1) * tile.offsetWidth, behavior: "smooth" });
+      const max = el.scrollWidth - el.clientWidth;
+      const next = Math.min(Math.abs(el.scrollLeft) + tile.offsetWidth, max);
+      // Last step lands exactly on the end so the strip stays full, then autoplay stops for good.
+      el.scrollTo({ left: (lang === "ar" ? -1 : 1) * next, behavior: "smooth" });
+      if (next >= max - 2) window.clearInterval(timer);
     }, 2000);
     return () => window.clearInterval(timer);
   }, [lang]);
@@ -91,7 +93,7 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
       className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {categories.map((c) => (
-        <li key={c.key} className="w-[40%] shrink-0 snap-start sm:w-1/4">
+        <li key={c.key} className="w-[40%] shrink-0 snap-start last:snap-end sm:w-1/4">
           <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
             <span className="block aspect-square w-full overflow-hidden rounded-xl transition duration-300 group-hover:-translate-y-1">
               {c.image ? (
