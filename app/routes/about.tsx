@@ -43,14 +43,14 @@ export default function About() {
             <p className="mt-3 text-muted">{p.about.storyBody}</p>
           </div>
         </section>
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid grid-cols-3 gap-2 sm:gap-4">
           {p.about.values.map((v, i) => {
             const Icon = VALUE_ICONS[i] ?? Gem;
             return (
-              <li key={v.title} className="rounded-card bg-panel p-6 text-center">
-                <Icon className="mx-auto size-9 text-cta" aria-hidden />
-                <h3 className="mt-3 text-lg font-bold">{v.title}</h3>
-                <p className="mt-1 text-sm text-muted">{v.body}</p>
+              <li key={v.title} className="rounded-card bg-panel p-3 sm:p-6 text-center">
+                <Icon className="mx-auto size-7 sm:size-9 text-cta" aria-hidden />
+                <h3 className="mt-3 text-sm sm:text-lg font-bold">{v.title}</h3>
+                <p className="mt-1 text-xs text-muted sm:text-sm">{v.body}</p>
               </li>
             );
           })}
