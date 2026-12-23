@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useT } from "~/i18n/context";
 import type { Banner } from "../../server/settings/banners";
 
-const AUTOPLAY_MS = 5500;
+const AUTOPLAY_MS = 3000;
 const SWIPE_THRESHOLD = 40;
 /** Where each slide goes until an admin sets its own link; {lang} is filled in. */
 const DEFAULT_LINKS = ["/{lang}/shop", "/{lang}/c/sunglasses", "/{lang}/c/prescription"];
