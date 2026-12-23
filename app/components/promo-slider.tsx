@@ -99,7 +99,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
               to={slide.href.replace("{lang}", lang)}
               tabIndex={i === current ? undefined : -1}
               draggable={false}
-              className="block aspect-[2/1] w-full lg:aspect-[3/1] xl:aspect-[7/2] focus-visible:-outline-offset-4"
+              className="block aspect-[2/1] w-full lg:mx-auto lg:max-w-5xl focus-visible:-outline-offset-4"
             >
               <img
                 src={slide.src}
