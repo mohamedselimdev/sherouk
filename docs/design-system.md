@@ -1,4 +1,4 @@
-# Design system — SHROUK / Modern Egyptian Eyewear Luxury
+# Design system - SHROUK / Modern Egyptian Eyewear Luxury
 
 Tokens are semantic CSS variables exposed through Tailwind v4 `@theme`. Values below are calibrated from the nine boards plus the kit's `design-tokens.json`; the kit marks them as proposals to validate.
 

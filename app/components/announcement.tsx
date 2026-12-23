@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { useSite } from "~/lib/site";
 import { useT } from "~/i18n/context";
 
-/** Moving strip above the header. Four copies keep the loop seamless; only the first is read and focusable. */
+/** Moving strip above the header. Four copies keep the loop gap-free; only the first is read and focusable. */
 export function AnnouncementBar() {
   const { p, lang } = useT();
   const site = useSite();

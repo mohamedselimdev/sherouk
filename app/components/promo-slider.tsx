@@ -49,7 +49,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
   const PrevIcon = ar ? ChevronRight : ChevronLeft;
   const NextIcon = ar ? ChevronLeft : ChevronRight;
   const arrow =
-    "absolute top-1/2 hidden h-16 w-11 -translate-y-1/2 place-items-center rounded-input bg-black/35 text-white hover:bg-black/55 md:grid";
+    "absolute top-1/2 hidden h-16 w-11 -translate-y-1/2 place-items-center rounded-input bg-transparent text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] hover:bg-black/20 md:grid";
 
   return (
     // The listeners only catch events bubbling up from the links and buttons inside the carousel.
@@ -99,7 +99,7 @@ export function PromoSlider({ banners }: { banners: (Banner | null)[] }) {
               to={slide.href.replace("{lang}", lang)}
               tabIndex={i === current ? undefined : -1}
               draggable={false}
-              className="block aspect-[2/1] w-full focus-visible:-outline-offset-4"
+              className="block aspect-[2/1] w-full lg:aspect-[3/1] xl:aspect-[7/2] focus-visible:-outline-offset-4"
             >
               <img
                 src={slide.src}

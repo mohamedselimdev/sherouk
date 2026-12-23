@@ -73,7 +73,7 @@ try {
     const rows = readFileSync(`${dir}/${t}.ndjson`, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row);
     if (rows.length) {
       // Parent tables load first; deferral covers self-references inside one table.
-      // shortcut: one batch per table, fine for local data sizes; chunk the batch if a table grows past ~10k rows.
+      // One batch per table is fine for local data sizes; chunk it if a table grows past ~10k rows.
       const statements = rows.map((r) => {
         const cols = Object.keys(r);
         return dst

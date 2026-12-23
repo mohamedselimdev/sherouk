@@ -14,7 +14,7 @@ Gap ratings are a first pass from the boards and the current build. Pixel-level 
 | Logo | kit `shrouk-logo-horizontal-*` | older `logo-horizontal-*-outlined` | high | 2 |
 | Favicons, manifest | kit `brand/favicons/*` | single `favicon.ico` + `brand/favicon.svg` | high | 2 |
 | Tokens | orange #ff6b00, gold #ffb400, ink #191715, cream #fff8f0; accessible accent #bd4812 light / #ff9a4a dark | own palette in `app/styles/app.css` | medium | 2 |
-| Theme switch | light / dark / system | present and working | none | — |
+| Theme switch | light / dark / system | present and working | none | - |
 | Type | IBM Plex Sans Arabic + Inter | same fonts | low | 2 |
 | Focus ring, reduced motion | 3px focus, reduced-motion rule | reduced motion present; focus style to check | low | 2 |
 
@@ -34,5 +34,5 @@ Gap ratings are a first pass from the boards and the current build. Pixel-level 
 
 ## Asset rules
 
-- Product, banner and storefront images in the kit are AI concepts. Mark them as demo in admin; replace them with real photos before launch.
+- Product, banner and storefront images in the kit are placeholder concepts. Mark them as demo in admin; replace them with real photos before launch.
 - Use real components and CSS. Never place a board image as page UI.

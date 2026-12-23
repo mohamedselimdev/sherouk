@@ -10,7 +10,7 @@
 | Legal entity, tax registration, VAT treatment, invoice requirements | 4 | No tax calculation; price display "as entered" |
 | Shipping zones, fees, free-shipping threshold, courier(s) | 4 | Configurable flat rate per governorate (placeholder) |
 | Return/refund policy text, privacy policy, terms (legal-reviewed) | launch | Draft placeholders marked "pending approval" |
-| Paymob merchant account (sandbox then live), integration IDs, HMAC secret | 5 | None — mocked at the adapter interface in tests only; never presented as live |
+| Paymob merchant account (sandbox then live), integration IDs, HMAC secret | 5 | None - mocked at the adapter interface in tests only; never presented as live |
 | Which payment methods Paymob enabled (cards, wallets, Meeza, instalments) | 5 | Cards only in config |
 | COD approval and settlement process | 5 | Off by default |
 | Email/SMS provider choice and sender domain | 5/7 | Console/log transport in dev |

@@ -1,4 +1,4 @@
-# Design audit — nine reference boards
+# Design audit - nine reference boards
 
 Source: `_kit/SHROUK_PRODUCTION_KIT/design-references/01..09-*.png`. All nine files were opened and inspected individually. The master prompt names them `shrouk_eyewear_*.png`; the kit ships them as `01-homepage.png` … `09-admin-overview.png`. Mapping is by content and order, and every board is present (no missing source).
 

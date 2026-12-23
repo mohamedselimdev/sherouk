@@ -481,7 +481,7 @@ export type PaidOutcome = "paid" | "already_paid" | "reopened_after_late_payment
 type PaidSource = { type: "provider" | "staff"; actorId?: string | null; providerRef?: string };
 
 /**
- * Called when money is confirmed (Phase 5: verified provider event; staff for manual cases). Idempotent.
+ * Called when money is confirmed (a verified provider event, or staff for manual cases). Idempotent.
  * If the stock hold is gone (expired or cancelled) it tries to re-hold at the same branch; if that fails the
  * payment is still recorded, the order is flagged for a refund and a human decides.
  */

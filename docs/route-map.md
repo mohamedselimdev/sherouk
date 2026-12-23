@@ -14,19 +14,19 @@ All public routes live under `/:lang` where `lang ∈ {ar, en}`. `/` redirects t
 | `/:lang/cart` | 04 | no | |
 | `/:lang/checkout` | 05 | no | Guest or account |
 | `/:lang/checkout/result/:orderRef` | 05 | no | "Pending verification" until webhook |
-| `/:lang/order/:orderRef` | — | no | Guest tracking (ref + phone/email check) |
-| `/:lang/account`, `/orders`, `/addresses`, `/settings`, `/consent` | — | no | Customer auth |
-| `/:lang/login`, `/register`, `/reset-password` | — | no | Turnstile on forms |
+| `/:lang/order/:orderRef` | - | no | Guest tracking (ref + phone/email check) |
+| `/:lang/account`, `/orders`, `/addresses`, `/settings`, `/consent` | - | no | Customer auth |
+| `/:lang/login`, `/register`, `/reset-password` | - | no | Turnstile on forms |
 | `/:lang/branches`, `/:lang/branches/:slug` | 06 | yes | `LocalBusiness` only with verified data |
 | `/:lang/appointments/:branch` | 06 | no | Only if branch enables exams |
 | `/:lang/about` | 07 | yes | |
 | `/:lang/blog`, `/blog/c/:cat`, `/blog/:slug` | 08 | yes | `Article` JSON-LD |
-| `/:lang/contact`, `/faq` | — | yes | Contact form with Turnstile |
-| `/:lang/delivery-returns`, `/privacy`, `/terms` | — | yes | Legal copy requires business/legal approval |
-| `/:lang/guides/*` | — | yes | Lens/frame guides (Phase 7) |
-| `*` | — | no | Branded 404 / 500 / maintenance |
-| `/sitemap.xml`, `/robots.txt`, `/feeds/merchant.xml` | — | — | Phase 7 |
-| `/webhooks/paymob` | — | — | Server-only, HMAC-verified, not locale-prefixed |
+| `/:lang/contact`, `/faq` | - | yes | Contact form with Turnstile |
+| `/:lang/delivery-returns`, `/privacy`, `/terms` | - | yes | Legal copy requires business/legal approval |
+| `/:lang/guides/*` | - | yes | Lens/frame guides (Phase 7) |
+| `*` | - | no | Branded 404 / 500 / maintenance |
+| `/sitemap.xml`, `/robots.txt`, `/feeds/merchant.xml` | - | - | Phase 7 |
+| `/webhooks/paymob` | - | - | Server-only, HMAC-verified, not locale-prefixed |
 
 ## Admin (`/:lang/admin/*`, ar/en like the storefront, `noindex`, `X-Robots-Tag`)
 

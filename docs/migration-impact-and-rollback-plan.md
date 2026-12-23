@@ -19,7 +19,7 @@ They must not ship in the same deploy. One change at a time keeps rollback simpl
 | 6 Branches, about, blog | content pages | low | seo + a11y |
 | 7 Admin | dashboard look | medium | admin e2e 9/9 |
 | 8 Hardening | perf, error tracking, headers | low | Lighthouse, CWV |
-| 9 Staging check | full matrix | — | evidence pack |
+| 9 Staging check | full matrix | - | evidence pack |
 
 ## Rollback
 

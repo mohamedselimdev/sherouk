@@ -19,7 +19,7 @@ Style: modular monolith on a single Cloudflare Worker (SSR). No microservices. L
 
 Compatibility of each library with `workerd` (no `fs`, no native modules) is verified by running in the Workers runtime in Phase 1, not assumed. Postgres driver choice (`postgres` vs `pg`) via Hyperdrive is decided by a spike in Phase 1/3.
 
-## C4 — context
+## C4 - context
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ flowchart LR
   C -.->|consented| GA[GA4 / Meta]
 ```
 
-## C4 — containers
+## C4 - containers
 
 ```mermaid
 flowchart TB

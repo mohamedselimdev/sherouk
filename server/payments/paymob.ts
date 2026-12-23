@@ -22,7 +22,7 @@ const BASE = "https://accept.paymob.com";
 
 /**
  * Fields concatenated (no separator) for the HMAC of a processed transaction callback, in this exact order.
- * Source: Paymob "HMAC Transaction Callback" documentation (checked in Phase 5). Paths are relative to `obj`,
+ * Source: Paymob "HMAC Transaction Callback" documentation. Paths are relative to `obj`,
  * so the docs' `obj.id` is `id` here. Booleans are the strings `true` / `false`.
  */
 export const PAYMOB_HMAC_FIELDS = [

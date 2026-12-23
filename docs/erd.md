@@ -44,17 +44,17 @@ erDiagram
 
 ## Tables (grouped)
 
-- **Identity**: `users` (staff), `sessions` (token hash, user agent, expires, revoked_at), `mfa_credentials`, `invites`, `roles`, `permissions`, `role_permissions`, `role_assignments (user, role, branch_id NULL)`; `customers` (optional account; guest orders keep contact snapshot), `customer_sessions`, `consents` (type, granted, source, timestamp — history, append-only).
+- **Identity**: `users` (staff), `sessions` (token hash, user agent, expires, revoked_at), `mfa_credentials`, `invites`, `roles`, `permissions`, `role_permissions`, `role_assignments (user, role, branch_id NULL)`; `customers` (optional account; guest orders keep contact snapshot), `customer_sessions`, `consents` (type, granted, source, timestamp - history, append-only).
 - **Branches**: `branches` (slug, verified flag, `offers_exams`, `pickup_enabled`, phone, geo), `branch_translations`, `branch_hours`.
 - **Catalog**: `categories`(+translations), `brands`, `products`(+translations: name, description, slug, SEO), `product_variants` (sku unique, price_piasters, compare_at, attributes: colour, size; status), `product_attributes` / values (frame shape, material, UV rating as typed columns/lookup tables), `media` (r2_key, alt translations, sort, kind), `lens_options`, `lens_compatibilities` (Phase 2, only when pricing rules confirmed), `price_lists`.
 - **Inventory**: `branch_inventory (branch_id, variant_id, on_hand, reserved)` with `CHECK (on_hand >= 0 AND reserved >= 0 AND reserved <= on_hand)`; `stock_movements` (append-only ledger: type receipt/sale/adjustment/transfer_out/transfer_in/return/reservation_release, qty signed, reason, actor, ref); `stock_reservations` (order, variant, branch, qty, status, expires_at); `stock_transfers` + lines (status below).
-- **Cart/Orders**: `carts` (opaque id cookie, customer nullable, expires), `cart_lines`; `orders` (ref human code, status, payment_status, fulfillment_status, totals in piasters, currency, shipping/pickup method, contact + address snapshot, idempotency_key unique, locale, utm); `order_lines` (variant_id, sku, title ar/en, unit price, discount, tax, qty — snapshot); `order_events` (status history).
+- **Cart/Orders**: `carts` (opaque id cookie, customer nullable, expires), `cart_lines`; `orders` (ref human code, status, payment_status, fulfillment_status, totals in piasters, currency, shipping/pickup method, contact + address snapshot, idempotency_key unique, locale, utm); `order_lines` (variant_id, sku, title ar/en, unit price, discount, tax, qty - snapshot); `order_events` (status history).
 - **Payments**: `payment_attempts` (provider, provider_order_id, intention id, amount, currency, status, idempotency key), `payment_events` (provider event id **unique**, raw payload sanitised, hmac_valid, processed_at, outcome), `refunds` (order, amount ≤ captured, status, provider ref, reason, actor), `ledger_entries` (financial: charge, refund, cod_collected; separate from analytics).
 - **Fulfilment**: `shipments` (carrier, tracking ref, status), pickup status on order.
 - **Marketing**: `coupons` (code, type, value, min, limits, window, stackable flag), `coupon_redemptions` (unique per order), `promotions`, `campaigns`.
 - **CMS**: `content_blocks` (key, type, status draft/published, schedule), `content_block_translations`, `content_revisions` (snapshot for rollback), `pages`, `blog_posts`(+translations), `blog_categories`, `nav_items`.
 - **Support/CRM**: `support_tickets`, `ticket_messages`, `customer_notes` (restricted permission). Prescription data: **not collected in MVP**; if later approved it goes in a separate table with field-level encryption and its own permission.
-- **Appointments**: `appointment_slots`, `appointments` (branch, status, contact) — only for exam-enabled branches.
+- **Appointments**: `appointment_slots`, `appointments` (branch, status, contact) - only for exam-enabled branches.
 - **Audit/config**: `audit_entries` (actor, action, entity, before/after hashes or diff, ip, correlation id; append-only), `integration_configs` (names/status/non-secret metadata only; secrets live in Worker secrets), `idempotency_keys`, `job_runs`.
 
 ## Integrity rules
@@ -67,7 +67,7 @@ erDiagram
 
 ## State machines
 
-### Order (status) — payment and fulfilment are separate fields
+### Order (status) - payment and fulfilment are separate fields
 
 ```mermaid
 stateDiagram-v2
@@ -116,7 +116,7 @@ stateDiagram-v2
   committed --> [*]
 ```
 
-Expiry worker releases `active` reservations past `expires_at` (default 30 min for online payment — configurable) idempotently; a late successful webhook on an expired reservation tries to re-reserve, otherwise flags the order for manual refund/exception queue.
+Expiry worker releases `active` reservations past `expires_at` (default 30 min for online payment - configurable) idempotently; a late successful webhook on an expired reservation tries to re-reserve, otherwise flags the order for manual refund/exception queue.
 
 ### Transfer
 

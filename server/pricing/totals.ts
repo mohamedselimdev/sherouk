@@ -2,7 +2,7 @@
  * Order money rules, in integer piasters. Pure functions: the same inputs always give the same totals.
  *
  * Policy (documented in docs/orders-inventory.md):
- * - One coupon per order (no stacking in the MVP).
+ * - One coupon per order (no stacking).
  * - A percent coupon is `floor((subtotal * bp + 5000) / 10000)` (round half up), then capped by the coupon's
  *   maximum and by the subtotal. A fixed coupon never exceeds the subtotal.
  * - Shipping is never discounted by an item coupon. Tax is 0 until the business confirms treatment.

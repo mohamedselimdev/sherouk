@@ -1,4 +1,7 @@
+import { useT } from "~/i18n/context";
+import { useCart } from "~/lib/cart";
 import { btnPrimary } from "./ui";
+import { GOVERNORATES } from "../../server/fulfillment/governorates";
 
 export const inputCls = "mt-1 w-full rounded-input border border-sand bg-surface px-3 py-2.5 text-sm text-fg";
 
@@ -76,5 +79,27 @@ export function SubmitButton({
     <button type="submit" className={className}>
       {children}
     </button>
+  );
+}
+
+/** Governorate picker bound to the saved checkout preferences. */
+export function GovernorateSelect({ name }: { name?: string }) {
+  const { lang, p } = useT();
+  const { prefs, setPrefs } = useCart();
+  return (
+    <select
+      name={name}
+      required={Boolean(name)}
+      value={prefs.governorate}
+      onChange={(e) => setPrefs({ governorate: e.target.value })}
+      className={inputCls}
+    >
+      <option value="">{p.cart.chooseGovernorate}</option>
+      {GOVERNORATES.map((g) => (
+        <option key={g.key} value={g.key}>
+          {g[lang]}
+        </option>
+      ))}
+    </select>
   );
 }

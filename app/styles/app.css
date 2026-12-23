@@ -6,7 +6,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  /* Luxury light: warm pearl white, espresso-brown accent. */
+  /* Light theme: warm white surfaces, orange brand accent. */
   --bg: #fcfaf7;
   --surface: #ffffff;
   --panel: #f1f0ee;
@@ -14,7 +14,6 @@
   --muted: #5f5b57;
   --brand: #ff6a00;
   --gold: #ff6a00;
-  /* #7a4a2c keeps 7:1 with white text. */
   --cta: #171514;
   --cta-fg: #ffffff;
   --sand: #dcdad7;
@@ -25,7 +24,7 @@
 }
 
 :root[data-theme="dark"] {
-  /* Luxury dark: layered near-blacks with a bronze accent. */
+  /* Dark palette, kept for the theme attribute; the site currently forces light. */
   --bg: #0c0b0a;
   --surface: #151311;
   --panel: #1d1a17;

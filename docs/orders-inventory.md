@@ -27,7 +27,7 @@ Order, payment and fulfilment are separate states (see `server/orders/state.ts`)
 | Online order placed | `pending_payment`, expires in 30 min | `unpaid` | hold (`reserved += q`) |
 | Provider confirms payment (`markOrderPaid`) | `confirmed` | `paid` | hold becomes a sale |
 | COD order placed (only if `ENABLE_COD=true`) | `confirmed` | `awaiting_collection` | sold at once |
-| Staff record cash after hand-over | `completed` (by delivery) | `paid` | — |
+| Staff record cash after hand-over | `completed` (by delivery) | `paid` | - |
 | Unpaid order expires (cron, every 5 min) | `cancelled` | `unpaid` | hold released |
 | Cancelled before dispatch | `cancelled` | unchanged; `needs_refund` if it was paid | hold released or units returned, once |
 

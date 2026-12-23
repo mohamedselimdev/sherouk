@@ -11,10 +11,9 @@ import { formatEGP } from "~/lib/format";
 import { useCart } from "~/lib/cart";
 import { useQuote } from "~/lib/quote";
 import { OrderSummary } from "~/components/order-summary";
-import { inputCls } from "~/components/form";
+import { GovernorateSelect, inputCls } from "~/components/form";
 import { btnPrimary, container, ProductImage } from "~/components/ui";
 import { branchTranslations, branches } from "../../db/schema";
-import { GOVERNORATES } from "../../server/fulfillment/governorates";
 import { OutOfStockError } from "../../server/inventory/service";
 import { createOrder, InvalidOrder } from "../../server/orders/service";
 import { PaymentStartError, startOnlinePayment } from "../../server/payments/service";
@@ -177,7 +176,7 @@ function Section({
 
 export default function Checkout({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
-  const { lines, prefs, setPrefs, chooseColor, ready } = useCart();
+  const { lines, prefs, chooseColor, ready } = useCart();
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
   const [delivery, setDelivery] = useState<"delivery" | "pickup">("delivery");
@@ -357,20 +356,7 @@ export default function Checkout({ loaderData }: Route.ComponentProps) {
                 <p className="text-sm text-muted">{p.checkout.governorateHint}</p>
                 <label className="block text-sm">
                   {p.checkout.governorate} *
-                  <select
-                    name="governorate"
-                    required
-                    value={prefs.governorate}
-                    onChange={(e) => setPrefs({ governorate: e.target.value })}
-                    className={inputCls}
-                  >
-                    <option value="">{p.cart.chooseGovernorate}</option>
-                    {GOVERNORATES.map((g) => (
-                      <option key={g.key} value={g.key}>
-                        {g[lang]}
-                      </option>
-                    ))}
-                  </select>
+                  <GovernorateSelect name="governorate" />
                 </label>
                 <label className="block text-sm">
                   {p.checkout.city} *

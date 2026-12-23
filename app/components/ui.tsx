@@ -166,7 +166,7 @@ export function WishlistButton({ productId, className = "" }: { productId: strin
         window.dispatchEvent(new Event(WISH_EVENT));
         setOn(!on);
       }}
-      className={`grid size-9 place-items-center text-[#ff6a00] hover:scale-110 ${className}`}
+      className={`grid size-9 place-items-center text-[#ff6a00] hover:text-[#ff9a4d] ${className}`}
     >
       <Heart className={`size-6 ${on ? "fill-[#ff6a00]" : ""}`} aria-hidden />
     </button>
@@ -293,7 +293,7 @@ export function ProductCard({
   const row = layout === "row";
   return (
     <article
-      className={`group relative flex h-full overflow-hidden rounded-card border border-sand bg-surface transition hover:shadow-soft ${row ? "gap-1 p-2" : "flex-col hover:-translate-y-1"}`}
+      className={`group relative flex h-full overflow-hidden rounded-card border border-sand bg-surface transition hover:shadow-soft ${row ? "gap-1 p-2" : "flex-col"}`}
     >
       <div className={`relative ${row ? "w-28 shrink-0 self-center sm:w-40" : "p-2 pb-0"}`}>
         {row ? (

@@ -4,7 +4,7 @@ import { NOW_MS, id, timestamp } from "./columns";
 import { customers } from "./identity";
 import { productVariants } from "./catalog";
 
-/** Guest or customer cart. Server-side cart logic and pricing arrive in Phase 4; the shape is fixed now. */
+/** Guest or customer cart. The guest cart lives in the browser for now; this table is not used yet. */
 export const carts = sqliteTable("carts", {
   id: id(),
   customerId: text("customer_id").references(() => customers.id, { onDelete: "set null" }),

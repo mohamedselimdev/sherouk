@@ -8,7 +8,7 @@ import { formatEGP } from "~/lib/format";
 import { useCart } from "~/lib/cart";
 import { useQuote } from "~/lib/quote";
 import { OrderSummary } from "~/components/order-summary";
-import { inputCls } from "~/components/form";
+import { GovernorateSelect } from "~/components/form";
 import {
   btnOutline,
   btnPrimary,
@@ -19,7 +19,6 @@ import {
   SectionHeading,
 } from "~/components/ui";
 import { listStoreProducts } from "../../server/catalog/store";
-import { GOVERNORATES } from "../../server/fulfillment/governorates";
 import { getScope } from "../../server/http/session";
 
 export function meta({ params }: Route.MetaArgs) {
@@ -34,7 +33,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 
 export default function Cart({ loaderData }: Route.ComponentProps) {
   const { p, lang } = useT();
-  const { lines, setQty, remove, chooseColor, count, prefs, setPrefs } = useCart();
+  const { lines, setQty, remove, chooseColor, count, prefs } = useCart();
   const quote = useQuote(lang, lines, { governorate: prefs.governorate, coupon: prefs.coupon });
   const priced = new Map(quote.quote?.lines.map((l) => [l.variantId, l.unitPricePiasters]));
 
@@ -147,18 +146,7 @@ export default function Cart({ loaderData }: Route.ComponentProps) {
           <div className="grid h-fit grid-cols-[minmax(0,1fr)] gap-4 lg:sticky lg:top-6">
             <label className="block text-sm font-medium">
               {p.cart.governorateLabel}
-              <select
-                value={prefs.governorate}
-                onChange={(e) => setPrefs({ governorate: e.target.value })}
-                className={inputCls}
-              >
-                <option value="">{p.cart.chooseGovernorate}</option>
-                {GOVERNORATES.map((g) => (
-                  <option key={g.key} value={g.key}>
-                    {g[lang]}
-                  </option>
-                ))}
-              </select>
+              <GovernorateSelect />
             </label>
             <OrderSummary
               quote={quote}

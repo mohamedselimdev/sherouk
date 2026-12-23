@@ -275,7 +275,7 @@ const ar = {
     eyebrow: "من نحن",
     heroTitle: "نظرة أوسع لحياة أكثر إشراقًا",
     heroBody: "في شروق، نؤمن أن كل نظارة هي بداية لقصة جديدة. نصمم تجربة تجمع الثقة والأسلوب والوضوح.",
-    storyTitle: "رحلة بدأت من شغف بالرؤية",
+    storyTitle: "كيف بدأنا",
     storyBody:
       "بدأت شروق بفكرة بسيطة: نظارة تحمي عينك وتكمّل إطلالتك. نختار إطاراتنا وعدساتنا بعناية، ونقدّم في فروعنا تجربة شخصية تساعدك تلاقي النظارة اللي تناسبك.",
     values: [
@@ -597,7 +597,7 @@ const en: PagesDict = {
     heroTitle: "A wider view for a brighter life",
     heroBody:
       "At Shrouk every pair is the start of a new story. We shape an experience of confidence, style and clarity.",
-    storyTitle: "A journey that began with a passion for sight",
+    storyTitle: "How we started",
     storyBody:
       "SHROUK started with a simple idea: eyewear that protects your eyes and completes your look. We choose our frames and lenses with care, and our branches offer a personal fitting to help you find the pair that suits you.",
     values: [

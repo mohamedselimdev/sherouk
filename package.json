@@ -1,5 +1,6 @@
 {
   "name": "shrouk-eyewear",
+  "author": "Mohamed Selim",
   "private": true,
   "type": "module",
   "scripts": {

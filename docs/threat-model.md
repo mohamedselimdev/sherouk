@@ -25,7 +25,7 @@ No PAN/CVV ever reaches our systems (Paymob hosted checkout). Prescription data 
 | CSRF | Forged state-changing requests | SameSite + per-session CSRF token on all actions, Origin check | 3 |
 | XSS | Stored XSS via CMS/blog/product text | Output escaping by React; CMS limited to structured blocks + sanitised rich text allow-list; strict CSP with nonces; no raw HTML injection | 7,8 |
 | Uploads | Malicious files, oversized, SVG scripts | Type sniffing, size limits, re-encode images, reject SVG for user uploads, random R2 keys, private bucket for non-public files, short-lived signed URLs | 3 |
-| SQL injection | — | Drizzle parameterised queries only; no string-built SQL | all |
+| SQL injection | - | Drizzle parameterised queries only; no string-built SQL | all |
 | Webhooks | Forged / replayed / out-of-order events | HMAC with timing-safe compare per Paymob spec, unique `provider_event_id`, amount/currency/order correlation, idempotent state transitions, optional provider re-query | 5 |
 | Payment redirect | Treating return URL as proof | Redirect only shows "pending verification"; state changes only from verified webhook/reconciliation | 5 |
 | Coupons | Brute force, stacking abuse, reuse | Rate limit, per-customer/global limits, unique redemption per order, stacking policy in pricing | 4 |

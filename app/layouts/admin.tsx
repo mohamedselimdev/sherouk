@@ -160,7 +160,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center gap-3 bg-[#efe9df]/90 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex items-center gap-3 bg-[#efe9df] px-4 py-3 sm:px-6">
           <button
             type="button"
             aria-expanded={open}
@@ -201,7 +201,7 @@ function AdminShell({ data }: { data: Route.ComponentProps["loaderData"] }) {
           </div>
         </header>
         {open ? (
-          <nav id="admin-nav" aria-label="Admin" className="mx-4 mb-2 rounded-3xl bg-surface p-3 shadow-sm lg:hidden">
+          <nav id="admin-nav" aria-label="Admin" className="mx-4 mb-2 rounded-2xl bg-surface p-3 shadow-sm lg:hidden">
             {nav}
           </nav>
         ) : null}

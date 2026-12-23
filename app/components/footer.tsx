@@ -142,7 +142,7 @@ export function Footer() {
                   href={site[key]}
                   aria-label={label}
                   title={label}
-                  className="grid size-12 place-items-center text-[#ff7a1a] transition hover:scale-110 hover:text-[#ff9a4d]"
+                  className="grid size-12 place-items-center text-[#ff7a1a] transition hover:text-[#ff9a4d]"
                 >
                   <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" aria-hidden="true">
                     <path d={path} />
