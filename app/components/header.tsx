@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
-import { AnimatePresence, motion } from "motion/react";
-import { Globe, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Globe, Heart, Search, ShoppingBag } from "lucide-react";
 import { switchLocalePath } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { useCart } from "~/lib/cart";
@@ -88,29 +87,11 @@ function SearchForm({
 export function Header() {
   const { t, p, lang } = useT();
   const { count } = useCart();
-  const { pathname } = useLocation();
-  // Menus are tied to the pathname they were opened on, so navigating closes them without an effect.
-  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const { pathname, search } = useLocation();
   const [searchFor, setSearchFor] = useState<string | null>(null);
-  const menuOpen = menuFor === pathname;
   const searchOpen = searchFor === pathname;
-  const setMenuOpen = (next: boolean | ((v: boolean) => boolean)) =>
-    setMenuFor((typeof next === "function" ? next(menuOpen) : next) ? pathname : null);
   const setSearchOpen = (next: boolean | ((v: boolean) => boolean)) =>
     setSearchFor((typeof next === "function" ? next(searchOpen) : next) ? pathname : null);
-  const menuBtn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuFor(null);
-        menuBtn.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
 
   const otherLang = lang === "ar" ? "en" : "ar";
   const langLink = (
@@ -178,17 +159,6 @@ export function Header() {
       >
         <div className="flex items-center sm:gap-2">
           <button
-            ref={menuBtn}
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? p.common.close : p.common.menu}
-            onClick={() => setMenuOpen((v) => !v)}
-            className="grid size-10 place-items-center rounded-full hover:bg-panel lg:hidden"
-          >
-            {menuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
-          </button>
-          <button
             type="button"
             aria-expanded={searchOpen}
             aria-label={p.common.search}
@@ -234,6 +204,14 @@ export function Header() {
         <ul
           className={`${headerContainer} flex items-center gap-2 overflow-x-auto text-sm [scrollbar-width:none] lg:justify-center [&::-webkit-scrollbar]:hidden`}
         >
+          <li className="shrink-0">
+            <Link
+              to={`/${lang}/shop?sale=1`}
+              className={`block whitespace-nowrap border-b-2 px-3 py-3 font-semibold text-red-600 ${pathname.endsWith("/shop") && search.includes("sale=1") ? "border-red-600" : "border-transparent"}`}
+            >
+              {lang === "ar" ? "تخفيضات" : "Sale"}
+            </Link>
+          </li>
           {NAV.map((item) => (
             <li key={item.key} className="shrink-0">
               <NavLink
@@ -249,33 +227,6 @@ export function Header() {
         </ul>
       </nav>
 
-      <AnimatePresence>
-        {menuOpen ? (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="absolute inset-x-0 top-full border-b border-sand bg-surface shadow-soft lg:hidden"
-          >
-            <nav aria-label="Mobile" className={`${headerContainer} py-3`}>
-              <ul className="grid gap-1">
-                {NAV.map((item) => (
-                  <li key={item.key}>
-                    <NavLink
-                      to={`/${lang}/${item.to}`}
-                      className="block rounded-input px-3 py-3 text-base hover:bg-panel"
-                    >
-                      {t.nav[item.key]}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </header>
   );
 }

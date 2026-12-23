@@ -41,9 +41,11 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     ? (sortParam as Sort)
     : "featured";
   const view = url.searchParams.get("view") === "list" ? "list" : "grid";
+  const sale = url.searchParams.get("sale") === "1";
 
   let items = all.filter((p) => {
     if (category && p.category !== category) return false;
+    if (sale && !p.oldPrice) return false;
     if (cats.length && !cats.includes(p.category)) return false;
     if (colors.length && !p.colors.some((c) => (colors as string[]).includes(c.colorKey))) return false;
     if (shapes.length && !(p.shape && shapes.includes(p.shape))) return false;
