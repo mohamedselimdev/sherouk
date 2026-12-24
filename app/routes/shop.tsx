@@ -5,7 +5,9 @@ import type { Route } from "./+types/shop";
 import { COLORS, type ColorKey } from "~/demo/data";
 import { listStoreCategories, listStoreProducts, type StoreCategory } from "../../server/catalog/store";
 import { getScope } from "../../server/http/session";
-import { pageMeta, siteOrigin } from "~/lib/seo";
+import { breadcrumbJsonLd, pageMeta, siteOrigin } from "~/lib/seo";
+import { CATEGORY_IMAGE } from "~/lib/images";
+import { pages } from "~/i18n/pages";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { dictionaries } from "~/i18n/dictionary";
 import { useT } from "~/i18n/context";
@@ -81,7 +83,17 @@ export function meta({ loaderData: d }: Route.MetaArgs) {
     lang,
     paths: { ar: path("ar"), en: path("en") },
     title: `${title} | ${dictionaries[lang].brandEn}`,
-    description: cat?.blurb || undefined,
+    description: cat?.blurb || pages[lang].shop.metaDescription,
+    image: cat ? CATEGORY_IMAGE[cat.key] : undefined,
+    jsonLd:
+      d && cat
+        ? [
+            breadcrumbJsonLd([
+              { name: pages[lang].common.home, url: `${d.siteUrl}/${lang}` },
+              { name: cat.name, url: d.siteUrl + path(lang) },
+            ]),
+          ]
+        : [],
   });
 }
 

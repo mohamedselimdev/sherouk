@@ -239,6 +239,17 @@ body {
   }
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
 /* Product photo track: snap-scroll like a native carousel. */
 .product-track {
   scroll-snap-type: x mandatory;

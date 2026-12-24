@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { productSrcSet } from "~/lib/images";
 
 export type Shot = { src: string; pos: string; scale: number };
 
@@ -105,6 +106,7 @@ export function ProductGallery({
                 <span className="block aspect-square overflow-hidden bg-surface">
                   <img
                     src={s.src}
+                    {...productSrcSet(s.src, `${Math.round(5 * s.scale)}rem`)}
                     alt=""
                     loading="lazy"
                     className="size-full object-contain"

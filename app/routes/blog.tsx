@@ -4,6 +4,7 @@ import { POST_CATEGORIES } from "~/demo/data";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { pageMeta, siteOrigin } from "~/lib/seo";
+import { pages } from "~/i18n/pages";
 import { btnPrimary, container, EndArrow, PageHero, SectionHeading } from "~/components/ui";
 import { listPublishedPosts } from "../../server/content/posts";
 import { getScope } from "../../server/http/session";
@@ -32,6 +33,7 @@ export function meta({ loaderData: d, params }: Route.MetaArgs) {
     lang,
     paths: { ar: "/ar/blog", en: "/en/blog" },
     title: `${lang === "ar" ? "المدونة" : "Blog"} | SHROUK`,
+    description: pages[lang].blog.metaDescription,
   });
 }
 

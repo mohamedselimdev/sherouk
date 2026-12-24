@@ -67,8 +67,9 @@ export function Footer() {
           <img
             src="/assets/brand/shrouk-logo-dark.webp"
             alt=""
-            width={1834}
-            height={400}
+            width={600}
+            height={131}
+            loading="lazy"
             className="h-11 w-auto"
           />
           <p className="mt-3 text-sm opacity-80">{t.tagline}</p>

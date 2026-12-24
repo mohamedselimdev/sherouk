@@ -33,6 +33,7 @@ export function meta({ loaderData: d, params }: Route.MetaArgs) {
     title: `${post.title[lang]} | SHROUK`,
     description: post.excerpt[lang],
     image: post.image,
+    type: "article",
     jsonLd: [
       {
         "@context": "https://schema.org",

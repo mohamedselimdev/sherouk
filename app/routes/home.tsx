@@ -7,7 +7,10 @@ import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { listStoreCategories, listStoreProducts } from "../../server/catalog/store";
 import { getScope } from "../../server/http/session";
-import { pageMeta, siteOrigin } from "~/lib/seo";
+import { organizationJsonLd, pageMeta, siteOrigin, websiteJsonLd } from "~/lib/seo";
+import { CATEGORY_IMAGE } from "~/lib/images";
+import { pages } from "~/i18n/pages";
+import { SOCIAL } from "~/demo/data";
 import { PromoSlider } from "~/components/promo-slider";
 import { getBanners } from "../../server/settings/banners";
 import {
@@ -27,15 +30,15 @@ export function meta({ loaderData: d, params }: Route.MetaArgs) {
     lang,
     paths: { ar: "/ar", en: "/en" },
     title: dictionaries[lang].home.title,
+    description: pages[lang].home.heroBody,
+    jsonLd: d
+      ? [
+          organizationJsonLd(d.siteUrl, [SOCIAL.instagram, SOCIAL.facebook, SOCIAL.tiktok]),
+          websiteJsonLd(d.siteUrl, lang),
+        ]
+      : [],
   });
 }
-
-const CATEGORY_IMAGE: Record<string, string> = {
-  sunglasses: "/assets/categories/sunglasses-photo.webp",
-  prescription: "/assets/categories/optical-photo.webp",
-  kids: "/assets/categories/kids-photo.webp",
-  lenses: "/assets/categories/lenses-photo.webp",
-};
 
 export async function loader({ context, params }: Route.LoaderArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
@@ -94,8 +97,8 @@ function CategoryStrip({ lang, categories }: { lang: string; categories: StripCa
     >
       {categories.map((c) => (
         <li key={c.key} className="w-[40%] shrink-0 snap-start last:snap-end sm:w-1/4">
-          <Link to={`/${lang}/c/${c.key}`} className="group flex h-full flex-col items-center p-2 text-center sm:p-3">
-            <span className="block aspect-square w-full overflow-hidden rounded-xl transition duration-300 group-hover:-translate-y-1">
+          <Link to={`/${lang}/c/${c.key}`} className="flex h-full flex-col items-center p-2 text-center sm:p-3">
+            <span className="block aspect-square w-full overflow-hidden rounded-xl">
               {c.image ? (
                 <img src={c.image} alt="" loading="lazy" className="size-full object-cover" />
               ) : (
@@ -118,7 +121,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <h1 className="sr-only">{p.home.heroTitle}</h1>
 
-      <div className={`${container} space-y-8 py-3`}>
+      <div className={`${container} space-y-10 py-3 sm:space-y-16`}>
         <div className="space-y-3">
           <TrustStrip />
           <CategoryStrip
@@ -143,41 +146,46 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
         </section>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <section className="relative isolate overflow-hidden rounded-card bg-[#f1f0ee] p-6 text-[#171514] sm:p-8">
-            <img
-              src="/assets/lifestyle/man-tortoiseshell-sunglasses.webp"
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 -z-10 size-full object-cover object-[70%_25%]"
-            />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#f1f0ee] via-[#f1f0ee]/80 to-transparent" />
-            <div className="mr-auto max-w-xs">
-              <h2 className="text-2xl font-bold">{p.home.storyTitle}</h2>
-              <p className="mt-2 text-sm text-[#171514]">{p.home.storyBody}</p>
+        <div>
+          <section className="grid md:grid-cols-2">
+            <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[26rem]">
+              <img
+                src="/assets/lifestyle/man-tortoiseshell-sunglasses.webp"
+                alt=""
+                loading="lazy"
+                className="absolute inset-0 size-full object-cover object-[50%_25%]"
+              />
+            </div>
+            <div className="flex flex-col items-start justify-center bg-panel p-6 text-fg sm:p-12">
+              <h2 className="text-2xl font-bold sm:text-4xl">{p.home.storyTitle}</h2>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{p.home.storyBody}</p>
               <Link
                 to={`/${lang}/about`}
-                className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-cta hover:underline"
+                className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-cta hover:underline"
               >
                 {p.home.storyCta}
                 <EndArrow className="size-4" />
               </Link>
             </div>
           </section>
-          <section className="relative isolate overflow-hidden rounded-card bg-[#171514] p-6 text-white sm:p-8">
-            <img
-              src="/assets/branches/shrouk-storefront-concept.webp"
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 -z-10 size-full object-cover"
-            />
-            <div className="absolute inset-0 -z-10 bg-black/45" />
-            <h2 className="text-2xl font-bold">{p.home.branchesTitle}</h2>
-            <p className="mt-2 max-w-xs text-sm opacity-90">{p.home.branchesBody}</p>
-            <Link to={`/${lang}/branches`} className={`${btnPrimary} mt-4 rounded-none! bg-gold! text-white!`}>
-              <MapPin className="size-4" aria-hidden />
-              {p.home.branchesCta}
-            </Link>
+          {/* mt-0! beats the global gap between adjacent sections, so the two rows sit flush. */}
+          <section className="mt-0! grid md:grid-cols-2">
+            <div className="relative aspect-[4/3] md:order-last md:aspect-auto md:min-h-[26rem]">
+              <img
+                src="/assets/branches/shrouk-storefront-concept.webp"
+                alt=""
+                loading="lazy"
+                className="absolute inset-0 size-full object-cover"
+              />
+            </div>
+            <div className="flex flex-col items-start justify-center bg-panel p-6 text-fg sm:p-12">
+              <h2 className="text-2xl font-bold sm:text-4xl">{p.home.branchesTitle}</h2>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{p.home.branchesBody}</p>
+              <Link to={`/${lang}/branches`} className={`${btnPrimary} mt-6 rounded-none! bg-gold! text-white!`}>
+                <MapPin className="size-4" aria-hidden />
+                {p.home.branchesCta}
+              </Link>
+            </div>
           </section>
         </div>
       </div>

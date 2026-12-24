@@ -36,8 +36,8 @@ function Frame() {
           <img
             src="/assets/brand/shrouk-logo-dark.webp"
             alt="SHROUK"
-            width={1834}
-            height={400}
+            width={600}
+            height={131}
             className="hidden h-12 w-auto dark:block"
           />
         </div>

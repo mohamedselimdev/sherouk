@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -12,6 +13,7 @@ import {
 import type { Route } from "./+types/root";
 import { DEFAULT_LOCALE, DIRECTION, isLocale } from "~/i18n/config";
 import { parseThemeCookie, THEME_INIT_SCRIPT } from "~/lib/theme";
+import { btnPrimary } from "~/components/ui";
 import "./styles/app.css";
 
 export function loader({ request }: Route.LoaderArgs) {
@@ -42,7 +44,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#171514" />
+        <meta name="theme-color" content="#fcfaf7" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="SHROUK" />
@@ -76,9 +78,30 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <main className="mx-auto max-w-xl px-4 py-24 text-center">
       <title>{notFound ? "404 | SHROUK" : "Error | SHROUK"}</title>
-      <h1 className="text-3xl font-bold">{notFound ? "404" : "Error"}</h1>
-      <p className="mt-3 text-muted">
-        {notFound ? "Page not found | الصفحة غير موجودة" : "Something went wrong | حدث خطأ"}
+      <meta name="robots" content="noindex" />
+      <Link to="/ar" aria-label="SHROUK شروق" className="inline-block">
+        <img
+          src="/assets/brand/shrouk-wordmark-light.webp"
+          alt=""
+          width={900}
+          height={128}
+          className="h-8 w-auto"
+        />
+      </Link>
+      <h1 className="mt-10 text-7xl font-bold text-gold">{notFound ? "404" : "Error"}</h1>
+      <p lang="ar" dir="rtl" className="mt-4 text-lg font-semibold">
+        {notFound ? "الصفحة غير موجودة" : "حدث خطأ"}
+      </p>
+      <p lang="en" dir="ltr" className="mt-1 text-muted">
+        {notFound ? "Page not found" : "Something went wrong"}
+      </p>
+      <Link to="/ar/shop" className={`${btnPrimary} mt-8 rounded-none! bg-gold! text-white!`}>
+        تسوق الآن / Shop now
+      </Link>
+      <p className="mt-4">
+        <Link to="/en" lang="en" className="text-sm underline">
+          English
+        </Link>
       </p>
     </main>
   );

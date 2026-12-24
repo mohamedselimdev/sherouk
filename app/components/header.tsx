@@ -30,14 +30,7 @@ function Logo() {
         alt=""
         width={900}
         height={128}
-        className="h-4 w-auto min-[400px]:h-5 sm:h-6 lg:h-8 dark:hidden"
-      />
-      <img
-        src="/assets/brand/shrouk-wordmark-dark.webp"
-        alt=""
-        width={900}
-        height={128}
-        className="hidden h-4 w-auto min-[400px]:h-5 sm:h-6 lg:h-8 dark:block"
+        className="h-4 w-auto min-[400px]:h-5 sm:h-6 lg:h-8"
       />
     </Link>
   );

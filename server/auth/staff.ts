@@ -1,4 +1,4 @@
-﻿import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db";
 import { atomically, guard } from "../atomic";
 import { invites, roleAssignments, roles, sessions, users } from "../../db/schema";
@@ -42,7 +42,7 @@ export type StaffSession = {
 /** Minimum bar for staff passwords: length beats composition rules. */
 export function assertStrongPassword(password: string): void {
   if (password.length < 12 || password.length > 200)
-    throw new AuthError("weak_password", "Password must be 12â€“200 characters");
+    throw new AuthError("weak_password", "Password must be 12 to 200 characters");
 }
 
 export async function loginWithPassword(

@@ -4,15 +4,22 @@ import type { Route } from "./+types/branches";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { btnOutline, btnPrimary, container, PageHero } from "~/components/ui";
+import { pages } from "~/i18n/pages";
+import { pageMeta, siteOrigin, storeJsonLd } from "~/lib/seo";
 import { listPublicBranches } from "../../server/branches/service";
 import { getScope } from "../../server/http/session";
 
-export function meta({ params }: Route.MetaArgs) {
+export function meta({ loaderData: d, params }: Route.MetaArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
-  return [
-    { title: `${lang === "ar" ? "الفروع" : "Branches"} | SHROUK` },
-    { name: "robots", content: "noindex" },
-  ];
+  return pageMeta({
+    siteUrl: d?.siteUrl ?? "",
+    index: d?.index ?? false,
+    lang,
+    paths: { ar: "/ar/branches", en: "/en/branches" },
+    title: `${lang === "ar" ? "الفروع" : "Branches"} | SHROUK`,
+    description: pages[lang].branches.heroBody,
+    jsonLd: d?.branches.map(storeJsonLd) ?? [],
+  });
 }
 
 const IMAGE = "/assets/branches/shrouk-storefront-concept.webp";
@@ -24,7 +31,12 @@ const MAP_LINKS: Record<string, string> = {
 
 export async function loader({ context, params }: Route.LoaderArgs) {
   const lang = params.lang === "en" ? "en" : "ar";
-  return { branches: await listPublicBranches(getScope(context).db, lang) };
+  const { db, env } = getScope(context);
+  return {
+    siteUrl: siteOrigin(env.SITE_URL),
+    index: env.APP_ENV === "production",
+    branches: await listPublicBranches(db, lang),
+  };
 }
 
 export default function Branches({ loaderData }: Route.ComponentProps) {

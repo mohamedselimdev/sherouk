@@ -66,6 +66,7 @@ const ar = {
   },
   shop: {
     title: "المتجر",
+    metaDescription: "تصفح مجموعة نظارات شروق بالأسعار والألوان واطلب أونلاين.",
     allTitle: "جميع المنتجات",
     results: (n: number) => `${n} منتج`,
     filters: "تصفية",
@@ -291,6 +292,7 @@ const ar = {
   },
   blog: {
     title: "المدونة",
+    metaDescription: "مقالات شروق عن العناية بالعين والنظارات والعدسات والأناقة.",
     featured: "مقال مميز",
     readNow: "اقرأ المقال الآن",
     latest: "أحدث المقالات",
@@ -385,6 +387,7 @@ const en: PagesDict = {
   },
   shop: {
     title: "Shop",
+    metaDescription: "Browse SHROUK eyewear with prices and colours, and order online.",
     allTitle: "All products",
     results: (n: number) => `${n} ${n === 1 ? "product" : "products"}`,
     filters: "Filters",
@@ -613,6 +616,7 @@ const en: PagesDict = {
   },
   blog: {
     title: "Blog",
+    metaDescription: "SHROUK articles on eye care, glasses, lenses and style.",
     featured: "Featured article",
     readNow: "Read the article",
     latest: "Latest articles",

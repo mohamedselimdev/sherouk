@@ -36,7 +36,10 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     index: scope.env.APP_ENV === "production",
     product,
     category: categories.find((c) => c.key === product.category) ?? null,
-    related: all.filter((x) => x.id !== product.id).slice(0, 4),
+    related: all
+      .filter((x) => x.id !== product.id)
+      .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
+      .slice(0, 4),
   };
 }
 
@@ -54,6 +57,7 @@ export function meta({ loaderData: d, params }: Route.MetaArgs) {
     title: `${product.name[lang]} | SHROUK`,
     description,
     image: product.image,
+    type: "product",
     jsonLd: [
       productJsonLd({
         siteUrl,
@@ -83,7 +87,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const [color, setColor] = useState<string>("");
   const [colorError, setColorError] = useState(false);
-  const [tab, setTab] = useState<"description" | "details" | "reviews">("description");
+  const [tab, setTab] = useState<"description" | "details" | "reviews" | "ship">("description");
   const [open, setOpen] = useState<string | null>(null);
   const chosen = product.colors.find((c) => c.colorKey === color) ?? product.colors[0]!;
   const pct = discountPct(product);
@@ -219,7 +223,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
       <div className={`${container} space-y-10 pb-28 lg:pb-10`}>
         <section className="hidden md:block">
           <div role="tablist" className="flex gap-1 rounded-card bg-panel p-1">
-            {(["description", "details", "reviews"] as const).map((k) => (
+            {(["description", "details", "reviews", "ship"] as const).map((k) => (
               <button
                 key={k}
                 role="tab"
@@ -229,7 +233,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                 onClick={() => setTab(k)}
                 className={`flex-1 rounded-input px-4 py-3 text-sm font-semibold ${tab === k ? "bg-surface text-cta shadow-soft" : "text-muted hover:text-fg"}`}
               >
-                {p.product[k]}
+                {k === "ship" ? p.product.shipReturn : p.product[k]}
               </button>
             ))}
           </div>
@@ -257,11 +261,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
                   </button>
                 </h2>
                 <div id={`acc-${k}`} hidden={!isOpen} className="pb-4">
-                  {k === "ship" ? (
-                    <p className="text-sm text-muted">{p.product.shipReturnBody}</p>
-                  ) : (
-                    <TabBody tab={k} />
-                  )}
+                  <TabBody tab={k} />
                 </div>
               </div>
             );
@@ -299,7 +299,8 @@ export default function Product({ loaderData }: Route.ComponentProps) {
     </>
   );
 
-  function TabBody({ tab }: { tab: "description" | "details" | "reviews" }) {
+  function TabBody({ tab }: { tab: "description" | "details" | "reviews" | "ship" }) {
+    if (tab === "ship") return <p className="text-sm text-muted">{p.product.shipReturnBody}</p>;
     if (tab === "reviews") return <p className="text-muted">{p.product.reviewsNone}</p>;
     if (tab === "details")
       return (

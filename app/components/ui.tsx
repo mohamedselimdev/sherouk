@@ -16,6 +16,7 @@ import type { StoreProduct } from "../../server/catalog/store";
 import { colorHex, colorName } from "~/demo/data";
 import { useT } from "~/i18n/context";
 import { formatEGP } from "~/lib/format";
+import { productSrcSet } from "~/lib/images";
 import { useCart } from "~/lib/cart";
 
 export const btnPrimary =
@@ -241,12 +242,21 @@ export function Price({
 }
 
 /** Product or category photo in a fixed landscape frame. */
-export function ProductImage({ src, className = "" }: { src: string | null; className?: string }) {
+export function ProductImage({
+  src,
+  className = "",
+  sizes = "100vw",
+}: {
+  src: string | null;
+  className?: string;
+  sizes?: string;
+}) {
   return (
     <div className={`aspect-[800/490] overflow-hidden rounded-input bg-white ${className}`}>
       {src ? (
         <img
           src={src}
+          {...productSrcSet(src, sizes)}
           alt=""
           loading="lazy"
           width={800}
@@ -293,11 +303,11 @@ export function ProductCard({
   const row = layout === "row";
   return (
     <article
-      className={`group relative flex h-full overflow-hidden rounded-card border border-sand bg-surface transition hover:shadow-soft ${row ? "gap-1 p-2" : "flex-col"}`}
+      className={`relative flex h-full overflow-hidden rounded-card border border-sand bg-surface transition hover:shadow-soft ${row ? "gap-1 p-2" : "flex-col"}`}
     >
       <div className={`relative ${row ? "w-28 shrink-0 self-center sm:w-40" : "p-2 pb-0"}`}>
         {row ? (
-          <ProductImage src={product.image} className="!aspect-square" />
+          <ProductImage src={product.image} className="!aspect-square" sizes="(min-width: 640px) 10rem, 7rem" />
         ) : (
           <div
             className={`relative overflow-hidden rounded-input bg-white ${compact ? "aspect-[4/3] sm:aspect-auto sm:h-40" : "aspect-[3/2] sm:aspect-auto sm:h-56"}`}
@@ -305,11 +315,12 @@ export function ProductCard({
             {product.image ? (
               <img
                 src={product.image}
+                {...productSrcSet(product.image, "(min-width: 1024px) 25vw, 50vw")}
                 alt=""
                 loading="lazy"
                 width={480}
                 height={480}
-                className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-[1.035]"
+                className="absolute inset-0 size-full object-cover"
               />
             ) : (
               <div className="grid size-full place-items-center text-neutral-500">
@@ -329,7 +340,7 @@ export function ProductCard({
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-2 sm:p-3">
         <h3 className="line-clamp-2 text-sm font-semibold sm:text-base">
-          <Link to={href} className="after:absolute after:inset-0 hover:underline">
+          <Link to={href} viewTransition className="after:absolute after:inset-0 hover:underline">
             {product.name[lang]}
           </Link>
         </h3>

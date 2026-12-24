@@ -4,13 +4,25 @@ import type { Route } from "./+types/about";
 import { DEFAULT_LOCALE, isLocale } from "~/i18n/config";
 import { useT } from "~/i18n/context";
 import { btnOutline, btnPrimary, container, PageHero } from "~/components/ui";
+import { pages } from "~/i18n/pages";
+import { pageMeta, siteOrigin } from "~/lib/seo";
+import { getScope } from "../../server/http/session";
 
-export function meta({ params }: Route.MetaArgs) {
+export function loader({ context }: Route.LoaderArgs) {
+  const { env } = getScope(context);
+  return { siteUrl: siteOrigin(env.SITE_URL), index: env.APP_ENV === "production" };
+}
+
+export function meta({ loaderData: d, params }: Route.MetaArgs) {
   const lang = isLocale(params.lang) ? params.lang : DEFAULT_LOCALE;
-  return [
-    { title: `${lang === "ar" ? "من نحن" : "About"} | SHROUK` },
-    { name: "robots", content: "noindex" },
-  ];
+  return pageMeta({
+    siteUrl: d?.siteUrl ?? "",
+    index: d?.index ?? false,
+    lang,
+    paths: { ar: "/ar/about", en: "/en/about" },
+    title: `${lang === "ar" ? "من نحن" : "About"} | SHROUK`,
+    description: pages[lang].about.heroBody,
+  });
 }
 
 const VALUE_ICONS = [Gem, Eye, Target];

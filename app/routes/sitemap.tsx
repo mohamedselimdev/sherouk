@@ -29,6 +29,9 @@ export async function loader({ context }: Route.LoaderArgs) {
   const entries: Entry[] = [
     { ar: "/ar", en: "/en" },
     { ar: "/ar/shop", en: "/en/shop" },
+    { ar: "/ar/about", en: "/en/about" },
+    { ar: "/ar/contact", en: "/en/contact" },
+    { ar: "/ar/branches", en: "/en/branches" },
     ...(blogPosts.length ? [{ ar: "/ar/blog", en: "/en/blog" }] : []),
     ...blogPosts.map((b) => ({ ar: `/ar/blog/${b.slug.ar}`, en: `/en/blog/${b.slug.en}` })),
     ...cats.map((c) => ({ ar: `/ar/c/${c.key}`, en: `/en/c/${c.key}` })),
@@ -38,7 +41,7 @@ export async function loader({ context }: Route.LoaderArgs) {
     .flatMap((e) => [e.ar, e.en].map((self) => ({ self, e })))
     .map(
       ({ self, e }) =>
-        `<url><loc>${esc(site + self)}</loc><xhtml:link rel="alternate" hreflang="ar-EG" href="${esc(site + e.ar)}"/><xhtml:link rel="alternate" hreflang="en-EG" href="${esc(site + e.en)}"/></url>`,
+        `<url><loc>${esc(site + self)}</loc><xhtml:link rel="alternate" hreflang="ar-EG" href="${esc(site + e.ar)}"/><xhtml:link rel="alternate" hreflang="en-EG" href="${esc(site + e.en)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${esc(site + e.ar)}"/></url>`,
     )
     .join("");
   return new Response(

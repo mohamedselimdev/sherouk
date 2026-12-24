@@ -5,6 +5,8 @@ import { parseEnv } from "../server/env";
 import { expireStaleOrders } from "../server/orders/service";
 import { buildPaymob } from "../server/payments";
 import { reconcilePendingPayments } from "../server/payments/service";
+import { hasPlainFirstSegment } from "../server/http/path";
+import { purgeExpired } from "../server/security/cleanup";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -21,10 +23,10 @@ function withSecurityHeaders(response: Response, request: Request, secure: boole
   h.set("Cross-Origin-Opener-Policy", "same-origin");
   if (secure) h.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   const path = new URL(request.url).pathname;
-  if (/^\/(ar|en)\/(admin|account)(\/|$)/.test(path)) {
+  if (/^\/(ar|en)\/(admin|account)(\/|\.data$|$)/.test(path)) {
     h.set("Cache-Control", "no-store");
     h.set("X-Robots-Tag", "noindex, nofollow");
-  } else if (/^\/(ar|en)\/(cart|checkout|order)(\/|$)/.test(path)) {
+  } else if (/^\/(ar|en)\/(cart|checkout|order)(\/|\.data$|$)/.test(path)) {
     h.set("Cache-Control", "private, no-store");
   } else if (!h.has("Cache-Control") && h.get("Content-Type")?.startsWith("text/html")) {
     // HTML carries a per-request CSP nonce and the visitor's cart/session header, so no shared caching.
@@ -44,6 +46,8 @@ export default {
     }
     const correlationId = request.headers.get("cf-ray") ?? crypto.randomUUID();
     const scope = new RequestScope(env, correlationId);
+    if (!hasPlainFirstSegment(new URL(request.url).pathname))
+      return withSecurityHeaders(new Response("Not found", { status: 404 }), request, scope.secureCookies);
     const context = new RouterContextProvider();
     context.set(scopeContext, scope);
     try {
@@ -78,6 +82,7 @@ export default {
             const rec = await reconcilePendingPayments(db, paymob);
             console.log(JSON.stringify({ level: "info", job: "reconcile-payments", ...rec }));
           }
+          await purgeExpired(db);
         } catch (e) {
           console.error(JSON.stringify({ level: "error", job: "scheduled", msg: (e as Error).message }));
         }

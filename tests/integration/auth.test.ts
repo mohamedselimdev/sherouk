@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import { auditEntries, invites, sessions, users } from "../../db/schema";
+import { eq, ne } from "drizzle-orm";
+import { auditEntries, invites, rateLimits, sessions, users } from "../../db/schema";
 import {
   acceptInvite,
   AuthError,
@@ -12,6 +12,7 @@ import {
   revokeAllSessions,
   verifyCsrf,
 } from "../../server/auth/staff";
+import { purgeExpired } from "../../server/security/cleanup";
 import { TooManyRequestsError } from "../../server/security/throttle";
 import { CFG, closeDb, db, makeStaff, reset, TEST_PASSWORD } from "./helpers";
 
@@ -187,5 +188,30 @@ describe("audit", () => {
     expect(actions).toContain("auth.login_failed");
     expect(actions).toContain("auth.password_ok");
     expect(JSON.stringify(entries)).not.toContain(TEST_PASSWORD);
+  });
+});
+
+describe("expired data", () => {
+  it("purges expired throttle counters and sessions, keeps live ones", async () => {
+    await makeStaff("purge@test.local", "hq_admin");
+    const live = await login("purge@test.local");
+    await login("purge@test.local");
+    const rows = await db.select({ id: sessions.id }).from(sessions);
+    expect(rows).toHaveLength(2);
+    const { sha256Hex } = await import("../../server/security/crypto");
+    await db
+      .update(sessions)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(ne(sessions.tokenHash, await sha256Hex(live.token)));
+    await db.insert(rateLimits).values([
+      { key: "old", count: 1, resetAt: new Date(Date.now() - 1000) },
+      { key: "new", count: 1, resetAt: new Date(Date.now() + 60_000) },
+    ]);
+    await purgeExpired(db);
+    expect(await getStaffSession(db, live.token)).not.toBeNull();
+    expect(await db.select().from(sessions)).toHaveLength(1);
+    const keys = (await db.select({ key: rateLimits.key }).from(rateLimits)).map((r) => r.key);
+    expect(keys).toContain("new");
+    expect(keys).not.toContain("old");
   });
 });
