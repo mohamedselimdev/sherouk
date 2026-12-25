@@ -5,3 +5,11 @@
 export function hasPlainFirstSegment(pathname: string): boolean {
   return /^\/(?:[\w.-]+(?:\/|$)|$)/.test(pathname);
 }
+
+/** The https address for a plain http request, or null when the request is already encrypted. */
+export function httpsUpgrade(requestUrl: string): string | null {
+  const url = new URL(requestUrl);
+  if (url.protocol !== "http:") return null;
+  url.protocol = "https:";
+  return url.href;
+}

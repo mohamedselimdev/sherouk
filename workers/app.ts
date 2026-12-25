@@ -5,7 +5,7 @@ import { parseEnv } from "../server/env";
 import { expireStaleOrders } from "../server/orders/service";
 import { buildPaymob } from "../server/payments";
 import { reconcilePendingPayments } from "../server/payments/service";
-import { hasPlainFirstSegment } from "../server/http/path";
+import { hasPlainFirstSegment, httpsUpgrade } from "../server/http/path";
 import { purgeExpired } from "../server/security/cleanup";
 
 const requestHandler = createRequestHandler(
@@ -48,6 +48,8 @@ export default {
     const scope = new RequestScope(env, correlationId);
     if (!hasPlainFirstSegment(new URL(request.url).pathname))
       return withSecurityHeaders(new Response("Not found", { status: 404 }), request, scope.secureCookies);
+    const upgrade = scope.secureCookies ? httpsUpgrade(request.url) : null;
+    if (upgrade) return new Response(null, { status: 308, headers: { Location: upgrade } });
     const context = new RouterContextProvider();
     context.set(scopeContext, scope);
     try {

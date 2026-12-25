@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPlainFirstSegment } from "../../server/http/path";
+import { hasPlainFirstSegment, httpsUpgrade } from "../../server/http/path";
 import { readCookie } from "../../server/http/session";
 import {
   hashPassword,
@@ -37,6 +37,11 @@ describe("request hardening", () => {
       expect(hasPlainFirstSegment(p)).toBe(false);
     for (const p of ["/", "/ar", "/en/admin/orders", "/ar.data", "/_root.data", "/__manifest", "/sitemap.xml", "/media/a.webp"])
       expect(hasPlainFirstSegment(p)).toBe(true);
+  });
+
+  it("moves plain http requests to https and keeps the path and query", () => {
+    expect(httpsUpgrade("http://shop.test/ar/shop?q=a")).toBe("https://shop.test/ar/shop?q=a");
+    expect(httpsUpgrade("https://shop.test/ar")).toBeNull();
   });
 
   it("treats a malformed cookie as absent", () => {
