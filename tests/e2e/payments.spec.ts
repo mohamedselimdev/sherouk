@@ -197,6 +197,7 @@ test("refund workflow: support requests, finance approves, an unconfigured provi
   await expect(page.getByText("Requested", { exact: true })).toBeVisible();
   // Support cannot approve.
   await expect(page.getByRole("button", { name: "Approve and execute" })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Account/ }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
 
   await loginAsStaff(page, finance);

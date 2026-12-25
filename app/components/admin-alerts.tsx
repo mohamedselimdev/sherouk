@@ -10,7 +10,9 @@ type Pulse = { orders: { count: number; last: number }; tickets: { open: number;
 
 function unlockAudio() {
   try {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AC =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     ctx ??= new AC();
     if (ctx.state === "suspended") void ctx.resume();
@@ -24,7 +26,13 @@ function chime() {
   unlockAudio();
   if (!ctx || ctx.state !== "running") return;
   const t0 = ctx.currentTime + 0.02;
-  ([[880, 0], [1175, 0.16], [1568, 0.32]] as const).forEach(([f, o]) => {
+  (
+    [
+      [880, 0],
+      [1175, 0.16],
+      [1568, 0.32],
+    ] as const
+  ).forEach(([f, o]) => {
     const osc = ctx!.createOscillator();
     const g = ctx!.createGain();
     osc.type = "sine";
@@ -38,7 +46,15 @@ function chime() {
   });
 }
 
-export function AdminAlerts({ lang, canOrders, canSupport }: { lang: string; canOrders: boolean; canSupport: boolean }) {
+export function AdminAlerts({
+  lang,
+  canOrders,
+  canSupport,
+}: {
+  lang: string;
+  canOrders: boolean;
+  canSupport: boolean;
+}) {
   const navigate = useNavigate();
   const [sound, setSound] = useState(true);
   const [perm, setPerm] = useState<NotificationPermission | "none">("none");
@@ -124,7 +140,7 @@ export function AdminAlerts({ lang, canOrders, canSupport }: { lang: string; can
     };
   }, [lang, canOrders, canSupport, announce]);
 
-  const btn = "relative grid size-10 place-items-center rounded-full hover:bg-panel focus-visible:outline-2";
+  const btn = "relative grid size-11 place-items-center rounded-full hover:bg-panel focus-visible:outline-2";
   return (
     <>
       <button
@@ -141,7 +157,11 @@ export function AdminAlerts({ lang, canOrders, canSupport }: { lang: string; can
           if (soundRef.current) chime();
         }}
       >
-        {perm === "granted" ? <Bell className="size-5" aria-hidden /> : <BellOff className="size-5" aria-hidden />}
+        {perm === "granted" ? (
+          <Bell className="size-5" aria-hidden />
+        ) : (
+          <BellOff className="size-5" aria-hidden />
+        )}
         {unseen > 0 ? (
           <span className="absolute -top-0.5 -end-0.5 grid min-w-4 place-items-center rounded-full bg-cta px-1 text-[10px] font-bold text-cta-fg">
             {unseen}

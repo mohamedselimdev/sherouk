@@ -56,7 +56,8 @@
   --color-footer-bg: var(--footer-bg);
   --color-footer-fg: var(--footer-fg);
   --font-sans: "Inter Variable", "Alexandria Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Playfair Display Variable", "Playfair Display", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-display:
+    "Playfair Display Variable", "Playfair Display", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-arabic: "Alexandria Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-input: 0;
   --radius-card: 0;
@@ -267,4 +268,125 @@ body {
 .product-track.is-dragging {
   scroll-snap-type: none;
   cursor: grabbing;
+}
+
+/* Admin shell. Layered so that utilities such as sticky, fixed and absolute still win. */
+@layer components {
+  .admin-ground {
+    position: relative;
+    isolation: isolate;
+    background: #efe9df;
+  }
+  /* A fixed layer instead of background-attachment: fixed, which scrolls poorly on phones. */
+  .admin-ground::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(48rem 36rem at 8% 0%, rgb(255 106 0 / 0.2), transparent 70%),
+      radial-gradient(40rem 34rem at 96% 18%, rgb(255 166 122 / 0.3), transparent 70%),
+      radial-gradient(44rem 38rem at 75% 100%, rgb(214 128 146 / 0.18), transparent 70%),
+      radial-gradient(42rem 36rem at 0% 85%, rgb(142 164 188 / 0.22), transparent 70%);
+  }
+
+  .lg-glass {
+    position: relative;
+    background: rgb(255 255 255 / 0.62);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    backdrop-filter: saturate(180%) blur(28px);
+    box-shadow:
+      0 12px 32px -14px rgb(23 21 20 / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+  /* Rim light: a 1px gradient ring, bright upper left and lower right. */
+  .lg-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      #fff 0%,
+      rgb(255 255 255 / 0.2) 35%,
+      rgb(255 255 255 / 0.2) 65%,
+      rgb(255 255 255 / 0.75) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .lg-glass-text {
+    background: rgb(255 255 255 / 0.82);
+  }
+
+  .lg-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 9999px;
+    background: rgb(23 21 20 / 0.07);
+  }
+  .lg-seg > * {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: 9999px;
+    white-space: nowrap;
+    font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+  }
+  @media (min-width: 64rem) {
+    .lg-seg > * {
+      min-height: 2.25rem;
+    }
+  }
+  .lg-seg > :is([aria-current="true"], [aria-pressed="true"]) {
+    background: rgb(255 255 255 / 0.95);
+    color: var(--fg);
+    font-weight: 700;
+    box-shadow:
+      0 2px 8px rgb(23 21 20 / 0.16),
+      inset 0 1px 0 #fff;
+  }
+
+  .lg-press {
+    transition: transform 0.12s ease-out;
+  }
+  .lg-press:active {
+    transform: scale(0.97);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .lg-glass {
+      background: #fff;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .lg-glass {
+      background: #fff;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lg-press {
+      transition: none;
+    }
+    .lg-press:active {
+      transform: none;
+    }
+  }
+}
+
+/* Cancels the storefront section spacing inside the admin; utility margins still apply. */
+.admin-ground main section + section {
+  margin-top: revert-layer;
 }

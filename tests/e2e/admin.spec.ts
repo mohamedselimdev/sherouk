@@ -50,6 +50,7 @@ test("wrong password gives one generic error; the right one signs in; logout end
   const session = cookies.find((c) => c.name === "shrouk_staff");
   expect(session?.httpOnly).toBe(true);
   expect(session?.sameSite).toBe("Strict");
+  await page.getByRole("button", { name: /^Account/ }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/en\/admin\/login$/);
   await page.goto("/en/admin");
